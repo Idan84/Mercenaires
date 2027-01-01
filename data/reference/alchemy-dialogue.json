@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "alchemy-dialogue",
+  "description": "Labo d’alchimie (Idan, 2027-01-01 : « Le poste n'est plus un poste de maître, mais juste un travail comme bûcherons ou mineurs ») : y envoyer un mercenaire travailler à partir de demain, jusqu'à ce qu'on le retire ; il y va sans refus (Idan, 2026-12-30 : « pas de refus de corvées ») : accepted, sa réponse. panel : le module des mercenaires présents ({nom} : le nom du mercenaire) ; send : la demande, les répliques, l'issue. {prenom} ; {masculin|féminin} selon celui qui parle. Textes de JC, à retoucher librement.",
+  "panel": {
+    "send": "Envoyer au Labo",
+    "send_tip": "Il y gagne en Résistance au poison, et seul un alchimiste peut apprendre l’Empoisonnement des armes.",
+    "title": "Alchimistes",
+    "starting": "dès demain",
+    "withdraw": "Retirer",
+    "captain": "Le capitaine surveillera l’Alambic dès demain.",
+    "withdrawn": "{nom} ne travaillera plus au Labo."
+  },
+  "send": {
+    "proposal": "Le Labo a besoin de quelqu’un pour surveiller l’Alambic, à partir de demain. Vous y allez.",
+    "accepted": [
+      "Des fioles au camp, et quelques-unes dans mes poches pour la route ? J’y vais.",
+      "Quelqu’un doit bien empêcher les autres de goûter à tout. J’y vais.",
+      "Enfin un endroit où l’odeur de chou est normale. Marché conclu."
+    ],
+    "outcome_accepted": "{prenom} travaillera au Labo dès demain."
+  }
+}

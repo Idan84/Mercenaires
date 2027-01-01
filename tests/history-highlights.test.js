@@ -89,6 +89,6 @@ assert.match(campaign,/nearDeath:result\.death&&!result\.dead\?Number\(result\.d
 // Le jeu charge les poids et le module.
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js"),"utf8"),/historyHighlights: "history-highlights\.json"/);
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8"),/<script src="\/core\/history\.js"><\/script>\s*<script src="\/core\/history-highlights\.js"><\/script>/);
-assert.match(fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8"),/\| history-highlights\.json \| 75 \|/);
+assert.match(fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8"),/\| history-highlights\.json \| 72 \|/);
 
 console.log("Faits marquants : poids, plus lourds d'abord, quotidien au journal, chefs abattus, survie sans jet de mort — OK");

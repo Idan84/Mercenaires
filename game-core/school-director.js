@@ -19,7 +19,7 @@
   root.MercenairesSchoolDirector=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Steward,History,Posts,Words){
   const capitalize=text=>text.charAt(0).toUpperCase()+text.slice(1);
-  // « de » ou « d’ » devant le titre (« n’a pas d’Alchimiste ») : l'élision de la fiche (recruit-dialogue.js, de).
+  // « de » ou « d’ » devant le titre (« n’a pas d’intendant ») : l'élision de la fiche (recruit-dialogue.js, de).
   const of=noun=>Words?Words.de(noun):"de "+noun;
 
   // buildingLevel(state, code) : niveau d'un bâtiment (campaign.js) ; schoolLevel(state) : l'ancien paramètre, le niveau

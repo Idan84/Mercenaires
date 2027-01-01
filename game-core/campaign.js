@@ -129,14 +129,16 @@
       m.reputation=(Number(m.reputation)||0)+amount;
       if(m.reputationBreakdown) m.reputationBreakdown.careerDelta=m.reputationCareerDelta;
     }
-    // Des points d'XP par nom de caractéristique ou de compétence ({Force: 5, Hachette: 5}), au format de progression.js :
-    // une arme, une catégorie ou un style gagné fait reculer les autres, comme au combat et à l'entraînement
-    // (progression.martialSpread). Ce qu'il n'a pas est ignoré. La cause va à l'onglet Évolution.
+    // Des points d'XP par nom de caractéristique, de résistance ou de compétence ({Force: 5, Hachette: 5, « Résistance au
+    // poison »: 5}), au format de progression.js : une arme, une catégorie ou un style gagné fait reculer les autres, comme
+    // au combat et à l'entraînement (progression.martialSpread). Ce qu'il n'a pas est ignoré. La cause va à l'onglet
+    // Évolution.
     function gainNamedXp(m,gains,cause){
       if(!m||!gains||!progression) return;
       const xp={};
       for(const [name,value] of Object.entries(gains)){
         if(m.stats&&name in m.stats){ (xp.stats||(xp.stats={}))[name]=value; continue; }
+        if(m.resistances&&name in m.resistances){ (xp.resistances||(xp.resistances={}))[name]=value; continue; }
         const group=Object.keys(m.skills||{}).find(g=>name in (m.skills[g]||{}));
         if(group) ((xp.skills||(xp.skills={}))[group]||(xp.skills[group]={}))[name]=value;
       }
@@ -669,7 +671,6 @@
           doctoreId:null,
           veteranId:null,
           bladeMasterId:null,
-          alchemistId:null,
           pleasureMasterId:null,
           trainerId:null,
           // Les bâtiments déjà là au début (camp-buildings.json, niveau_depart ; Idan, 2026-12-30 : la Cabane et la Guilde).
@@ -1076,15 +1077,20 @@
       buildingLevel,directorOf:state=>onDuty(directorOf(state)),expeditionOf,awayOf:(state,id)=>awayOf(state,id),busyElsewhere:elsewhere("spell"),
       trainingRoomOf:(state,m)=>trainingRoomOf(state,m)}}):null;
     // Apprendre un port d'armure à l'Académie, l'Empoisonnement des armes au Labo d'alchimie (Idan, 2026-11-03 ; règles :
-    // armor-study.js) : dans la salle principale, sans y prendre de place (Idan, 2026-12-30) ; en mission, en pause.
+    // armor-study.js) : sans y prendre de place (Idan, 2026-12-30) ; en mission, en pause. L'armure : il s'entraîne à
+    // l'Académie, le Vétéran aide. Le poison (Idan, 2027-01-01 : « on le reserve à un mec qui bosse dans le labo » ; plus
+    // de maître) : il travaille au Labo (work, son travail), et continue pendant qu'il apprend.
     const holderOfPost=key=>state=>Posts?Posts.holderOf(state,Posts.postByKey(key)):null;
     // Le maître à son poste, pour son effet : pas blessé.
     const masterOnDuty=key=>state=>onDuty(holderOfPost(key)(state));
-    const aptitudeRules=(course,masterKey)=>ArmorStudy?ArmorStudy.createAptitudeStudyRules({reference,random,affinity,progression,course,camp:{
-      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),masterOf:masterOnDuty(masterKey),busyElsewhere:elsewhere(course),
-      trainingBuildingOf:(state,m)=>trainingBuildingOf(state,m)}}):null;
-    const armorStudy=aptitudeRules("armor","veteran");
-    const poisonStudy=aptitudeRules("poison","alchemist");
+    const workPlaceOf=work=>(state,m)=>CHORE_RULES()[work]?.entryOf(state,m?.id)?CHORE_RULES()[work].HALL:null;
+    const aptitudeRules=(course,{master=null,work=null}={})=>ArmorStudy?ArmorStudy.createAptitudeStudyRules({reference,random,affinity,progression,course,camp:{
+      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),masterOf:master?masterOnDuty(master):()=>null,
+      // Son travail ne le retient pas : il y apprend.
+      busyElsewhere:work?(state,id)=>agenda?agenda.elsewhere([course,work],state,id):null:elsewhere(course),
+      placeOf:work?workPlaceOf(work):(state,m)=>trainingBuildingOf(state,m)}}):null;
+    const armorStudy=aptitudeRules("armor",{master:"veteran"});
+    const poisonStudy=aptitudeRules("poison",{work:"alchemy"});
     // Apprivoiser une monture à la Grange du dresseur (Idan, 2026-11-07 ; règles : taming.js) : le Dresseur aide ; parti en
     // mission, l'élève est en pause (Idan, 2026-12-01).
     const tamingRules=Taming?Taming.createTamingRules({reference,random,progression,camp:{
@@ -1113,6 +1119,8 @@
     const miners=campWorkRules("mine");
     // Palais des plaisirs (Idan, 2026-11-04) : on y fait travailler des mercenaires, qui rapportent de l'or.
     const palaceWorkers=campWorkRules("palace");
+    // Le Labo d'alchimie (Idan, 2027-01-01 : « juste un travail comme bûcherons ou mineurs ») : ses alchimistes.
+    const alchemists=campWorkRules("alchemy");
     // Les ateliers du Village et leur métier (Idan, 2026-12-30 ; lumber.js, CRAFTS) : Forgeron, Tanneur, Bijoutier,
     // Couturier, Pyrotechnicien, Ébéniste.
     const craftWorkers=Lumber?Object.fromEntries(Lumber.CRAFTS.map(code=>[code,campWorkRules(code)])):{};
@@ -1429,7 +1437,8 @@
     }
     const guardAgenda={busyReason:(state,id)=>guardContractOf(state,{id})?guardReason(rosterOf(state).find(x=>x.id===id)):null};
     agenda?.add("dungeon",dungeonRules).add("guard",guardAgenda).add("spell",spellStudy).add("armor",armorStudy).add("poison",poisonStudy).add("taming",tamingRules)
-      .add("lumber",lumberjacks,{chore:true}).add("mine",miners,{chore:true}).add("palace",palaceWorkers,{chore:true});
+      .add("lumber",lumberjacks,{chore:true}).add("mine",miners,{chore:true}).add("palace",palaceWorkers,{chore:true})
+      .add("alchemy",alchemists,{chore:true});
     for(const [code,rules] of Object.entries(craftWorkers)) agenda?.add(code,rules,{chore:true});
     // Ce qui le retient demain (mission, garde du corps : au jour J, on organise J+1) ; une corvée, tant qu'on ne l'a pas
     // retiré (Idan, 2026-11-04).
@@ -1438,7 +1447,7 @@
     // bref qui sont au camp, faut qu'ils puissent partir le lendemain sans les retirer » ; « En pause ») : un apprentissage
     // ou un dressage attend son retour (spell-study.js, armor-study.js, taming.js) ; sa corvée et sa salle aussi (Idan,
     // 2026-12-30). Seul le Cachot retient un mercenaire.
-    const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers,...craftWorkers});
+    const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers,alchemy:alchemists,...craftWorkers});
     function missionBlocker(state,m){ return m&&dungeonRules?dungeonRules.busyReason(state,m.id)||null:null; }
     // Son activité au camp, pour le cartouche de l'écran de mission : {key, reason, chore} ou null.
     function campActivityOf(state,m){
@@ -1654,6 +1663,8 @@
       // La Cabane et ses bûcherons : du bois ; la Guilde et ses mineurs : de la pierre.
       const lumber=lumberjacks?lumberjacks.morning(state):null;
       const mine=miners?miners.morning(state):null;
+      // Les alchimistes du Labo : l'XP du travail.
+      const alchemy=alchemists?alchemists.morning(state):null;
       // Le bois et la pierre de ses corvées, et leur valeur au prix du jour (Idan, 2026-12-10 : « Mets 1 PO par unité pour
       // l'instant. On ajustera plus tard »).
       if(ledgerRules) for(const done of [lumber,mine]) for(const w of done?.workers||[]) if(w.mercenary){
@@ -1670,7 +1681,7 @@
         for(const item of w.items||[]) (w.mercenary.items||(w.mercenary.items=[])).push({...item,owner:w.mercenary.id,slot:null});
       }
       // Dans un atelier, chacun la sienne : la compétence du métier selon ce qu'il forge (lumber.js).
-      for(const done of [lumber,mine,palace,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
+      for(const done of [lumber,mine,palace,alchemy,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.
@@ -1715,7 +1726,7 @@
         const gains=progressRules.highlights(m,state.day,1,5);
         if(gains.length) progress.push({id:m.id,mercenary:m,gains});
       }
-      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,crafts,guard,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
+      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,alchemy,crafts,guard,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
     }
 
     // Recharge du mana (doc 12 ; Idan, 2026-10-25) : chaque jour, pour les membres présents au camp, pas pour ceux qui sont
@@ -2362,7 +2373,7 @@
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,placesAt,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardContractStats,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,craftWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardContractStats,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,alchemists,craftWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,

@@ -513,6 +513,7 @@ function campBuildingCard(c,code){
       ${code==="lumber_camp"&&typeof lumberHtml==="function"?lumberHtml(c):""}
       ${code==="miners_guild"&&typeof mineHtml==="function"?mineHtml(c):""}
       ${code==="pleasure_palace"&&typeof palaceHtml==="function"?palaceHtml(c):""}
+      ${code==="alchemy_lab"&&typeof alchemyHtml==="function"?alchemyHtml(c):""}
       ${code==="dungeon"&&typeof dungeonHtml==="function"?dungeonHtml(c):""}
       ${code==="trainer_barn"&&typeof stableHtml==="function"?stableHtml(c):""}
     </article>`;

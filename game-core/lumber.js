@@ -29,6 +29,9 @@
 // matin, chacun rapporte Charisme × (1 + 0,2 × niveau de réputation) PO (camp.palace.reputation_weight ; niveau 1 à 15,
 // reputation-stars.json), × (1 + Charisme du Maître des plaisirs ÷ 200) s'il y en a un (camp.palace.master_divisor).
 //
+// Le Labo d'alchimie (Idan, 2027-01-01 : « juste un travail comme bûcherons ou mineurs ») : course "alchemy", même
+// affectation ; chaque matin, l'XP du travail (xp_travail : +5 Résistance au poison).
+//
 // Les ateliers du Village (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po à la
 // creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même généraliser ça
 // à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa "matière" et sa
@@ -71,7 +74,13 @@
     palace:{hall:"pleasure_palace",key:"palaceWorkers",prefix:"camp.palace",effect:"gold",text:{
       noHall:"Il faut d’abord construire le Palais des plaisirs.",already:"Il travaille déjà au Palais.",
       full:"Le Palais n’a plus de place.",tomorrow:"Il commence au Palais demain matin.",working:"Il travaille au Palais.",
-      notAssigned:"Il ne travaille pas au Palais."}}
+      notAssigned:"Il ne travaille pas au Palais."}},
+    // Le Labo d'alchimie (Idan, 2027-01-01 : « Le poste n'est plus un poste de maître, mais juste un travail comme
+    // bûcherons ou mineurs ») : ses alchimistes, sans salle ni entraînement.
+    alchemy:{hall:"alchemy_lab",key:"alchemists",prefix:"camp.alchemy",effect:"alchemy",text:{
+      noHall:"Il faut d’abord construire le Labo d’alchimie.",already:"Il travaille déjà au Labo.",
+      full:"Le Labo n’a plus de place.",tomorrow:"Il commence au Labo demain matin.",working:"Il travaille au Labo.",
+      notAssigned:"Il ne travaille pas au Labo."}}
   };
 
   // Les ateliers de métier : leur liste dans company.camp (craft_<code>) ; leur métier est dans camp-buildings.json.
@@ -93,7 +102,8 @@
       socketRefused:`${who} ne peut rien y ajouter.`,gold:Words?.notEnoughGold||"Pas assez d’or."};
   }
 
-  // course : "lumber" (Cabane, par défaut), "mine" (Guilde), "palace" (Palais des plaisirs) ou un atelier (CRAFTS).
+  // course : "lumber" (Cabane, par défaut), "mine" (Guilde), "palace" (Palais des plaisirs), "alchemy" (Labo) ou un
+  // atelier (CRAFTS).
   // camp : { buildingLevel(state, code), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un
   //          apprentissage, l'autre corvée), offField(state, m) (intendant, médecin, maîtres : à leur poste),
   //          villageLevel(state), statOf(m, nom) → la valeur avec l'équipement, masterOf(state) → le Maître des plaisirs,
@@ -414,6 +424,9 @@
         const made=working(state).filter(e=>craftsOn(e,state.day)&&present(state,e)).map(e=>craftOne(state,e)).filter(Boolean);
         return {workers:report,gold,market:Math.round(cap),tier:craftTier(state),matiere:METIER?.matiere||null,xp:xpGains,made};
       }
+      // Au Labo : l'XP du travail (Idan, 2027-01-01 : « Rajoute simplement de l'xp en resistance au poison pour les
+      // alchimistes. 5xp / par jour »).
+      if(COURSE.effect==="alchemy") return {workers:report,xp:xpGains};
       // Cabane et Guilde : du bois ou de la pierre, ce que rapportent ses ouvriers.
       const resource=COURSE.resource;
       let total=0;

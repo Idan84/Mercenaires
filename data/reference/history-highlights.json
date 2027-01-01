@@ -24,7 +24,7 @@
       "key": "max"
     }
   ],
-  "row_count": 75,
+  "row_count": 72,
   "rows": [
     {
       "fait": "death",
@@ -245,18 +245,6 @@
       "categorie": "capitaine"
     },
     {
-      "fait": "alchemist",
-      "variante": null,
-      "poids": 75,
-      "categorie": "capitaine"
-    },
-    {
-      "fait": "alchemist",
-      "variante": "refus",
-      "poids": 30,
-      "categorie": "capitaine"
-    },
-    {
       "fait": "pleasureMaster",
       "variante": null,
       "poids": 75,
@@ -312,12 +300,6 @@
     },
     {
       "fait": "bladeMaster_recall",
-      "variante": null,
-      "poids": 35,
-      "categorie": "capitaine"
-    },
-    {
-      "fait": "alchemist_recall",
       "variante": null,
       "poids": 35,
       "categorie": "capitaine"

@@ -1568,106 +1568,6 @@
       "titre": "Le Collège de Flamel"
     },
     {
-      "code": "alchemy_firearms",
-      "niveau": 1,
-      "titre": "Une poignée de salpêtre"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 2,
-      "titre": "Le Moulin à poudre"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 3,
-      "titre": "La Mèche trop courte"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 4,
-      "titre": "Le Club des sourds"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 5,
-      "titre": "L'École du tir à blanc"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 6,
-      "titre": "L'Atelier des arquebuses"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 7,
-      "titre": "La Cour des mousquetaires"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 8,
-      "titre": "La Fonderie royale"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 9,
-      "titre": "Le Tonnerre du roi"
-    },
-    {
-      "code": "alchemy_firearms",
-      "niveau": 10,
-      "titre": "L'Arsenal de Vulcain"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 1,
-      "titre": "Une tapette à souris"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 2,
-      "titre": "Le Fil qui dépasse"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 3,
-      "titre": "La Marche qui grince"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 4,
-      "titre": "La Marche qui manque"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 5,
-      "titre": "L'École du faux pas"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 6,
-      "titre": "Le Couloir des trappes"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 7,
-      "titre": "La Galerie des pendules"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 8,
-      "titre": "Le Ballet des haches"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 9,
-      "titre": "Le Tombeau des curieux"
-    },
-    {
-      "code": "alchemy_traps",
-      "niveau": 10,
-      "titre": "Le Labyrinthe de Dédale"
-    },
-    {
       "code": "lumber_camp",
       "niveau": 1,
       "titre": "Une souche pour siège"
@@ -2943,5 +2843,5 @@
       "titre": "Le Gouffre du Tartare"
     }
   ],
-  "row_count": 585
+  "row_count": 565
 }

@@ -29,8 +29,8 @@ c'est qu'il puisse retrouver rapidement, dans sa compagnie, qui doit faire quoi 
   caractéristiques, résistances, armes et styles, Discrétion, Pièges, Réserve de mana, les 9 écoles de magie, les
   familles d'animaux ; puis les apprentissages sans parent (Port d'armure légère, intermédiaire, lourde, Empoisonnement
   des armes). Sous une école, ses sorts ; sous une famille d'animaux, ses montures à apprivoiser.
-- **Poste** → Intendant, Médecin, Directeur de l'École, Doctore, Vétéran, Maître des lames, Alchimiste, Maître des
-  plaisirs, Dresseur, Officier (pas « lieutenant » : d'autres grades viendront).
+- **Poste** → Intendant, Médecin, Directeur de l'École, Doctore, Vétéran, Maître des lames, Maître des plaisirs,
+  Dresseur, Officier (pas « lieutenant » : d'autres grades viendront).
 
 Laissés de côté (on ne les prévoit pas) : la Cave, le Cachot, le repos et les soins, la Cantine.
 

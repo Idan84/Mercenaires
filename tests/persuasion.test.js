@@ -60,10 +60,11 @@ const study=rules.spellStudy;
 // Un sort : il refuse (−2), on le convainc… il refuse encore : la perte du refus devient −1 (+1).
 state.company.camp.buildings={magic_school:{level:3,construction:null},magic_room_fire:{level:1,construction:null},
   survival_academy:{level:1,construction:null},alchemy_lab:{level:1,construction:null}};
-// Un apprentissage se fait dans sa salle (Idan, 2026-12-30) : le mage à la salle de feu, le soldat à l'Académie, l'alchimiste
-// au Labo.
-for(const [m,code] of [[mage,"magic_room_fire"],[soldier,"survival_academy"],[alchemist,"alchemy_lab"]])
+// Un apprentissage se fait dans sa salle (Idan, 2026-12-30) : le mage à la salle de feu, le soldat à l'Académie ;
+// l'alchimiste travaille au Labo (Idan, 2027-01-01).
+for(const [m,code] of [[mage,"magic_room_fire"],[soldier,"survival_academy"]])
   assert.equal(rules.assignTraining(state,m.id,code).ok,true,code);
+assert.equal(rules.alchemists.send(state,alchemist.id).ok,true);
 const fireball=reference.spells.rows.find(s=>s.nom==="Boule de feu");
 const book=generator.createItemByName("manual",fireball.nom);
 state.company.stock.push(book);
@@ -179,7 +180,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","deal-ui.js"),"utf8"
 // sens » ; « oui mais on gagne de l'affinité »). Au pire dé, il accepte.
 const stewardRules=createStewardRules({reference,random:()=>0.999});
 const medicRules=createMedicRules({reference,dispensaryLevel:()=>1});
-const alchemistRules=createSchoolDirectorRules({reference,buildingLevel:()=>1,post:"alchemist"});
+const alchemistRules=createSchoolDirectorRules({reference,buildingLevel:()=>1,post:"bladeMaster"});
 const posts=rules.createCampaign({captain,squad:[7,8,9].map(id=>generator.createMercenary({id,captain}))});
 posts.company.intendantId=null; posts.company.medicId=null;
 const [, clerk, healer, brewer]=posts.company.roster;

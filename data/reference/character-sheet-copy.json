@@ -367,11 +367,6 @@
         "hideZero": true
       },
       {
-        "key": "alchemistDays",
-        "label": "Jours à la tête du Labo",
-        "hideZero": true
-      },
-      {
         "key": "pleasureMasterDays",
         "label": "Jours à la tête du Palais",
         "hideZero": true
@@ -443,12 +438,6 @@
       },
       "bladeMaster_recall": {
         "accord": "Perd son poste de Maître des lames après {jours}."
-      },
-      "alchemist": {
-        "accord": "Devient l’Alchimiste du Labo d’alchimie."
-      },
-      "alchemist_recall": {
-        "accord": "Perd son poste d’Alchimiste après {jours}."
       },
       "pleasureMaster": {
         "accord": "Devient le Maître des plaisirs du Palais."
@@ -708,6 +697,7 @@
     "corvee_lumber": "Bûcheronner",
     "corvee_mine": "La mine",
     "corvee_palace": "Le Palais des plaisirs",
+    "corvee_alchemy": "Le Labo d’alchimie",
     "corvee_blacksmith": "Chez le Forgeron",
     "corvee_tanner": "Chez le Tanneur",
     "corvee_jeweler": "Chez le Bijoutier",
@@ -790,6 +780,7 @@
       "lumber": "{prenom} ferait {un bon bûcheron|une bonne bûcheronne}.",
       "mine": "{prenom} ferait {un bon mineur|une bonne mineuse}.",
       "palace": "{prenom} ferait des merveilles au Palais des plaisirs.",
+      "alchemy": "{prenom} ferait {un bon|une bonne} alchimiste.",
       "blacksmith": "{prenom} ferait {un bon forgeron|une bonne forgeronne}.",
       "tanner": "{prenom} ferait {un bon tanneur|une bonne tanneuse}.",
       "jeweler": "{prenom} ferait {un bon bijoutier|une bonne bijoutière}.",

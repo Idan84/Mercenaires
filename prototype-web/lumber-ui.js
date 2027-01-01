@@ -5,13 +5,16 @@
 // va sans refus (Idan, 2026-12-30 : « pas de refus de corvées ») : la boîte de dialogue des échanges dit son accord. Puis
 // « Bûcherons (2 / 3) » : chacun (« dès demain », ce qu'il rapporte), et « Retirer ». Le journal du matin dit le bois et la
 // pierre de la journée (Idan, 2026-11-18).
-// Règles : game-core/lumber.js ; textes : lumber-dialogue.json, mine-dialogue.json, palace-dialogue.json.
+// Règles : game-core/lumber.js ; textes : lumber-dialogue.json, mine-dialogue.json, palace-dialogue.json,
+// alchemy-dialogue.json.
 // Les ateliers de métier du Village (Idan, 2026-12-30 ; pré-maquette) : leurs règles dans craftWorkers, un texte commun
 // (craft-dialogue.json) où {chez} et {atelier} viennent de camp-buildings.json.
 const CAMP_WORKS={
   lumber:{rules:"lumberjacks",copy:"lumberDialogue"},
   mine:{rules:"miners",copy:"mineDialogue"},
-  palace:{rules:"palaceWorkers",copy:"palaceDialogue"}
+  palace:{rules:"palaceWorkers",copy:"palaceDialogue"},
+  // Le Labo d'alchimie (Idan, 2027-01-01 : « juste un travail comme bûcherons ou mineurs »).
+  alchemy:{rules:"alchemists",copy:"alchemyDialogue"}
 };
 for(const code of (typeof MercenairesLumber!=="undefined"?MercenairesLumber.CRAFTS:[])||[]) CAMP_WORKS[code]={craft:code,copy:"craftDialogue"};
 // Le bois ou la pierre d'une journée : ce que rapportent les ouvriers d'aujourd'hui, × le bâtiment et le Village
@@ -101,6 +104,7 @@ if(typeof parcheminUi!=="undefined") parcheminUi.brique("ouvriers",({c,code,leve
 function lumberHtml(c){ return campWorkHtml(c,"lumber"); }
 function mineHtml(c){ return campWorkHtml(c,"mine"); }
 function palaceHtml(c){ return campWorkHtml(c,"palace"); }
+function alchemyHtml(c){ return campWorkHtml(c,"alchemy"); }
 
 // La boîte de dialogue des échanges : la demande, son accord.
 const talkSay=(who,text,you)=>`<p class="talk-say talk-say--${you?"you":"merc"}"><b>${esc(who)}</b><span>« ${esc(text)} »</span></p>`;

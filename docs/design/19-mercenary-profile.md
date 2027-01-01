@@ -140,7 +140,7 @@ Décisions d'Idan du 2026-11-06 : « Ce qu'il fait sur le terrain × comment il 
 - **Les grades sont des titres, eux aussi** (Idan, 2026-11-29 : « Une femme est lieutenant ou capitaine », « ce sont
   des titres. Donc au masculin / neutre », « Madame le président ») : Capitaine et Lieutenant, pour une femme comme
   pour un homme. **Les postes s'accordent** (Idan, 2026-12-27 : « on garde l'accord pour les postes ») : Intendante,
-  Médecin, Directrice de l'École, Doctore ; le Vétéran, le Maître des lames, l'Alchimiste, le Maître des plaisirs et le
+  Médecin, Directrice de l'École, Doctore ; le Vétéran, le Maître des lames, le Maître des plaisirs et le
   Dresseur restent au masculin (Idan, 2026-12-27 : « Garder le masculin »). Leurs noms, sous toutes leurs formes :
   la table des postes (`camp-posts.js`). Un **adjectif**, lui, s'accorde (« Courageuse ») : dans les répliques,
   *{vieux|vieille}*, *{né|née}* restent accordés.

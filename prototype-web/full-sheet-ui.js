@@ -851,6 +851,8 @@ function ficheConseilCamp(c){
       ajoute(x.cle,m=>[v("Charisme")(m),100*(Number(r?.reputationLevel?.(m))||1)/max],copy.palace); }
     // Un atelier (Idan, 2026-12-30) : les deux valeurs de son métier, le métier et Artisanat (lumber.js, craftSkill ;
     // Idan, 2026-12-31 : « On fait comme pour les armes »).
+    // Le Labo (Idan, 2027-01-01) : Alchimie et Artisanat, comme un atelier.
+    else if(course==="alchemy") ajoute(x.cle,m=>[v("Alchimie")(m),v("Artisanat")(m)],copy[course]);
     else if(course&&campWorkRules(course)?.metier) ajoute(x.cle,m=>[v(campWorkRules(course).metier.competence)(m),v("Artisanat")(m)],copy[course]);
     else if(course) ajoute(x.cle,m=>[v("Force")(m)],copy[course]);
   }
@@ -865,8 +867,9 @@ function ficheConseilCamp(c){
     }
     else if(x.cle==="aptitude:armor"){ const type=rules?.armorStudy?.nextClass?.(c);
       ajoute(x.cle,m=>[v("Force")(m),v("Endurance")(m)],copy.aptitude,{apprendre:APTITUDE_STUDIES.armor.learn(type)}); }
+    // L'empoisonnement (Idan, 2027-01-01) : l'Intelligence et l'Alchimie montrée (Alchimie + Artisanat).
     else if(x.cle==="aptitude:poison")
-      ajoute(x.cle,m=>[v("Intelligence")(m),v("Dextérité")(m),v("Résistance au poison")(m)],copy.aptitude,{apprendre:APTITUDE_STUDIES.poison.learn()});
+      ajoute(x.cle,m=>[v("Intelligence")(m),shownSkillValue(m,"craft","Alchimie")||0],copy.aptitude,{apprendre:APTITUDE_STUDIES.poison.learn()});
     else if(x.cle.startsWith("apprivoiser:")){
       const taming=rules?.tamingRules,item=taming?.untamed(c).find(i=>String(i.id)===x.cle.slice(12));
       if(item) ajoute(x.cle,m=>[Number(taming.oddsFor(state,m,item)?.own)||0],copy.monture,{monture:typeof mountName==="function"?mountName(item):item.name});

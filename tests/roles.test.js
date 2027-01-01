@@ -23,7 +23,7 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
 // 1. Les noms : les trois familles, Pilier de comptoir, les travaux ; accordés.
 const names=reference.roleNames;
 assert.equal(names.row_count,names.rows.length);
-assert.deepEqual(names.rows.map(r=>r.cle),["officer","work","training","none","lumber","mine","palace","blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","guard"]);
+assert.deepEqual(names.rows.map(r=>r.cle),["officer","work","training","none","lumber","mine","palace","alchemy","blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","guard"]);
 const named=Roles.createRoles({reference});
 const him={sex:"homme"},her={sex:"femme"};
 // Les six métiers des ateliers (Idan, 2026-12-30), accordés.
@@ -32,8 +32,10 @@ assert.deepEqual(CRAFTS.map(k=>named.nameOf(k,him)),["Forgeron","Tanneur","Bijou
 assert.deepEqual(CRAFTS.map(k=>named.nameOf(k,her)),["Forgeronne","Tanneuse","Bijoutière","Couturière","Pyrotechnicienne","Ébéniste"]);
 assert.deepEqual(["officer","work","training","none"].map(k=>named.nameOf(k,him)),
   ["Officier","Travail","Entraînement","Pilier de comptoir"]);
-assert.deepEqual(["lumber","mine","palace","guard"].map(k=>named.nameOf(k,him)),["Bûcheron","Mineur","Homme de joie","Garde du corps"]);
-assert.deepEqual(["lumber","mine","palace","guard"].map(k=>named.nameOf(k,her)),["Bûcheronne","Mineuse","Fille de joie","Garde du corps"]);
+assert.deepEqual(["lumber","mine","palace","alchemy","guard"].map(k=>named.nameOf(k,him)),
+  ["Bûcheron","Mineur","Homme de joie","Alchimiste","Garde du corps"]);
+assert.deepEqual(["lumber","mine","palace","alchemy","guard"].map(k=>named.nameOf(k,her)),
+  ["Bûcheronne","Mineuse","Fille de joie","Alchimiste","Garde du corps"]);
 assert.doesNotMatch(JSON.stringify(names.rows.map(r=>r.nom)),/[Cc]orvée/,"Travail, plus corvée");
 assert.match(fs.readFileSync(path.join(ROOT,"data","reference","CATALOG.md"),"utf8"),/role-names\.json/);
 

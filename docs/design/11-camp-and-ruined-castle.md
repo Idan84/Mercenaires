@@ -454,12 +454,12 @@ Sur le modèle de l'École : un bâtiment, un maître, une **salle principale** 
 **ailes**. Sauf mention contraire, chaque bâtiment se construit puis monte de 1 à 10 au barème habituel, ses ailes au
 plus à son niveau, avec les places de l'École (1 + 2 + … + niveau, par salle) et l'entraînement par affectation.
 
-**Les maîtres** : **le Doctore** (Ludus), **le Vétéran** (Académie), **le Maître des lames** (Cercle), **l'Alchimiste**
-(Labo d'alchimie) ; plus bas, le Maître des plaisirs (Palais) et le Dresseur (§8). Nommés **comme le directeur**, une
-fois le bâtiment construit ; ils dorment au dortoir et partent en mission (Idan, 2026-12-01, §16). Un mercenaire ne
-tient qu'un poste (intendant, médecin, directeur, maître, lieutenant). **Niveau du maître** : sa valeur dans ce que travaille la salle (sa
-Force à la Meule…). Le directeur et ces quatre maîtres gagnent **20 XP de Transmission du savoir par élève de leur
-bâtiment et par jour**.
+**Les maîtres** : **le Doctore** (Ludus), **le Vétéran** (Académie), **le Maître des lames** (Cercle) ; plus bas, le
+Maître des plaisirs (Palais) et le Dresseur (§8). Plus d'Alchimiste : le Labo d'alchimie est un lieu de travail
+(ci-dessous). Nommés **comme le directeur**, une fois le bâtiment construit ; ils dorment au dortoir et partent en
+mission (Idan, 2026-12-01, §16). Un mercenaire ne tient qu'un poste (intendant, médecin, directeur, maître, lieutenant).
+**Niveau du maître** : sa valeur dans ce que travaille la salle (sa Force à la Meule…). Le directeur et ces trois
+maîtres gagnent **20 XP de Transmission du savoir par élève de leur bâtiment et par jour**.
 
 **Le gabarit des bâtiments d'entraînement** (Idan, 2026-12-26 : « Gabarit sur le Ludus »), sur un fond noir uni en
 attendant leurs décors : à gauche, le parchemin du bâtiment, avec son titre, le sous-titre de niveau, la carte de son
@@ -646,19 +646,26 @@ plus. ») ; apprises avec la **Perception**. Ni Armes à feu, ni Pièges, ni Cou
 (trop peu pour immobiliser un mercenaire ; peut-être un chef pour plusieurs bâtiments, plus tard). Elle repère les
 déserteurs (§11) ; anticiper les attaques viendra avec la défense du camp.
 
-**Le Labo d'alchimie** — maître : **l'Alchimiste** ; salle principale **L'Alambic** : **Résistance au poison** (« Ça
-bout, ça fume, ça sent le chou. Personne ne sait ce que c'est. ») ; ailes **La Poudrière** : **Armes à feu** (« On y
-apprend à charger, à viser… et surtout à ne pas fumer. ») et **La Cave** : **Pièges** (« Chaque marche est un piège. La
-rampe aussi. ») ; apprises avec l'**Intelligence**. Les **potions** (préparation, ingrédients, recettes) viendront avec
-la fabrication, qui fera monter l'Alchimie.
+**Le Labo d'alchimie** — un **lieu de travail** comme la Cabane du bûcheron (Idan, 2027-01-01 : « Le poste n'est plus
+un poste de maître, mais juste un travail comme bûcherons ou mineurs » ; « On retire les salles du labo, c'est
+certain ») : plus d'Alchimiste, plus de Poudrière ni de Cave, plus d'entraînement de la Résistance au poison. « Ça
+bout, ça fume, ça sent le chou. Personne ne sait ce que c'est. » **Les alchimistes** :
 
-**Apprendre l'Empoisonnement des armes au Labo** : comme un port d'armure à l'Académie (même conviction, entrée le
-lendemain matin, sans place prise, pas d'autre apprentissage ni corvée jusqu'à la fin, même affinité, rien d'acquis s'il
-sort). Chaque matin, chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X =
-(Intelligence + Dextérité) / 2 + Résistance au poison + Transmission de l'Alchimiste / 5** s'il a lui-même
-l'aptitude (la Dextérité « pour pas en mettre partout ! »). Labo 1 : ~13 jours pour les 10 % les moins doués, ~7 en
-médiane (~5 avec un Alchimiste à 48), ~3 pour les 10 % meilleurs. **Un seul apprentissage à la fois** (sort, armure ou
-empoisonnement).
+- **1 + 2 + … + niveau** places, envoyés et retirés comme les bûcherons, sans refus ni perte d'affinité (un rôle de
+  Travail, game-core/roles.js ; lumber.js, course `alchemy` ; textes : `alchemy-dialogue.json`).
+- **De l'XP chaque matin de travail** (Idan, 2027-01-01 : « Rajoute simplement de l'xp en resistance au poison pour
+  les alchimistes. 5xp / par jour ») : **+5** en Résistance au poison (camp-buildings.json, `xp_travail`).
+- Ses **potions** viendront ensuite. Pièges n'est plus entraîné nulle part ; Armes à feu progresse chez le
+  Pyrotechnicien (son XP du travail).
+
+**Apprendre l'Empoisonnement des armes au Labo** (Idan, 2027-01-01 : « on le reserve à un mec qui bosse dans le labo »,
+« en fonction de leur intelligence et de leur niveau d'alchimie ») : **seul un alchimiste du Labo** l'apprend, et il
+continue d'y travailler pendant ce temps (son travail ne le retient pas ; agenda.js, `elsewhere` sans son travail ni
+son apprentissage). Pour le reste, comme un port d'armure à l'Académie (même conviction, début le lendemain matin, sans
+place prise, même affinité, rien d'acquis s'il arrête), **sans maître** (« on n'a plus de maitre à présent »). Chaque
+matin, chance = 100 / (1 + e^(−(X − 100)/20)) × (1 + 0,1 × niveau du Labo), au plus 95 %, **X = (Intelligence +
+Alchimie) / 2**, l'Alchimie étant sa valeur montrée (Alchimie + Artisanat, skill-categories.js). Intelligence 51,
+Alchimie 40 + Artisanat 30 : 13 % au Labo 1. **Un seul apprentissage à la fois** (sort, armure ou empoisonnement).
 
 **Le Village** (Idan, 2026-12-30 : « On ajoute une icone Village en bas à gauche […] elle ouvre justement vers une vue
 avec guilde des mineurs et cabane du bucheron. On va les mettre au niveau 1 lors d'une nouvelle partie ») : le picto
@@ -722,8 +729,8 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   | Tanneur | Fouet |
   | Bijoutier | Perception |
 
-  L'Alchimiste et l'Enchanteur sont mis de côté (Idan, 2026-12-31 : « on va faire des regles un peu
-  différentes ») : pas de métier pour l'instant.
+  L'Alchimiste et l'Enchanteur ont des règles à part (Idan, 2026-12-31 : « on va faire des regles un peu
+  différentes ») : l'Enchanteur n'a pas encore de métier ; les alchimistes travaillent au Labo d'alchimie (plus haut).
 - **La fabrication** (Idan, 2026-12-31 : « le craft par destruction d'objets ! […] avoir des objets qualitatifs avec
   un peu de chance. De monter en tier, de faire en sorte que la compétence de l'artisan donne des objets avec plus de
   gemmes et de vider les stocks » ; « Tout me va ! ») ; règles : `game-core/lumber.js` (planCraft), constantes
@@ -1272,7 +1279,7 @@ maîtres) : le test d'acceptation « n'a plus trop de sens » depuis qu'ils part
 trop coûteux sinon et ça permet de naturellement tourner. La seule contrainte pour eux, c'est qu'ils ne peuvent pas avoir
 une occupation autre… le maître peut s'absenter pour aller se battre mais pas s'entraîner ») : l'intendant, le médecin
 (« oui le médecin, en première ligne ! ») et les maîtres (directeur de l'École, Doctore, Vétéran, Maître des lames,
-Alchimiste, Maître des plaisirs, Dresseur) partent en contrat et en garde du corps en gardant leur poste :
+Maître des plaisirs, Dresseur) partent en contrat et en garde du corps en gardant leur poste :
 
 - **leur poste compte pendant leur absence** (« comme si de rien n'était. Ils bossent en remote depuis la forêt ! ») ;
 - ni salle d'entraînement, ni corvée ; ils peuvent **apprendre** un sort, une armure, l'empoisonnement, ou apprivoiser
@@ -1318,7 +1325,7 @@ Celandor ferait un bon Doctore. » (« d’ » devant une voyelle : « Conseil d
   | Intendant | Intendance, Intelligence |
   | Médecin | Médecine |
   | Lieutenant | Charisme, Intelligence, Courage |
-  | Directeur, Doctore, Vétéran, Maître des lames, Alchimiste | les salles construites du bâtiment, Transmission du savoir, Charisme |
+  | Directeur, Doctore, Vétéran, Maître des lames | les salles construites du bâtiment, Transmission du savoir, Charisme |
   | Maître des plaisirs | Charisme, les salles construites (l'Arrière-salle), Transmission du savoir |
   | Dresseur | Compagnon animal, Intelligence, Charisme, Intimidation, les ailes construites, Transmission du savoir |
   | Cabane, Guilde | Force |
@@ -1326,7 +1333,8 @@ Celandor ferait un bon Doctore. » (« d’ » devant une voyelle : « Conseil d
   | Apprendre un sort | Intelligence, école du sort |
   | Perfectionner un sort | Intelligence |
   | Port d'armure | Force, Endurance |
-  | Empoisonnement | Intelligence, Dextérité, Résistance au poison |
+  | Labo (y travailler) | Alchimie, Artisanat |
+  | Empoisonnement | Intelligence, Alchimie (montrée : Alchimie + Artisanat) |
   | Apprivoiser sa monture | Intelligence, Charisme, Intimidation, Compagnon animal, famille de la monture |
   | Enseigner un sort | Transmission du savoir |
 

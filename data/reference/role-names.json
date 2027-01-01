@@ -16,7 +16,7 @@
       "source": "Le nom affiché ; {masculin|féminin}"
     }
   ],
-  "row_count": 14,
+  "row_count": 15,
   "rows": [
     {
       "cle": "officer",
@@ -52,6 +52,11 @@
       "cle": "palace",
       "famille": "Travail",
       "nom": "{Homme de joie|Fille de joie}"
+    },
+    {
+      "cle": "alchemy",
+      "famille": "Travail",
+      "nom": "Alchimiste"
     },
     {
       "cle": "blacksmith",

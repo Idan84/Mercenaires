@@ -29,8 +29,8 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
 // Les postes : le directeur et les trois maîtres, chacun dans son bâtiment.
 assert.deepEqual(Posts.POSTS.map(p=>[p.key,p.building,Posts.postName(p.key,null,"titre")]),[["director","magic_school","Le directeur de l’École"],
   ["doctore","ludus","Le Doctore"],["veteran","survival_academy","Le Vétéran"],["bladeMaster","blade_circle","Le Maître des lames"],
-  // L'Alchimiste (Idan, 2026-11-03 : « En fait, on va nommer un alchimiste comme chef de salle ! »).
-  ["alchemist","alchemy_lab","L’Alchimiste"],["pleasureMaster","pleasure_palace","Le Maître des plaisirs"],
+  // Plus d'Alchimiste (Idan, 2027-01-01 : « Le poste n'est plus un poste de maître, mais juste un travail »).
+  ["pleasureMaster","pleasure_palace","Le Maître des plaisirs"],
   // Le Dresseur (Idan, 2026-11-07 : « la grange du dresseur et y nommer un mercenaire maître »).
   ["trainer","trainer_barn","Le Dresseur"]]);
 for(const p of Posts.POSTS) assert.ok(reference.campBuildings.rows.some(r=>r.code===p.building&&!r.requiert),p.building);
@@ -135,25 +135,14 @@ Posts.release(state,fencer);
 assert.equal(state.company.bladeMasterId,null);
 state.company.bladeMasterId=fencer.id;
 
-// L'Alchimiste : nommé de même au Labo d'alchimie (« d'Alchimiste », élidé).
-const alchemist=post("alchemist");
-assert.equal(alchemist.offer(state,other.id).reason,"Il faut d’abord construire le Labo d’alchimie.");
-assert.equal(alchemist.recall(state).reason,"Le Labo n’a pas d’Alchimiste.");
-state.company.camp.buildings.alchemy_lab={level:1,construction:null};
-assert.equal(alchemist.offer(state,other.id).accepted,true);
-// Un seul rôle (Idan, 2026-12-30) : nommé intendant, l'Alchimiste quitte le Labo.
-{
-  const twin=structuredClone(state);
-  const named=createStewardRules({reference,random:()=>0}).offer(twin,other.id);
-  assert.deepEqual([named.accepted,twin.company.intendantId,twin.company.alchemistId],[true,other.id,null]);
-}
-assert.equal(alchemist.offer(state,brute.id).reason,"Le Labo a déjà un Alchimiste.");
-state.company.alchemistId=null;
+// Plus de poste au Labo d'alchimie (Idan, 2027-01-01) : ses alchimistes y travaillent (lumber.js).
+assert.equal(Posts.postByKey("alchemist"),null);
+assert.equal(Posts.POSTS.some(p=>p.building==="alchemy_lab"),false);
 
 // Textes : chaque maître a ses répliques (avec les communes), son titre, ses lignes de journal et son compteur.
 const copy=reference.campMastersDialogue;
 const sheet=reference.characterSheetCopy.history;
-for(const key of ["doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer"]){
+for(const key of ["doctore","veteran","bladeMaster","pleasureMaster","trainer"]){
   const own=copy.masters[key];
   assert.ok(own.offer.accepted.length>=3,key);
   for(const mood of ["flattered","vexed"]) assert.equal(own.offer[mood],undefined,`${key} : plus de refus`);
@@ -189,7 +178,7 @@ const ui=new Function("game","$","fmt","esc","campaignRules","renderAvatar","ste
   js+"\nreturn {renderSchoolDirectorPanel,campPostLabel,schoolPostCandidates,postSkillValue};")(
   {campaign:state,referenceData:reference},$,fmt,esc,()=>rules,()=>"",n=>n+" jours",Dialogue);
 // Le panneau de chaque maître, sur la page de son bâtiment (le panneau est donné).
-const PANELS={doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade-master-panel",alchemist:"alchemist-panel",pleasureMaster:"pleasure-master-panel",trainer:"trainer-panel"};
+const PANELS={doctore:"doctore-panel",veteran:"veteran-panel",bladeMaster:"blade-master-panel",pleasureMaster:"pleasure-master-panel",trainer:"trainer-panel"};
 const renderMasterPanels=()=>{ for(const [post,id] of Object.entries(PANELS)) ui.renderSchoolDirectorPanel(post,$(id)); };
 renderMasterPanels();
 // Nommer (Chatty, 2026-12-24) : un bouton capitaine ouvre le registre du dispensaire (camp-buildings-ui.js, openPostPicker).
@@ -228,7 +217,7 @@ assert.match(elements["blade-master-panel"].innerHTML,/<small>Le Maître des lam
     {campaign:state},$,fmt,esc,()=>rules,String,require("../game-core/school-director.js"),
     panel=>drawn.push(["medic",panel===elements["building-post-panel"]]),(post,panel)=>drawn.push([post,panel===elements["building-post-panel"]]));
   assert.deepEqual(["dispensary","magic_school","ludus","survival_academy","blade_circle","alchemy_lab","pleasure_palace","trainer_barn","dungeon"].map(page.buildingPost),
-    ["medic","director","doctore","veteran","bladeMaster","alchemist","pleasureMaster","trainer",null]);
+    ["medic","director","doctore","veteran","bladeMaster",null,"pleasureMaster","trainer",null]);
   page.open("ludus");
   page.renderBuildingPage();
   assert.match(elements["building-view"].innerHTML,/<h2>Ludus<\/h2>[\s\S]*?<div id="building-post-panel" class="steward-panel building-post-panel"><\/div>\s*<article/);

@@ -1394,13 +1394,16 @@ function missionStateTags(u){
   const potion=code=>u.statBuffs?.[code]?.label||Object.values(u.resistanceFloor||{}).find(f=>"potion:"+f.code===code)?.label;
   const named=codes=>codes.map(code=>magic?.spell?.(code)?.nom||potion(code)||code).join(", ");
   const label={
-    empoisonne:"Empoisonné"+e,endormi:"Endormi"+e,incapable:[u.paralyzed&&"Paralysé"+e,u.frozen&&"Figé"+e],
+    endormi:"Endormi"+e,incapable:[u.paralyzed&&"Paralysé"+e,u.frozen&&"Figé"+e],
     immobilise:"Immobilisé"+e,en_feu:"En feu",sentinelle:"En sentinelle",encercle:"Encerclé"+e,a_terre:"Au sol",
     en_fuite:"En fuite",fatigue:[u.fatigued&&missionFatigueTag(u),missionWindedTag(u)],regeneration:"Régénération",
     arme_enchantee:[u.weaponEnchant&&"Arme enchantée",u.weaponPoison&&"Arme empoisonnée"],volant:"Volant"+e,
     mort_vivant:"Mort-vivant",cache:"Camouflé"+e,invocation:"Invocation"
   };
-  return missionCombatStates(u).flatMap(s=>s.effets.length?[s.nom+"\u00a0: "+named(s.effets)]:[].concat(label[s.code]??s.nom))
+  // Un état par poison (Idan, 2027-01-01) : son nom de la table (« Empoisonné (paralysant) »), accordé.
+  const poison=s=>s.code.startsWith("empoisonne_")&&s.nom.replace(/^Empoisonné/,"Empoisonné"+e);
+  return missionCombatStates(u).flatMap(s=>s.effets.length?[s.nom+"\u00a0: "+named(s.effets)]
+    :[].concat(poison(s)||label[s.code]||s.nom))
     .filter(Boolean);
 }
 function logMissionFatigue(units){

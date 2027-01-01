@@ -358,9 +358,9 @@ assert.doesNotMatch(css,/body\[data-screen="mission"\] \.app-shell\{[^}]*74px/);
   // Les états de la page et du survol sont ceux des pictos, tous, avec le détail des bonus et des malus (Chatty : « le
   // total exact et le détail au survol »).
   const buffed={...me,statBuffs:{blessing:{stats:["Courage"],value:10},stone_skin:{stats:["Constitution"],value:10},despair:{stats:["Courage"],value:-30}},
-    mindFog:{code:"mind_fog",malus:20,turns:2},poisoned:{turns:2},sentinel:true};
+    mindFog:{code:"mind_fog",malus:20,turns:2},poisoned:{paralysing:{turns:2},weakening:{turns:1}},sentinel:true};
   const states=page.missionTurnCardBody(buffed).match(/mission-turn-tags[^>]*>([^<]*)</)[1];
-  assert.match(states,/^Empoisonnée? · Malus\u00a0: Brouillage mental, Désespoir · En sentinelle · Bonus\u00a0: Bénédiction, Peau de pierre$/,states);
+  assert.match(states,/^Empoisonnée? \(paralysant\) · Empoisonnée? \(affaiblissant\) · Malus\u00a0: Brouillage mental, Désespoir · En sentinelle · Bonus\u00a0: Bénédiction, Peau de pierre$/,states);
   assert.equal((source.match(/combatTurn:missionCombatTurn/g)||[]).length,6,"chaque combat donne son tour au moteur");
   foeSeen.character.name="Grishnak";
   assert.match(page.renderMissionTurnCard(foeSeen),/Tour de Grishnak/,"sans fiche pop-up : la page simple");

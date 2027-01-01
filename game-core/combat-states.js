@@ -9,6 +9,7 @@
 //   la Frénésie compte une fois, dans le malus, et pas son bonus de Force.
 // - Ce que l'unité seule ne dit pas, l'écran le donne (probes) : vole-t-il, est-ce un mort-vivant, est-il encerclé,
 //   essoufflé, régénère-t-il naturellement, tel sort est-il un malus.
+// - Une ligne peut avoir sa propre couleur (chaque poison, la couleur du sien) ; sinon, celle de sa famille.
 // - Quatre pictos au plus (max_par_pion), dans l'ordre des familles puis des lignes de la table ; le reste au survol.
 (function(root,factory){
   const api=factory();
@@ -21,6 +22,7 @@
     const rows=(data.rows||[]).map((r,i)=>({...r,order:i}));
     const MAX=Number(data.max_par_pion)||4;
     const count=list=>list.filter(Boolean).length;
+    const POISON="empoisonne_";
 
     const yes=(f,unit)=>{ try{ return Boolean(f?.(unit)); }catch{ return false; } };
     // Les effets distincts du malus et du bonus : leurs codes de sort.
@@ -41,7 +43,9 @@
     function counts(unit,probes={}){
       const fx=effects(unit,probes),regenerates=yes(probes.naturalRegeneration,unit);
       return {
-        empoisonne:count([unit?.poisoned]),
+        // Un état par poison (empoisonne_<code>, Idan, 2027-01-01) : les trois se cumulent.
+        ...Object.fromEntries(rows.filter(r=>r.code.startsWith(POISON))
+          .map(r=>[r.code,count([unit?.poisoned?.[r.code.slice(POISON.length)]])])),
         endormi:count([unit?.asleep]),
         incapable:count([unit?.paralyzed||unit?.frozen]),
         immobilise:count([unit?.pinned]),
@@ -69,7 +73,7 @@
       const n=counts(unit,probes),fx=effects(unit,probes);
       return rows.filter(r=>n[r.code]>0).map(r=>{
         const f=families.get(r.famille)||{order:families.size};
-        return {code:r.code,nom:r.nom,famille:r.famille,couleur:f.couleur||"#FFFFFF",picto:r.picto,nombre:n[r.code],
+        return {code:r.code,nom:r.nom,famille:r.famille,couleur:r.couleur||f.couleur||"#FFFFFF",picto:r.picto,nombre:n[r.code],
           effets:fx[r.code]||[],rank:f.order*1000+r.order};
       }).sort((a,b)=>a.rank-b.rank).map(({rank,...s})=>s);
     }

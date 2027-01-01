@@ -1831,8 +1831,8 @@
       "amelioration": "Plus de places, des copies plus rapides",
       "dans_la_phrase": "l’Enchanteur",
       "image_amelioration": "upgrade-enchanter",
-      "image_construction": null,
-      "image_niveau": null,
+      "image_construction": "assets/village/cartes/enchanter-10.webp",
+      "image_niveau": "assets/village/cartes/enchanter-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": {

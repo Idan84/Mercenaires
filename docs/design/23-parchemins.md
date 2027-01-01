@@ -150,14 +150,14 @@ Construction des salles).
 - Le Village (le picto Village de la barre du bas) : ses bâtiments (la colonne `tableau` de sa page) ; un clic ouvre la
   page du bâtiment. Ils ne sont plus dans le menu du Château.
 - Les visuels de Chatty par niveau (validés par Idan le 31 décembre 2026) : la Cabane du bûcheron, la Guilde des
-  mineurs, les six ateliers de métier (Idan84/Mercenaires#1157 à #1161, #1163), puis le Labo d'alchimie (#1173, le
-  1er janvier 2027) ont leur fond (`assets/village/fonds/<code>-NN.webp`, 1664 × 936) et leur vignette au tableau
-  (`assets/village/cartes/<code>-NN.webp`, 480 × 270), de 01 à 10, selon le niveau du bâtiment, même pendant une
-  amélioration (`parchemin-ui.js`, `levelArt`). Une seule source : la colonne `image_niveau` du lieu
-  (`camp-buildings.json`, dans `cartes/`) ; le fond est la même image dans `fonds/`. Leur carte de la liste
-  Construction montre la vignette du niveau 10 (`image_construction`). Sans salle (des lieux de travail, doc 11), ces
-  lieux n'ont pas de tableau à eux : leur vignette est au tableau du Village. Une salle a son propre niveau et
-  n'hérite jamais du décor de son bâtiment.
+  mineurs, les six ateliers de métier (Idan84/Mercenaires#1157 à #1161, #1163), puis le Labo d'alchimie et la boutique
+  de l'Enchanteur (#1173 et #1174, le 1er janvier 2027) ont leur fond (`assets/village/fonds/<code>-NN.webp`,
+  1664 × 936) et leur vignette au tableau (`assets/village/cartes/<code>-NN.webp`, 480 × 270), de 01 à 10, selon le
+  niveau du bâtiment, même pendant une amélioration (`parchemin-ui.js`, `levelArt`). Une seule source : la colonne
+  `image_niveau` du lieu (`camp-buildings.json`, dans `cartes/`) ; le fond est la même image dans `fonds/`. Leur carte
+  de la liste Construction montre la vignette du niveau 10 (`image_construction`). Sans salle (des lieux de travail,
+  doc 11), ces lieux n'ont pas de tableau à eux : leur vignette est au tableau du Village. Une salle a son propre niveau
+  et n'hérite jamais du décor de son bâtiment.
 
 ## À venir
 

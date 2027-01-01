@@ -292,8 +292,9 @@ assert.match(html,/<b>Améliorer la Caverne<\/b>/);
 // vignette est au tableau du Village ; rien au niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À
 // l'entraînement » : leurs ouvriers.
 const campRows=JSON.parse(fs.readFileSync(path.join(web,"..","data","reference","camp-buildings.json"),"utf8")).rows;
-// Le Labo d'alchimie V2 (Chatty, Idan84/Mercenaires#1173), de même.
-for(const code of ["lumber_camp","miners_guild","cabinetmaker","blacksmith","tailor","tanner","jeweler","pyrotechnist","alchemy_lab"]){
+// Le Labo d'alchimie V2 et la boutique de l'Enchanteur (Chatty, Idan84/Mercenaires#1173 et #1174), de même.
+for(const code of ["lumber_camp","miners_guild","cabinetmaker","blacksmith","tailor","tanner","jeweler","pyrotechnist","alchemy_lab",
+  "enchanter"]){
   assert.equal(run(`parcheminUi.levelArt("${code}",0,"fonds")`),null);
   for(let n=1;n<=10;n++){
     levels[code]=n;

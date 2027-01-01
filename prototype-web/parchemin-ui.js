@@ -129,7 +129,7 @@ const parcheminUi=(()=>{
   // les lisent (camp-buildings-ui.js, campBuildingEffectText ; audit, Idan, 2026-12-27).
   const effectLines=(c,code)=>effects({c,code,row:rules().campBuildingRow(code)||{},level:rules().buildingLevel(c,code)});
   // Les visuels d'un lieu par niveau (Chatty, 2026-12-31, validés par Idan : la Cabane du bûcheron, la Guilde des
-  // mineurs, les six ateliers de métier, puis le Labo d'alchimie) : le fond du bâtiment (fonds, 1664 × 936) et sa
+  // mineurs, les six ateliers de métier, puis le Labo d'alchimie et l'Enchanteur) : le fond du bâtiment (fonds, 1664 × 936) et sa
   // vignette au tableau (cartes, 480 × 270), de 01 à 10 ; au niveau 0, ou pour un lieu sans visuel, rien (la case
   // d'attente). Une seule source : l'image par niveau du lieu (camp-buildings.json, image_niveau, dans cartes/) ; son
   // fond est la même, dans fonds/.

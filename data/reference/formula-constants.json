@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 560,
+  "row_count": 571,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -2425,6 +2425,94 @@
       "formule": "Poison",
       "valeur": 95,
       "version": "V1"
+    },
+    {
+      "nom": "Poison — venin T1",
+      "code": "combat.poison.venom_tier_1",
+      "description": "Le venin d’un poison de tier 1 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 5,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — venin T2",
+      "code": "combat.poison.venom_tier_2",
+      "description": "Le venin d’un poison de tier 2 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 8,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — venin T3",
+      "code": "combat.poison.venom_tier_3",
+      "description": "Le venin d’un poison de tier 3 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 12,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — venin T4",
+      "code": "combat.poison.venom_tier_4",
+      "description": "Le venin d’un poison de tier 4 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 15,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — protection minimale",
+      "code": "combat.poison.protection_min",
+      "description": "La protection contre le poison (Constitution / 2 + Résistance au poison, équipement compris) ne descend pas sous ce pourcentage : l’effet réel d’un poison est son effet × (1 − protection) (Idan, 2027-01-01 : « je voudrais non pas une résistance, mais un affaiblissement de l’empoisonnement » ; tableau : 0 à 95 %).",
+      "formule": "Poison",
+      "valeur": 0,
+      "version": "V2"
+    },
+    {
+      "nom": "Crachat de venin — palier T2",
+      "code": "combat.poison.spit_tier_2_min",
+      "description": "Le Crachat de venin empoisonne au tier 2 quand son palier (15 × 1D4 × facteur du mage) atteint cette valeur (Idan, 2027-01-01 : « On fait 4 paliers » ; moins de 30 : T1, 30 à 59 : T2, 60 à 99 : T3, 100 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 30,
+      "version": "V2"
+    },
+    {
+      "nom": "Crachat de venin — palier T3",
+      "code": "combat.poison.spit_tier_3_min",
+      "description": "Le Crachat de venin empoisonne au tier 3 quand son palier (15 × 1D4 × facteur du mage) atteint cette valeur (Idan, 2027-01-01 : « On fait 4 paliers » ; moins de 30 : T1, 30 à 59 : T2, 60 à 99 : T3, 100 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 60,
+      "version": "V2"
+    },
+    {
+      "nom": "Crachat de venin — palier T4",
+      "code": "combat.poison.spit_tier_4_min",
+      "description": "Le Crachat de venin empoisonne au tier 4 quand son palier (15 × 1D4 × facteur du mage) atteint cette valeur (Idan, 2027-01-01 : « On fait 4 paliers » ; moins de 30 : T1, 30 à 59 : T2, 60 à 99 : T3, 100 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 100,
+      "version": "V2"
+    },
+    {
+      "nom": "Papillon vénéneux — palier T2",
+      "code": "combat.poison.butterfly_tier_2_min",
+      "description": "Le Papillon vénéneux empoisonne au tier 2 quand la valeur Papillons de son maître (avec Compagnon animal) atteint cette valeur (Idan, 2027-01-01 ; moins de 80 : T1, 80 à 119 : T2, 120 à 159 : T3, 160 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 80,
+      "version": "V2"
+    },
+    {
+      "nom": "Papillon vénéneux — palier T3",
+      "code": "combat.poison.butterfly_tier_3_min",
+      "description": "Le Papillon vénéneux empoisonne au tier 3 quand la valeur Papillons de son maître (avec Compagnon animal) atteint cette valeur (Idan, 2027-01-01 ; moins de 80 : T1, 80 à 119 : T2, 120 à 159 : T3, 160 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 120,
+      "version": "V2"
+    },
+    {
+      "nom": "Papillon vénéneux — palier T4",
+      "code": "combat.poison.butterfly_tier_4_min",
+      "description": "Le Papillon vénéneux empoisonne au tier 4 quand la valeur Papillons de son maître (avec Compagnon animal) atteint cette valeur (Idan, 2027-01-01 ; moins de 80 : T1, 80 à 119 : T2, 120 à 159 : T3, 160 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 160,
+      "version": "V2"
     },
     {
       "nom": "Charge — chute par pas lent",

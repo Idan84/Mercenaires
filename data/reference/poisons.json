@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "name": "poisons",
+  "description": "Les trois poisons (Idan, 2027-01-01, tableau « Gemmes magiques », onglet Poisons : « Paralysant, Démanaïsant et Affaiblissant : Jaune, Bleu et Vert ») : chacun fait perdre une caractéristique, de perte_t1 à perte_t4 % selon le tier (30 / 50 / 75 / 100), pendant 3 tours, et porte le venin du tier (formula-constants.json, combat.poison.venom_tier_<n>). Effet réel = effet du tier × (1 − protection), protection = Constitution / 2 + Résistance au poison (0 à 95 %). Les couleurs différentes s'ajoutent ; la même couleur garde le plus fort et relance ses 3 tours ; un seul venin, celui de la plus forte couleur active. Règles : game-core/poisons.js ; doc 12.",
+  "source": "Idan, 2027-01-01 (tableau « Gemmes magiques », onglet Poisons)",
+  "columns": [
+    {
+      "source": "Nom",
+      "key": "nom"
+    },
+    {
+      "source": "Code",
+      "key": "code"
+    },
+    {
+      "source": "Couleur",
+      "key": "couleur"
+    },
+    {
+      "source": "Caractéristique",
+      "key": "caracteristique"
+    },
+    {
+      "source": "Perte T1 (%)",
+      "key": "perte_t1"
+    },
+    {
+      "source": "Perte T2 (%)",
+      "key": "perte_t2"
+    },
+    {
+      "source": "Perte T3 (%)",
+      "key": "perte_t3"
+    },
+    {
+      "source": "Perte T4 (%)",
+      "key": "perte_t4"
+    }
+  ],
+  "row_count": 3,
+  "rows": [
+    {
+      "nom": "Paralysant",
+      "code": "paralysing",
+      "couleur": "Jaune",
+      "caracteristique": "Vitesse",
+      "perte_t1": 30,
+      "perte_t2": 50,
+      "perte_t3": 75,
+      "perte_t4": 100
+    },
+    {
+      "nom": "Démanaïsant",
+      "code": "mana_drain",
+      "couleur": "Bleu",
+      "caracteristique": "Puissance magique",
+      "perte_t1": 30,
+      "perte_t2": 50,
+      "perte_t3": 75,
+      "perte_t4": 100
+    },
+    {
+      "nom": "Affaiblissant",
+      "code": "weakening",
+      "couleur": "Vert",
+      "caracteristique": "Force",
+      "perte_t1": 30,
+      "perte_t2": 50,
+      "perte_t3": 75,
+      "perte_t4": 100
+    }
+  ]
+}

@@ -9,7 +9,8 @@
 //   froid, à la foudre et Peau de pierre (les trois physiques) montées à 25 / 50 / 75 / 100 pendant 1 tour, quelle que
 //   soit l'armure (100 : immunité) ; téléportation à 3 / 5 / 8 / 12 cases (Idan : « sans ldv. Libre. Pas de restriction
 //   et pas d'attaque d'opportunités »). Durées comptées comme un sort qu'on se lance soi-même.
-// - La Fiole de poison n'a pas encore de tier (noms vides) : elle attend la refonte du poison (onglet Poisons).
+// - Les trois fioles de poison (onglet Poisons) : paralysante, démanaïsante, affaiblissante, en 4 tiers ; cible : le
+//   poison de poisons.json, posé au tier de la fiole sur l'arme active, tranchante ou perforante, pendant 3 tours.
 // Textes : une seule façon de dire l'effet d'une potion, partout (carte, barre de combat, journal).
 (function(root,factory){
   // Les colonnes par tier (item-rules.js).
@@ -58,7 +59,7 @@
         value:tiered(r)?num(column(r,"valeur",tier)):null,turns:num(r.tours),
         stat:r.effet==="caracteristique"?r.cible:null,
         types:r.effet==="resistance"?String(r.cible||"").split(",").map(x=>x.trim()).filter(Boolean):[],
-        poison:num(r.degats_poison),description:r.description||null};
+        poison:r.effet==="poison_arme"?r.cible||null:null,description:r.description||null};
     }
     // Les résistances d'une potion, dites comme le tableau d'Idan (« Tranchant, perforant et contondant »).
     function resistanceLabel(types){
@@ -80,10 +81,10 @@
       return "";
     }
     // Une potion tirée au hasard, pour une recrue (Idan, 2027-01-01 : « n'importe quelle potion t1 ou 2 pour une
-    // recrue ») : les potions à tiers (pas la fiole), à chances égales, T1 ou T2 à chances égales ; un seul tirage pour
-    // les deux.
+    // recrue ») : les potions à tiers (pas les fioles de poison), à chances égales, T1 ou T2 à chances égales ; un seul
+    // tirage pour les deux.
     function recruitPick(random=Math.random){
-      const potions=list.filter(tiered);
+      const potions=list.filter(r=>tiered(r)&&r.effet!=="poison_arme");
       if(!potions.length) return null;
       const i=Math.min(potions.length*2-1,Math.floor(random()*potions.length*2));
       return {row:potions[Math.floor(i/2)],tier:i%2+1};

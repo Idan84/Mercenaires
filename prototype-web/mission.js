@@ -2784,7 +2784,7 @@ function logMissionAttackLines(a,d,result,kind){
   }
   missionLog(prefix+" : "+result.damage+" PV"+psychic+element+(result.psychic?"":missionResistanceNote(result))+". "+d.character.name+" reste à "+Math.max(0,result.targetHp)+" PV"+(result.targetHp<0?" ("+result.targetHp+" sous zéro)":"")+"."+critical+criticalWound,"damage");
   if(result.targetDown&&!d.decoy) missionLog(d.character.name+" est hors combat.","death");
-  if(result.poisonApplied) missionLog(d.character.name+" est empoisonné"+(missionFeminine(d)?"e":"")+" pour "+result.poison.turns+" tours ("+result.poison.amount+" PV par tour).","bad");
+  for(const code of result.poisonApplied||[]) missionLog(missionPoisonText(d,code),"bad");
   if(result.webbed&&d.alive) missionLog(d.character.name+" est pris"+(missionFeminine(d)?"e":"")+" dans la toile : pas de déplacement à sa prochaine activation.","bad");
   if(result.drain) missionLog("Drain de vie : "+a.character.name+" récupère "+result.drain.healed+" PV"
     +(result.drain.healed<result.drain.amount?" (sur "+result.drain.amount+")"+missionWitherNote(a):"")+".","magic");
@@ -2850,12 +2850,21 @@ function webMissionTarget(attacker,defender,result){
   defender.pinned={turns};
   result.webbed=true;
 }
-// Sarbacane (Idan, 2026-10-29) : la fléchette qui blesse empoisonne la cible (doc 12, Poison).
+// Poisons (doc 12 ; Idan, 2027-01-01) : chaque poison du coup qui blesse (sarbacane, piqûre, morsure, arme enduite) se
+// pose sur la cible ; une autre couleur s'ajoute, la même garde le plus fort et relance ses 3 tours.
 function poisonMissionTarget(attacker,defender,result){
-  if(!result?.poison||!defender.alive) return;
-  defender.poisoned={code:result.poison.source||"blowgun",turns:result.poison.turns,amount:result.poison.amount,sourceId:attacker.id};
-  result.poisonApplied=true;
+  if(!result?.poisons?.length||!defender.alive) return;
+  const engine=game.mission.engine;
+  result.poisonApplied=result.poisons.filter(p=>engine.applyPoison(defender,p,attacker.id)).map(p=>p.code);
 }
+// Un poison posé, dit au joueur : sa couleur, sa perte réelle (protection comprise) et sa durée ; jamais son tier.
+function missionPoisonText(unit,code){
+  const engine=game.mission.engine,row=engine.poisonRules.row(code),fx=unit.poisoned?.[code];
+  const loss=Math.round(engine.poisonLoss(unit,row.caracteristique)*100);
+  return unit.character.name+" est empoisonné"+(missionFeminine(unit)?"e":"")+" ("+row.nom.toLowerCase()+") : −"+loss+" % "
+    +MercenairesRecruitDialogue.de(row.caracteristique)+", "+missionTurns(fx?.turns??engine.POISON.turns)+".";
+}
+function missionTurns(n){ return n+" tour"+(n>1?"s":""); }
 
 function missionPercent(p){ return (Math.round((Number(p)||0)*10)/10).toLocaleString("fr-FR")+" %"; }
 
@@ -3644,8 +3653,8 @@ function resolveMissionSpellNow(caster,target,code,extra={}){
     effect=out.amount>0;
     checkMissionEnd();
   }else if(spell.effet==="purge_poison"){
-    target.poisoned=false;
-    missionLog(name+" lance "+spell.nom+on+detail+" : le poison est éliminé.","magic");
+    game.mission.engine.purgePoison(target);
+    missionLog(name+" lance "+spell.nom+on+detail+" : tous les poisons sont éliminés.","magic");
   }else if(spell.effet==="transfert_pv"){
     // Lien de vie (Vie ; Idan, 2026-10-31) : le lanceur donne ce qu'il faut (au plus les dés, en gardant 1 PV), l'allié reçoit × 1,5.
     const link=target.withered?{given:0,received:0}:magic.lifeLink(caster,target,out.amount,out.transfer.factor);
@@ -4077,8 +4086,8 @@ function missionCreatureCharacter(arch,n){
     template:{nom:a.nom,domaine:"Armes naturelles",prise:"1 main",degats_pv_base:a.degats_pv_base,degats_type:a.degats_type||null,
       puissance_tranchante_base:Number(a.puissance_tranchante)||0,puissance_perforante_base:Number(a.puissance_perforante)||0,
       puissance_contondante_base:Number(a.puissance_contondante)||0,malus_vitesse_arme_base:0,bonus_charge_base:Number(a.bonus_charge)||1,contre_charge:false,
-      // Sangliers : charge plus forte ; araignées géantes : morsure empoisonnée (comme la sarbacane) et toile.
-      empoisonne:Boolean(a.empoisonne),immobilise:Number(a.immobilise)||0}};
+      // Sangliers : charge plus forte ; araignées géantes : morsure empoisonnée (poison : sa couleur) et toile.
+      empoisonne:Boolean(a.empoisonne),...(a.poison?{poison:a.poison}:{}),immobilise:Number(a.immobilise)||0}};
   return {id,name:n>1?arch.nom+" "+n:arch.nom,role:arch.nom,archetype:arch.code,undead:Boolean(arch.mort_vivant),
     avatar:arch.portrait?{portrait:"/assets/"+arch.portrait}:null,
     stats:{...arch.caracteristiques},resistances:{...arch.resistances},pvMax:arch.pv,
@@ -4132,7 +4141,10 @@ function summonMissionCreature(caster,spell,out,detail,{start=false}={}){
   const wanted=s.count?.count||1,cells=missionSummonCells(s.cell,wanted),group="pack-"+((m.summonSeq||0)+1);
   const units=cells.map(cell=>{
     const n=missionUnits().filter(u=>u.character.archetype===arch.code).length+1;
-    return addMissionSummon(caster,missionCreatureCharacter(arch,n),cell,{casterId:caster.id,code:s.code,upkeep:s.upkeep,group});
+    // La morsure d'araignée géante : les valeurs T1 de son poison × le facteur de l'invocateur (doc 12).
+    const character=missionCreatureCharacter(arch,n);
+    if(arch.attaque?.poison) character.venomFactor=missionMagic().effectFactor(caster,s.code);
+    return addMissionSummon(caster,character,cell,{casterId:caster.id,code:s.code,upkeep:s.upkeep,group});
   });
   const roll=s.count?.dice?" ("+s.count.dice+" : "+s.count.rolled+(s.count.bonus?", +"+s.count.bonus+" pour la Maîtrise":"")+")":"";
   const what=units.length>1?units.length+" "+arch.pluriel.toLowerCase()+" apparaissent"+roll+" ("+units[0].pvMax+" PV chacun)"
@@ -4399,7 +4411,8 @@ function tickMissionBuffs(unit){
     if(unit.withered.turns>0) unit.withered.turns-=1;
     else{ unit.withered=null; missionLog(name+" n’est plus flétri"+(missionFeminine(unit)?"e":"")+" : les soins agissent de nouveau.","magic"); }
   }
-  // Fiole de poison : l'arme reste enduite le tour où on l'applique et les deux suivants.
+  // Fiole de poison (paralysante, démanaïsante, affaiblissante) : l'arme reste enduite le tour où on l'applique et les
+  // deux suivants.
   if(unit.weaponPoison){
     if(unit.weaponPoison.turns>0) unit.weaponPoison.turns-=1;
     else{ unit.weaponPoison=null; missionLog("Le poison a séché sur l’arme de "+name+".","magic"); }
@@ -4431,24 +4444,18 @@ function frenzyMissionActivation(unit){
   target=nearestMissionTarget(unit);
   if(target) strike();
 }
-// Poison (doc 12 ; Idan, 2026-10-27) : au début de chacune de ses activations, l'empoisonné tente un jet de résistance
-// qui annule l'effet ; raté, il subit les dégâts légers du poison. Il dure combat.poison.turns tours ; Purge le retire.
+// Poisons (doc 12 ; Idan, 2027-01-01) : au début de chacune de ses activations, les couleurs finies quittent
+// l'empoisonné, puis le venin de la plus forte des autres lui retire ses PV max × venin × (1 − protection). Chaque
+// couleur agit pendant combat.poison.turns activations ; Purge les retire toutes.
 function tickMissionPoison(unit){
-  const fx=unit.poisoned;
-  if(!fx||typeof fx!=="object"||unit.alive===false) return;
-  const m=game.mission,r=m.engine.resolvePoison(unit),name=unit.character.name;
-  const detail=" (résistance "+missionPercent(r.p)+", jet "+r.roll+")";
-  if(r.resisted){ unit.poisoned=false; missionLog(name+" résiste au poison"+detail+" : l’effet est annulé.","magic"); return; }
-  if(r.heal){
-    // Absorption (Idan, 2026-11-21) : au-delà de 100 % de protection, le poison le soigne.
-    r.healed=healMissionUnit(unit,r.heal);
-    missionLog(name+" absorbe le poison"+detail+" : "+missionHitDelta(r)+" PV"+missionProtectionNote(r)+".","magic");
-  }else{
-    missionLog(name+" souffre du poison"+detail+" : −"+r.damage+" PV"+missionProtectionNote(r)+".","damage");
-    damageMissionUnitBySpell(unit,r.damage,missionUnits().find(u=>u.id===fx.sourceId)||null,"poison","poison");
+  if(!unit.poisoned||typeof unit.poisoned!=="object"||unit.alive===false) return;
+  const m=game.mission,name=unit.character.name,r=m.engine.resolvePoison(unit);
+  if(!r) return;
+  for(const code of r.expired) missionLog("Le "+m.engine.poisonRules.row(code).nom.toLowerCase()+" quitte "+name+".","magic");
+  if(r.damage>0){
+    missionLog(name+" souffre du venin : −"+r.damage+" PV (protection "+missionPercent(r.protection)+").","damage");
+    damageMissionUnitBySpell(unit,r.damage,missionUnits().find(u=>u.id===r.source)||null,"poison","poison");
   }
-  fx.turns-=1;
-  if(unit.alive&&fx.turns<=0){ unit.poisoned=false; missionLog("Le poison quitte "+name+".","magic"); }
   checkMissionEnd();
 }
 function missionFeminine(unit){ return MercenairesRecruitDialogue.isFemale(unit?.character); }
@@ -4548,10 +4555,8 @@ function spitMissionVenom(unit,target){
   if(!out.hit){ missionLog(name+" crache du venin sur "+foe+" : raté"+aim+".","miss"); return out; }
   const hit=missionElementalHit(target,"poison",out.amount,unit);
   missionLog(name+" crache du venin sur "+foe+" : touché"+aim+", "+(hit.heal?"0 PV de poison, absorbés : +"+(hit.healed||0)+" PV":hit.damage+" PV de poison")+missionProtectionNote(hit)+".","damage");
-  if(hit.damage>0&&target.alive){
-    target.poisoned={code:out.code,turns:out.poison.turns,amount:out.poison.amount,sourceId:unit.id};
-    missionLog(foe+" est empoisonné"+(missionFeminine(target)?"e":"")+" pour "+out.poison.turns+" tours.","bad");
-  }
+  if(hit.damage>0&&target.alive&&out.poison&&game.mission.engine.applyPoison(target,out.poison,unit.id))
+    missionLog(missionPoisonText(target,out.poison.code),"bad");
   checkMissionEnd();
   return out;
 }
@@ -4847,8 +4852,9 @@ function useMissionPotion(unit,slot,cell=null){
     missionFx(unit,"Téléporté","magic");
   }else if(potion.effet==="poison_arme"){
     const weapon=m.engine.activeWeaponItem(unit),turns=Number(potion.turns)||3;
-    unit.weaponPoison={turns:Math.max(0,turns-1),amount:Number(potion.poison)||0,itemId:weapon.id,weapon:weapon.name};
-    missionLog(name+" enduit son arme ("+weapon.name+") de poison : "+turns+" tours, chaque coup qui blesse empoisonne.","magic");
+    unit.weaponPoison={turns:Math.max(0,turns-1),code:potion.poison,tier:potion.tier,itemId:weapon.id,weapon:weapon.name};
+    missionLog(name+" enduit son arme ("+weapon.name+") d’une "+lower+" : "+missionTurns(turns)
+      +", chaque coup qui blesse empoisonne.","magic");
     missionFx(unit,"Arme empoisonnée","poison");
   }
   // La fiole est consommée : elle quitte la ceinture du mercenaire.

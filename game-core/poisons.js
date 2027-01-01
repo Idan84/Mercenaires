@@ -12,7 +12,8 @@
 //   fort reste »). Purge retire tout.
 // - Les sources : un tier (fiole, sarbacane), un palier (Crachat de venin, Papillon vénéneux), ou un facteur (Araignées
 //   géantes : valeurs T1 × facteur de l'invocateur, plafonnées aux valeurs T4).
-// L'état d'un empoisonné : {code: {tier, loss, venom, turns}} ; loss et venom en %, avant la protection.
+// L'état d'un empoisonné : {code: {tier, loss, venom, turns, source}} ; loss et venom en %, avant la protection ;
+// source : qui l'a posé (l'identifiant de l'unité ; la mort par le venin lui revient).
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
   // Les colonnes par tier (item-rules.js) ; les constantes (reference-tables.js).
@@ -63,7 +64,8 @@
       const current=next[poison.code];
       const stronger=current&&(current.loss>poison.loss||current.loss===poison.loss&&current.venom>=poison.venom);
       const keep=stronger?current:poison;
-      next[poison.code]={tier:keep.tier,loss:keep.loss,venom:keep.venom,turns:TURNS};
+      next[poison.code]={tier:keep.tier,loss:keep.loss,venom:keep.venom,turns:TURNS,
+        ...(keep.source!=null?{source:keep.source}:{})};
       return next;
     }
     const active=state=>Object.entries(state||{}).filter(([code,fx])=>row(code)&&fx&&fx.turns>=0);
@@ -85,13 +87,13 @@
     // tour (le plus fort) et perdent un tour. Une couleur posée pour 3 tours agit donc pendant 3 activations.
     function tick(state){
       const next={},expired=[];
-      let venomValue=0;
+      let venomValue=0,source=null;
       for(const [code,fx] of Object.entries(state||{})){
         if(!row(code)||!fx||!(fx.turns>0)){ expired.push(code); continue; }
-        venomValue=Math.max(venomValue,Number(fx.venom)||0);
+        if((Number(fx.venom)||0)>venomValue){ venomValue=Number(fx.venom)||0; source=fx.source??null; }
         next[code]={...fx,turns:fx.turns-1};
       }
-      return {state:next,expired,venom:venomValue};
+      return {state:next,expired,venom:venomValue,source};
     }
     // Purge : retire tous les poisons, les trois couleurs et le venin.
     function purge(){ return {}; }

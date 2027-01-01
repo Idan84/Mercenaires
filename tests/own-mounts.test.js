@@ -25,7 +25,9 @@ const block = source.slice(source.indexOf("REFERENCE_FILES"), source.indexOf("};
 const files = Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)"/gm)].map(m => [m[1], m[2]]));
 const reference = Object.fromEntries(Object.entries(files).map(([key, file]) => [key, JSON.parse(fs.readFileSync(path.join(ROOT, "data", "reference", file), "utf8"))]));
 
-let seed = 71, dice = [];
+// La graine : 73 depuis les trois fioles de poison (2027-01-01 : deux tirages de plus au stock de départ ; avec 71,
+// l'ennemi du cheval fuyait et mourait, ce qui finissait le combat avant la suite du test).
+let seed = 73, dice = [];
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 Math.random = random;
 const rules = Missions.createMissionRules({reference, random});

@@ -342,8 +342,10 @@ const defaultAlignment=m=>reference.alignmentGeneration.culture_overrides[m.cult
 for(const m of merchantRows){
   assert.ok(reference.cultures.rows.some(c=>c.nom===m.culture&&String(c.peuples).includes(m.peuple)),m.nom+" : culture de son peuple");
   assert.equal(m.alignement,defaultAlignment(m),m.nom+" : alignement par défaut de sa culture");
-  // Les montures (Idan, 2026-11-07 : Amar le destrier, Ysolwen la licorne) viennent en plus.
-  const gear=m.vend.filter(v=>v.type!=="mount");
+  // Les montures (Idan, 2026-11-07 : Amar le destrier, Ysolwen la licorne) viennent en plus ; les trois fioles de poison
+  // (paralysante, démanaïsante, affaiblissante ; 2027-01-01) comptent pour une, comme l'ancienne Fiole de poison.
+  const vials=m.vend.filter(v=>v.type==="potion"&&/^Fiole /.test(v.objet));
+  const gear=m.vend.filter(v=>v.type!=="mount"&&!vials.slice(1).includes(v));
   assert.ok(gear.length>=6&&gear.length<=7,m.nom+" : autant d'objets que les autres");
   for(const v of m.vend){
     // Une ligne de manuels : tous les sorts de l'école de sa culture (Idan, 2026-10-31).

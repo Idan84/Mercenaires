@@ -127,7 +127,9 @@ function potionCardBody(card){
     :card.effect==="caracteristique"?[cardRow(card.stat,`+${cardNumber(card.value)}`,"bonus"),...duration]
     :card.effect==="resistance"?[cardRow(card.resistances,`${cardNumber(card.value)}${card.value>=100?" (immunité)":""}`,"bonus"),...duration]
     :card.effect==="teleportation"?[cardRow("Téléportation",`${cardNumber(card.value)} cases`,"bonus")]
-    :[cardRow("Arme empoisonnée",turns(card.turns),"bonus"),cardRow("Poison",`${cardNumber(card.poison)} PV par tour`)];
+    :[cardRow("Arme empoisonnée",turns(card.turns),"bonus"),
+      ...(card.poison?[cardRow(card.poison.stat,`−${cardNumber(card.poison.loss)} %`),
+        cardRow("Venin",`${cardNumber(card.poison.venom)} % des PV max par tour`)]:[])];
   const traits=["Action rapide en combat, sur soi",
     card.effect==="resistance"?"Quelle que soit l’armure":"",
     card.effect==="teleportation"?"Vers une case libre, sans ligne de vue ni attaque d’opportunité":"",

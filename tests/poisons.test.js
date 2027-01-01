@@ -41,7 +41,7 @@ assert.equal(rules.statLoss(weak,"Force",0),1,"T4 sans protection : toute la For
 let total=0;
 for(let i=0;i<3;i++){ const t=rules.tick(state); total+=rules.venomDamage(t.venom,178,29); state=t.state; }
 assert.equal(total,18,"venin T1 sur un novice : 18 PV en 3 tours (tableau)");
-assert.deepEqual(rules.tick(state),{state:{},expired:["paralysing"],venom:0},"fini à la 4e activation");
+assert.deepEqual(rules.tick(state),{state:{},expired:["paralysing"],venom:0,source:null},"fini à la 4e activation");
 const sheet=[[178,29,[18,30,45,57]],[214,36,[21,33,48,63]],[250,46,[21,33,48,60]],[281,54,[18,30,48,57]]];
 for(const [hp,p,expected] of sheet) assert.deepEqual([1,2,3,4].map(t=>{
   let s=rules.afflict({},rules.ofTier("mana_drain",t)),sum=0;
@@ -76,6 +76,12 @@ state=rules.afflict(rules.tick(rules.tick(t.state).state).state,rules.ofTier("pa
 t=rules.tick(state);
 assert.deepEqual(t.expired,["mana_drain"]);
 assert.equal(t.venom,5,"plus que le jaune T1 : son venin");
+
+// Qui a posé le poison : la mort par le venin revient à celui de la plus forte couleur.
+state=rules.afflict({},{...rules.ofTier("paralysing",1),source:"a"});
+state=rules.afflict(state,{...rules.ofTier("weakening",3),source:"b"});
+assert.equal(rules.tick(state).source,"b");
+assert.equal(rules.afflict(state,{...rules.ofTier("weakening",1),source:"c"}).weakening.source,"b","le plus fort garde sa source");
 
 // Purge : tout part.
 assert.deepEqual(rules.purge(state),{});

@@ -253,7 +253,7 @@
       const c=unit?.character;
       return Boolean(c?.undead)||c?.faction==="Morts-vivants";
     }
-    // Empoisonné : unit.poisoned = {turns, amount, …} (Crachat de venin) ; Purge le retire.
+    // Empoisonné : unit.poisoned = l’état par couleur (poisons.js ; null sans poison) ; Purge le retire.
     function isPoisoned(unit){ return Boolean(unit?.poisoned); }
     // Délivrance (Vie ; Idan, 2026-10-31) : les états qu'elle retire (spells.json, retire) et que la cible porte.
     // fuite : unit.fleeing (la peur) ; paralysie : unit.paralyzed ; gel : unit.statMalus posé par Gel ; frenesie : unit.frenzy ;
@@ -670,7 +670,8 @@
       return hitChance(unit,target,fx.code,{mastery:fx.mastery,reach:fx.max,terrainDodge,heightDiff});
     }
     // Le tir : toucher comme un trait ; 1D4 de poison × la Puissance du lanceur ; s'il blesse, l'écran de combat empoisonne
-    // la cible (poison : turns tours, le minimum du venin à chaque fois).
+    // la cible (poison : poisons.js, la couleur choisie à chaque crachat, options.color, ou celle de l'IA ; Idan,
+    // 2027-01-01 : « On fait 4 paliers », le tier que donne ce jet, 15 × 1D4 × facteur : moins de 30, 30, 60, 100).
     function spit(unit,target,options={}){
       const check=canSpit(unit,target,options);
       if(!check.ok) return check;
@@ -681,7 +682,9 @@
       if(result.hit){
         result.dice=rollDice(fx.code);
         result.amount=Math.ceil(num(s?.effet_base,10)*result.dice*fx.factor-1e-9);
-        result.poison={turns:combat.POISON?.turns??3,amount:Math.ceil(num(s?.effet_base,10)*dice(fx.code).count*fx.factor-1e-9)};
+        const rules=combat.poisonRules,color=options.color||combat.poisonColorFor?.(target);
+        const poison=rules?.ofTier(color,rules.spitTier(result.amount));
+        if(poison) result.poison=poison;
       }
       return result;
     }

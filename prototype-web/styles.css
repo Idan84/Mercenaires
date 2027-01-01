@@ -1446,7 +1446,9 @@ body[data-screen="camp"][data-camp-scene="home"] .menu-back {
 .gear-tile--potion .gear-icon{width:60%;height:60%}
 .gear-tile.gear-tile--healing_potion{color:#e0695b;border-color:#a8473c}
 .gear-tile.gear-tile--mana_potion{color:#6c9ce6;border-color:#46679b}
-.gear-tile.gear-tile--poison_vial{color:#6cc25a;border-color:#4f7d3a}
+.gear-tile.gear-tile--paralysing_vial{color:#e0c04f;border-color:#9a8233}
+.gear-tile.gear-tile--mana_drain_vial{color:#5a8fe0;border-color:#3d5f96}
+.gear-tile.gear-tile--weakening_vial{color:#6cc25a;border-color:#4f7d3a}
 
 .camp-view-enter {
   animation: camp-view-enter .26s ease-out both;

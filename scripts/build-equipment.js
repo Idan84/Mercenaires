@@ -120,8 +120,8 @@ function main(){
     console.log(`Frames/${file} → ${out}.webp`);
   }
 
-  // Les potions : une image par tier, <code>-<tier>.png (Idan, 2027-01-01), ou une seule, <code>.png, pour toutes (la
-  // Fiole de poison, sans tier, et les images d'avant les tiers). Le nom du PNG sert aux deux WebP.
+  // Les potions et les fioles : une image par tier, <code>-<tier>.png (Idan, 2027-01-01), ou une seule, <code>.png, pour
+  // toutes (les images d'avant les tiers). Le nom du PNG sert aux deux WebP.
   for(const {code} of rows("potions.json")){
     for(const name of [code,...[1,2,3,4].map(t=>code+"-"+t)]){
       const file=name+".png",source=path.join(ROOT,"assets-src","Potions",file);

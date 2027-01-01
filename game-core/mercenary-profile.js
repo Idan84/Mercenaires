@@ -121,25 +121,23 @@
       const r=potionRules.rows.find(p=>p.effet===effet);
       return r?potionRules.effect({itemType:"potion",templateId:"potion:"+r.code,tier:2}):null;
     }
-    // Poison : dégâts × tours × chance qu'un coup blesse × chance que l'étalon ne résiste pas.
+    // Poison (poisons.js) : le venin de ses 3 tours sur l'étalon (PV max × venin × (1 − protection)) × chance qu'un coup
+    // blesse ; le plus fort venin, de la sarbacane (son tier) ou de la fiole (le sien). Les malus ne se comptent pas en PV.
     // La fiole ne compte que s'il sait empoisonner une arme (Idan, 2026-11-03) ; l'étalonnage (calibrate) la mesure chez
     // tous, comme s'ils en portaient une, pour poser les seuils, comme l'aura.
     function poisonSet(character,set,ranged,context={}){
       const skilled=context.calibrate||engine.canPoisonWeapon({character});
       const vial=skilled?beltPotions(character).find(p=>p.effet==="poison_arme")
         ||(context.calibrate?calibrationPotion("poison_arme"):null):null;
-      const defender=refs().leger;
-      const resisted=engine.poisonResistChance(defender)/100;
-      const turns=Number(engine.POISON?.turns)||3;
+      const defender=refs().leger,rules=engine.poisonRules;
       const held=setWeapon(character,set,ranged);
       if(!held) return null;
-      const bonus=Number(engine.tierModifiers(held.item)?.multiplicateur_bonus)||1;
-      const dice=Number(String(held.weapon.degats_pv_base||"").match(/^(\d+)/)?.[1])||1;
-      const blowgun=held.weapon.empoisonne?Math.ceil(10*dice*bonus-1e-9):0;
-      const amount=Math.max(blowgun,vial?Number(vial.poison)||0:0);
-      if(!amount) return null;
+      const venoms=[held.weapon.empoisonne?rules.ofTier(rules.rows[0]?.code,ItemRules.tierOf(held.item)):null,
+        vial?rules.ofTier(vial.poison,vial.tier):null].filter(Boolean).map(p=>p.venom);
+      if(!venoms.length) return null;
+      const perTurn=rules.venomDamage(Math.max(...venoms),engine.maxHp(defender),engine.poisonProtection(defender));
       const hit=strike(held.unit,defender,ranged?"ranged":"melee",ranged?midRange(held.unit):1);
-      return amount*turns*hit.pHit*(1-resisted);
+      return perTurn*rules.TURNS*hit.pHit;
     }
 
     // ---- Sources (data/reference/mercenary-profile.json, sources) ----

@@ -1220,8 +1220,8 @@
     function createStartingHelmetStock(captain) { return createStartingStatGearStock(captain, "helmet", "helmet"); }
 
     // Potions et fioles (Idan, 2026-10-29) : objets de ceinture à usage unique (potions.json) ; elles vont dans les
-    // emplacements belt_item_1 à belt_item_4. Une potion a un tier (Idan, 2027-01-01) et le nom de ce tier (« Petite
-    // potion de force ») ; la Fiole de poison n'en a pas encore (toujours T1, son nom de toujours).
+    // emplacements belt_item_1 à belt_item_4. Une potion ou une fiole a un tier (Idan, 2027-01-01) et le nom de ce tier
+    // (« Petite potion de force », « Grande fiole paralysante »).
     function potionItem(character, template, tier = 1) {
       if (!template) return null;
       const t = potionRules ? potionRules.tierOf({tier}, template) : 1;

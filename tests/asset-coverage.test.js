@@ -25,13 +25,15 @@ assert.deepEqual(sections.map(s=>s.key),["spells","frames","enemies","summons","
 // Bois et pierre (Idan, 2026-11-18) : pictos de la barre du haut attendus, à demander à Jean-Mi.
 assert.deepEqual(byKey.hud.groups[0].items.map(i=>i.file),["picto-or.webp","picto-bois.webp","picto-pierre.webp","picto-salaires.webp","picto-mercenaires.webp"]);
 assert.ok(byKey.hud.groups[0].items.every(i=>i.present===null&&i.url.startsWith("assets/hud/")));
-// Potions (Idan, 2027-01-01) : un PNG par potion et par tier, attendus chez Chatty (Idan84/Mercenaires#1168) ; la Fiole
-// de poison, sans tier, un seul. Ceux qui sont là ont les deux formats du jeu.
+// Potions et fioles (Idan, 2027-01-01) : un PNG par potion ou fiole et par tier, attendus chez Chatty
+// (Idan84/Mercenaires#1168) ; les trois fioles de poison en 4 tiers aussi. Ceux qui sont là ont les deux formats du jeu.
 const potionItems=byKey.potions.groups[0].items;
-assert.equal(potionItems.length,12*4+1);
+assert.equal(potionItems.length,15*4);
 assert.deepEqual(potionItems.slice(0,4).map(i=>[i.name,i.file]),[["Petite potion de soins","healing_potion-1.png"],
   ["Potion de soins","healing_potion-2.png"],["Grande potion de soins","healing_potion-3.png"],["Énorme potion de soins","healing_potion-4.png"]]);
-assert.deepEqual([potionItems.at(-1).file,potionItems.at(-1).present],["poison_vial.png",true]);
+assert.deepEqual(potionItems.slice(-4).map(i=>[i.name,i.file]),[["Petite fiole affaiblissante","weakening_vial-1.png"],
+  ["Fiole affaiblissante","weakening_vial-2.png"],["Grande fiole affaiblissante","weakening_vial-3.png"],
+  ["Énorme fiole affaiblissante","weakening_vial-4.png"]]);
 for(const item of potionItems.filter(i=>i.present)){
   assert.equal(item.present,true,item.file);
   assert.ok(fs.existsSync(path.join(ROOT,"assets-src","Potions",item.file)));

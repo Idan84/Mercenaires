@@ -35,6 +35,7 @@ const REFERENCE_FILES = {
   mountAvatars: "mount-avatars.json",
   animalNames: "animal-names.json",
   potions: "potions.json",
+  poisons: "poisons.json",
   oneShotMissions: "one-shot-missions.json",
   dormitoryQuality: "dormitory-quality.json",
   campBuildings: "camp-buildings.json",

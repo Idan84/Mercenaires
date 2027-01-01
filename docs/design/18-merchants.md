@@ -122,7 +122,7 @@ marchands. ⚠ : moins de deux marchands.
 
 <!-- couverture:debut (généré par node scripts/merchant-coverage.js : ne pas modifier à la main) -->
 
-**Bilan** : 113 objets ; **113** vendus par au moins 2 marchands (les montures : un marchand chacune), **0** par un seul, **10** par aucun.
+**Bilan** : 115 objets ; **115** vendus par au moins 2 marchands (les montures : un marchand chacune), **0** par un seul, **10** par aucun.
 
 **32 marchands**, dont 16 marchandes.
 
@@ -138,10 +138,10 @@ marchands. ⚠ : moins de deux marchands.
 | Gorma Porte-Tonneau | Ogres des cités humaines | Hallebarde, Masse d’armes, Brigandine, Gants de force, Culotte d’Intimidation, Potion de soins | 6 |
 | Rasz Tzel'Varr | Reptiliens des villes | Estoc, Sarbacane, Bague de mana, Chapeau d’intelligence, Bague de la télékinésie, Amulette de puissance magique, Manuels de Télékinésie | 7 |
 | Gudrun Isfjell | Empire de la nuit blanche | Hache double, Épée à deux mains, Hache de guerre, Cotte de mailles, Cape de résistance physique, Bague du nécromancien, Manuels de Nécromancie | 7 |
-| Isska Ssul'Varek | Reptiliens des marécages | Trident, Sarbacane, Armure d'écailles, Fiole de poison, Bague de l’Eau, Potion de soins, Manuels d’Eau | 7 |
-| Calaena Ombrevenin | Elfes noirs | Dague, Arbalète, Fouet, Cape de discrétion, Fiole de poison, Bague de la Foudre, Manuels de Foudre | 7 |
+| Isska Ssul'Varek | Reptiliens des marécages | Trident, Sarbacane, Armure d'écailles, Fiole paralysante, Fiole démanaïsante, Fiole affaiblissante, Bague de l’Eau, Potion de soins, Manuels d’Eau | 9 |
+| Calaena Ombrevenin | Elfes noirs | Dague, Arbalète, Fouet, Cape de discrétion, Fiole paralysante, Fiole démanaïsante, Fiole affaiblissante, Bague de la Foudre, Manuels de Foudre | 9 |
 | Jasper Bonnebourse | Halflings des cités humaines | Dague, Fronde, Rondache, String du Charisme, Gants de dextérité, Bague de la télékinésie, Manuels de Télékinésie, Papillon vénéneux | 8 |
-| Malaika Ilunga | Tribus de la jungle | Lance, Sarbacane, Kukri, Armure de cuir, Fiole de poison, Bague de la transmutation, Manuels de Transmutation | 7 |
+| Malaika Ilunga | Tribus de la jungle | Lance, Sarbacane, Kukri, Armure de cuir, Fiole paralysante, Fiole démanaïsante, Fiole affaiblissante, Bague de la transmutation, Manuels de Transmutation | 9 |
 | Aymeric Belcomptoir | Cités libres | Épée longue, Écu, Rondache, Cotte de mailles, Brigandine, Bague du soigneur, Manuels de Vie, Pégase | 8 |
 | Flek Visseclou | Caravanes de ferrailleurs | Amulette de chance, Tromblon, Canon à main, Fléau d’armes, Gants de pièges, Bague de la chance, Manuels de Télékinésie | 7 |
 | Lirri Feuillecoque | Gnomes des forêts | Fronde, Bâton court, Cape d’esquive, Gants de dextérité, Bottes d’esquive, Bague de l’illusionniste, Manuels d’Illusion | 7 |
@@ -242,7 +242,9 @@ marchands. ⚠ : moins de deux marchands.
 | Bagues | Bague du courage | Durgan, Drusk | 2 |
 | Bagues | Bague du nécromancien | Gudrun, Cairn, Bimble | 3 |
 | Bagues | Bague du soigneur | Aymeric, Dottie | 2 |
-| Fioles | Fiole de poison | Isska, Calaena, Malaika | 3 |
+| Fioles | Fiole affaiblissante | Isska, Calaena, Malaika | 3 |
+| Fioles | Fiole démanaïsante | Isska, Calaena, Malaika | 3 |
+| Fioles | Fiole paralysante | Isska, Calaena, Malaika | 3 |
 | Fioles | Potion de dextérité | — | 0 |
 | Fioles | Potion de force | — | 0 |
 | Fioles | Potion de mana | Dottie, Bimble, Kippa | 3 |

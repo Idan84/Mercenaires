@@ -17,7 +17,8 @@ const files={
   characteristics:"characteristics.json",formulaConstants:"formula-constants.json",
   weapons:"weapons.json",baseArmors:"base-armors.json",itemTiers:"item-tiers.json",
   equipmentSlots:"equipment-slots.json",startingEquipmentGeneration:"starting-equipment-generation.json",
-  binaryAptitudeGrants:"binary-aptitude-grants.json",alignmentGeneration:"alignment-generation.json"
+  binaryAptitudeGrants:"binary-aptitude-grants.json",alignmentGeneration:"alignment-generation.json",
+  poisons:"poisons.json"
 };
 
 const reference=Object.fromEntries(Object.entries(files).map(([key,file])=>[
@@ -532,14 +533,39 @@ assert.equal(combat.effectiveDexterity(daggerUser),combat.armoredDexterity(dagge
   const naked={...a,equipment:{...a.equipment,slots:{...a.equipment.slots,armor:null}}};
   assert.equal(combat.armoredDexterity(unit(naked,0,0)),combat.statWithGear(unit(naked,0,0),"Dextérité"),"sans armure, pas de malus");
 }
-// Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (3 tours, 15 PV par tour depuis le 2026-12-24 :
-// tout le poison × 1,5) ; ratée, rien.
+// Sarbacane (Idan, 2027-01-01, onglet Poisons) : la couleur choisie à chaque tir, au tier de l'arme ; une fléchette qui
+// blesse empoisonne ; ratée, rien. Sans choix (l'IA) : bleu contre un lanceur de sorts, vert contre un combattant au
+// corps à corps, jaune sinon.
 const blower=unit(wield(a,"Sarbacane"),0,0),dartTarget=unit(b,3,0);
-r=scripted([1,1,100,50,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
+const dartTier=combat.poisonRules.ofTier("weakening",1).tier;
+r=scripted([1,1,100,50,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3,poisonColor:"weakening"});
 assert.equal(r.wound,true);
-assert.deepEqual(r.poison,{turns:3,amount:15,source:"blowgun"});
+assert.deepEqual(r.poisons,[{code:"weakening",tier:dartTier,loss:30,venom:5,turns:3}]);
+r=scripted([1,1,100,50,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
+assert.deepEqual(r.poisons.map(p=>p.code),[combat.poisonColorFor(dartTarget)]);
 r=scripted([100,100],[100]).resolveAttack(blower,dartTarget,{mode:"ranged",distance:3});
-assert.equal(r.poison,undefined);
+assert.equal(r.poisons,undefined);
+// Poser, perdre, s'étioler (poisons.js) : protection = Constitution / 2 + Résistance au poison (0 à 95 %) ; la perte
+// multiplie la caractéristique ; le venin de la plus forte couleur à chaque activation ; Purge retire tout.
+{
+  const sick=unit(b,3,0),prot=combat.poisonProtection(sick);
+  near(prot,Math.min(95,Math.max(0,combat.statWithGear(sick,"Constitution")/2+combat.statWithGear(sick,"Résistance au poison"))),
+    "protection");
+  const force=combat.statWithGear(sick,"Force");
+  assert.deepEqual(combat.applyPoison(sick,combat.poisonRules.ofTier("weakening",2),"tireur"),
+    {tier:2,loss:50,venom:8,turns:3,source:"tireur"});
+  near(combat.statWithGear(sick,"Force"),force*(1-0.5*(1-prot/100)),"Force × (1 − 50 % × (1 − protection))");
+  const tick=combat.resolvePoison(sick);
+  assert.deepEqual([tick.venom,tick.source,tick.expired],[8,"tireur",[]]);
+  assert.equal(tick.damage,Math.round(combat.maxHp(sick)*0.08*(1-prot/100)));
+  combat.purgePoison(sick);
+  assert.equal(sick.poisoned,null);
+  near(combat.statWithGear(sick,"Force"),force,"Purge : la Force revient");
+  // Les morts-vivants sont insensibles (immunePoison) : rien ne se pose.
+  const undead=unit({...b,immunePoison:true},3,0);
+  assert.equal(combat.applyPoison(undead,combat.poisonRules.ofTier("weakening",1)),null);
+  assert.equal(undead.poisoned??null,null);
+}
 
 // Vitesse combat effective CAC V1 : le malus du bouclier s'ajoute à celui de l'arme ; l'arme Au choix a le même malus
 // à une ou à deux mains (Idan, 2026-11-02 : plus de malus divisé par deux).

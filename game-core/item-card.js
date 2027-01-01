@@ -16,12 +16,12 @@
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
   // Le tier d'un objet et ses multiplicateurs (item-rules.js), comme le combat les compte.
-  // Les potions et leurs tiers (potions.js).
+  // Les potions et leurs tiers (potions.js) ; les poisons des fioles (poisons.js).
   const api=factory(node?require("./gems.js"):root.MercenairesGems,node?require("./item-rules.js"):root.MercenairesItemRules,
-    node?require("./potions.js"):root.MercenairesPotions);
+    node?require("./potions.js"):root.MercenairesPotions,node?require("./poisons.js"):root.MercenairesPoisons);
   if(node) module.exports=api;
   root.MercenairesItemCard=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(Gems,ItemRules,Potions){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Gems,ItemRules,Potions,Poisons){
   const POWERS=[["Tranchant","puissance_tranchante_base"],["Perforant","puissance_perforante_base"],["Contondant","puissance_contondante_base"]];
   const RESISTANCES=[["Tranchant","resistance_tranchant"],["Perforant","resistance_perforant"],["Contondant","resistance_contondant"],
     ["Brûlant","resistance_brulant"],["Glaçant","resistance_glacant"],["Foudroyant","resistance_foudroyant"]];
@@ -42,6 +42,7 @@
       ring:{category:"Bague",byName:new Map(rows(reference?.rings).map(r=>[r.nom,r]))},
       helmet:{category:"Casque",byName:new Map(rows(reference?.helmets).map(r=>[r.nom,r]))}};
     const potions=Potions?Potions.createPotionRules({reference}):null;
+    const poisons=Poisons?Poisons.createPoisonRules({reference}):null;
     const tierRow=ItemRules.tierTable(reference?.itemTiers);
     const titles=new Map(rows(reference?.itemTitles).map(r=>[r.nom,r]));
 
@@ -149,11 +150,14 @@
       const gems=Number.isFinite(slots)&&slots>0&&Gems?Gems.links(slots):null;
       const head={title:title(item),name:item.name,tier:Number(item.tier)||1,tierName:q.name,gems};
       // Potions et fioles (Idan, 2026-10-29 ; tiers, 2027-01-01) : leur effet à leur tier (potions.js). value : le % rendu
-      // (soin, mana), les points (caracteristique), la résistance atteinte (resistance), la portée (teleportation).
+      // (soin, mana), les points (caracteristique), la résistance atteinte (resistance), la portée (teleportation) ;
+      // une fiole : son poison à son tier (poisons.js : la caractéristique visée, la perte et le venin, avant la protection).
       const potion=item.itemType==="potion"&&potions?potions.effect(item):null;
+      const venom=potion?.poison&&poisons?poisons.ofTier(potion.poison,potion.tier):null;
       if(potion) return {...head,kind:"potion",category:"Potion",effect:potion.effet,value:potion.value,
         turns:potion.turns||0,stat:potion.stat,types:potion.types,resistances:potion.types.length?potions.resistanceLabel(potion.types):null,
-        poison:potion.poison||0,description:potion.description};
+        poison:venom?{code:venom.code,stat:poisons.row(venom.code).caracteristique,loss:venom.loss,venom:venom.venom}:null,
+        description:potion.description};
       if(item.itemType==="weapon"&&weapons.has(item.name)) return {...head,...weaponCard(item,weapons.get(item.name),q)};
       const gear=statGear[item.itemType]?.byName.get(item.name);
       if(gear) return {...head,...statGearCard(item,gear)};

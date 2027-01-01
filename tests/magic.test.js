@@ -14,7 +14,7 @@ const reference={
   weapons:read("weapons.json"),baseArmors:read("base-armors.json"),itemTiers:read("item-tiers.json"),
   skills:read("skills.json"),formulaConstants:read("formula-constants.json"),boots:read("boots.json"),belts:read("belts.json"),
   amulets:read("amulets.json"),capes:read("capes.json"),gloves:read("gloves.json"),pants:read("pants.json"),
-  rings:read("rings.json"),helmets:read("helmets.json"),spells:read("spells.json")
+  rings:read("rings.json"),helmets:read("helmets.json"),spells:read("spells.json"),poisons:read("poisons.json")
 };
 // Tirages imposés : chaque appel à random() prend la valeur suivante.
 let queue=[];
@@ -548,22 +548,22 @@ out=magic.spit(spitter,target5);
 assert.deepEqual([out.hit,out.dice,out.element],[true,3,"poison"]);
 // Le venin × 1,5 (Idan, 2026-12-24 : effet_base 10 → 15).
 assert.equal(out.amount,Math.ceil(45*spitter.venom.factor-1e-9));
-assert.deepEqual(out.poison,{turns:3,amount:Math.ceil(15*spitter.venom.factor-1e-9)},"empoisonne 3 tours : le minimum du venin");
+// Le crachat empoisonne aussi (Idan, 2027-01-01, onglet Poisons) : la couleur choisie à chaque crachat (ici celle de
+// l'IA), au palier du montant tiré (15 × 1D4 × facteur du mage) : moins de 30, 30 à 59, 60 à 99, 100 et plus.
+const spitTier=n=>n>=100?4:n>=60?3:n>=30?2:1;
+assert.deepEqual(out.poison,combat.poisonRules.ofTier(combat.poisonColorFor(target5),spitTier(out.amount)));
+queue=[0,0.5];
+assert.equal(magic.spit(spitter,target5,{color:"paralysing"}).poison.code,"paralysing","le joueur choisit la couleur");
 queue=[0.99];
 assert.deepEqual([magic.spit(spitter,target5).hit,magic.spit(spitter,target5).poison],[false,undefined]);
-// Poison (moteur) : jet de résistance D100 ≤ Constitution / 2 + Résistance au poison ; l'armure ne protège pas.
-const sick=unit(mage({pm:50,vie:1,int:50}),{poisoned:{turns:3,amount:20}});
-assert.equal(combat.poisonResistChance(sick),25,"Constitution 50 / 2");
-queue=[0];
-assert.deepEqual(combat.resolvePoison(sick),{p:25,roll:1,resisted:true,damage:0});
-queue=[0.5];
+// Poison (moteur) : protection = Constitution / 2 + Résistance au poison, de 0 à 95 % ; l'armure ne protège pas.
+const sick=unit(mage({pm:50,vie:1,int:50}),{poisoned:{paralysing:{tier:1,loss:30,venom:5,turns:3}}});
+assert.equal(combat.poisonProtection(sick),25,"Constitution 50 / 2");
 let tick=combat.resolvePoison(sick);
-assert.deepEqual([tick.resisted,tick.roll,tick.damage],[false,51,20]);
+assert.deepEqual([tick.venom,tick.protection,tick.damage],[5,25,Math.round(combat.maxHp(sick)*0.05*0.75)]);
 const tough=mage({pm:50,vie:1,int:50});
 tough.resistances={"Résistance au poison":20};
-queue=[0.5];
-tick=combat.resolvePoison(unit(tough,{poisoned:{turns:3,amount:20}}));
-assert.deepEqual([tick.p,tick.resisted,tick.damage],[45,false,8],"la Résistance au poison aide au jet et réduit les dégâts : (20 − 10) × 80 %");
+assert.equal(combat.poisonProtection(unit(tough)),45,"25 + la Résistance au poison");
 assert.equal(combat.elementalDamage(armoredUnit("Armure de plates",4),"poison",100).armor,0,"l'armure ne compte pas contre le poison");
 assert.equal(combat.resolvePoison(unit(tough)),null,"pas empoisonné : rien");
 assert.equal(magic.isPoisoned(sick),true);

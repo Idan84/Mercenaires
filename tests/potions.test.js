@@ -1,7 +1,7 @@
 "use strict";
 
 // Potions et fioles (Idan, 2026-10-29 ; tiers, 2027-01-01, tableau « Gemmes magiques », onglet Potions) : 12 potions en
-// 4 tiers (Petite, normale, Grande, Énorme) et la Fiole de poison, sans tier jusqu'à la refonte du poison. Objets de
+// 4 tiers (Petite, normale, Grande, Énorme) et les trois fioles de poison (onglet Poisons), en 4 tiers aussi. Objets de
 // ceinture à usage unique, sur soi, par une action rapide. 1D6 de chaque au stock de départ (tier selon la réputation du
 // capitaine), 5 % pour une recrue (une potion T1 ou T2) ; distribués librement.
 const assert=require("node:assert/strict");
@@ -26,7 +26,8 @@ const files={
   baseArmors:"base-armors.json",boots:"boots.json",belts:"belts.json",amulets:"amulets.json",capes:"capes.json",
   gloves:"gloves.json",pants:"pants.json",rings:"rings.json",helmets:"helmets.json",itemTiers:"item-tiers.json",
   itemTitles:"item-titles.json",equipmentSlots:"equipment-slots.json",startingEquipmentGeneration:"starting-equipment-generation.json",
-  binaryAptitudeGrants:"binary-aptitude-grants.json",alignmentGeneration:"alignment-generation.json",potions:"potions.json"
+  binaryAptitudeGrants:"binary-aptitude-grants.json",alignmentGeneration:"alignment-generation.json",potions:"potions.json",
+  poisons:"poisons.json"
 };
 const reference=Object.fromEntries(Object.entries(files).map(([key,file])=>[key,read(file)]));
 
@@ -46,14 +47,17 @@ assert.deepEqual(potions.map(p=>[p.code,p.effet,p.cible??null,values4(p),p.tours
   ["lightning_resistance_potion","resistance","foudre",[25,50,75,100],1,60],
   ["stone_skin_potion","resistance","tranchant, perforant, contondant",[25,50,75,100],1,100],
   ["teleport_potion","teleportation",null,[3,5,8,12],null,80],
-  ["poison_vial","poison_arme",null,[null,null,null,null],3,20]]);
-assert.equal(potions.at(-1).degats_poison,15,"× 1,5 (Idan, 2026-12-24)");
-// Un nom par tier : Petite, normale, Grande, Énorme (Idan : « oui », pour toutes) ; la fiole n'en a pas encore.
-for(const p of potions.slice(0,-1)){
-  const rest=p.nom.replace(/^Potion /,"potion ");
+  // Les trois fioles (onglet Poisons) : le poison de poisons.json, au tier de la fiole ; prix de base 100.
+  ["paralysing_vial","poison_arme","paralysing",[null,null,null,null],3,100],
+  ["mana_drain_vial","poison_arme","mana_drain",[null,null,null,null],3,100],
+  ["weakening_vial","poison_arme","weakening",[null,null,null,null],3,100]]);
+assert.ok(potions.every(p=>!("degats_poison" in p)),"plus de dégâts fixes : le venin de poisons.json");
+// Un nom par tier : Petite, normale, Grande, Énorme (Idan : « oui », pour toutes ; « Fiole paralysante »).
+for(const p of potions){
+  const rest=p.nom.replace(/^(Potion|Fiole) /,(w,x)=>x.toLowerCase()+" ");
   assert.deepEqual([1,2,3,4].map(t=>p["nom_t"+t]),["Petite "+rest,p.nom,"Grande "+rest,"Énorme "+rest],p.code);
 }
-assert.deepEqual([1,2,3,4].map(t=>potions.at(-1)["nom_t"+t]),[null,null,null,null]);
+assert.deepEqual(potions.slice(-3).map(p=>p.nom),["Fiole paralysante","Fiole démanaïsante","Fiole affaiblissante"]);
 
 // Règles (potions.js) : la ligne par l'objet ou par un nom de tier, l'effet au tier de l'objet, une seule façon de le dire.
 const potionRules=createPotionRules({reference});
@@ -63,10 +67,11 @@ assert.equal(potionRules.row({itemType:"potion",name:"Énorme potion de mana",ti
 assert.deepEqual([fx("healing_potion",1).name,fx("healing_potion",1).value],["Petite potion de soins",5]);
 assert.deepEqual([fx("strength_potion",2).name,fx("strength_potion",2).stat,fx("strength_potion",2).value],["Potion de force","Force",60]);
 assert.deepEqual(fx("stone_skin_potion",4).types,["tranchant","perforant","contondant"]);
-assert.equal(fx("poison_vial",3).tier,1,"la fiole n'a pas de tier");
+assert.deepEqual([fx("paralysing_vial",3).tier,fx("paralysing_vial",3).name,fx("paralysing_vial",3).poison],
+  [3,"Grande fiole paralysante","paralysing"],"la fiole a un tier, comme les potions");
 assert.equal(fx("teleport_potion",9).tier,1,"un tier inconnu : le premier");
 assert.deepEqual([["healing_potion",1],["mana_potion",3],["strength_potion",2],["speed_potion",1],["magic_power_potion",4],
-  ["fire_resistance_potion",2],["lightning_resistance_potion",4],["stone_skin_potion",3],["teleport_potion",2],["poison_vial",1]]
+  ["fire_resistance_potion",2],["lightning_resistance_potion",4],["stone_skin_potion",3],["teleport_potion",2],["weakening_vial",1]]
   .map(([code,t])=>potionRules.text(fx(code,t))),[
   "+5 % des PV max","+15 % du mana max","+60 de Force, 2 tours","+15 de Vitesse, 2 tours","+250 de Puissance magique, 2 tours",
   "Résistance au feu à 50, 1 tour","Résistance à la foudre à 100 (immunité), 1 tour",
@@ -77,7 +82,7 @@ let pseed=3;
 const prandom=()=>((pseed=(pseed*16807)%2147483647)/2147483647);
 for(let i=0;i<600;i++){ const pick=potionRules.recruitPick(prandom); picks.add(pick.row.code); pickTiers.add(pick.tier); }
 assert.equal(picks.size,12);
-assert.ok(!picks.has("poison_vial"));
+assert.ok(![...picks].some(code=>code.endsWith("_vial")),"jamais une fiole de poison");
 assert.deepEqual([...pickTiers].sort(),[1,2]);
 
 // Génération : 1D6 de chaque au stock de départ, au tier tiré selon la réputation du capitaine (comme les autres
@@ -96,8 +101,7 @@ for(const item of stock){
   assert.deepEqual([item.itemType,item.slot,item.category,item.owner,item.qualityCode],["potion",null,"Potion",null,undefined]);
   assert.equal(item.name,potionRules.effect(item).name,"le nom suit le tier");
 }
-assert.ok(stock.filter(item=>item.templateId!=="potion:poison_vial").every(item=>item.tier>=1&&item.tier<=4));
-assert.ok(stock.filter(item=>item.templateId==="potion:poison_vial").every(item=>item.tier===1&&item.name==="Fiole de poison"));
+assert.ok(stock.every(item=>item.tier>=1&&item.tier<=4));
 assert.equal(new Set(stock.map(item=>item.id)).size,stock.length,"un identifiant par fiole");
 let carried=0;
 for(let i=0;i<400;i++){
@@ -107,12 +111,12 @@ for(let i=0;i<400;i++){
   carried++;
   const item=m.items.find(x=>x.id===id);
   assert.equal(item.itemType,"potion");
-  assert.ok([1,2].includes(item.tier)&&item.templateId!=="potion:poison_vial",item.name);
+  assert.ok([1,2].includes(item.tier)&&!item.templateId.endsWith("_vial"),item.name);
 }
 assert.ok(carried>5&&carried<45,`environ 5 % à la création : ${carried} / 400`);
 // Par son nom (un marchand, un butin) : le tier donne le nom.
 assert.equal(generator.createItemByName("potion","Potion de soins",3).name,"Grande potion de soins");
-assert.equal(generator.createItemByName("potion","Fiole de poison",3).tier,1);
+assert.equal(generator.createItemByName("potion","Fiole affaiblissante",3).name,"Grande fiole affaiblissante");
 
 // Campagne : au stock de départ ; une partie commencée avant les reçoit aussi.
 const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference});
@@ -151,17 +155,19 @@ assert.ok(camp.company.stock.some(item=>item.id===heal.id&&item.owner===null));
 assert.deepEqual(deals.compatibleSlots(merc,heal).map(s=>s.slot),["belt_item_1","belt_item_2","belt_item_3","belt_item_4"]);
 
 // Valeur cachée : le prix de base × le multiplicateur du tier (comme les autres objets, 0,6 / 3 / 12 / 62,5 ; le marchand
-// vend × 1,5, onglet Potions) ; la fiole, sans tier, à son prix de base.
+// vend × 1,5, onglets Potions et Poisons).
 const values=createItemValues({reference});
 const priced=(code,tier)=>values.value({itemType:"potion",templateId:"potion:"+code,name:"?",tier});
 assert.deepEqual([1,2,3,4].map(t=>priced("healing_potion",t)),[30,150,600,3125]);
 assert.deepEqual([1,2,3,4].map(t=>priced("strength_potion",t)),[60,300,1200,6250]);
-assert.deepEqual([priced("fire_resistance_potion",1),priced("teleport_potion",2),priced("poison_vial",4)],[36,240,20]);
+assert.deepEqual([priced("fire_resistance_potion",1),priced("teleport_potion",2)],[36,240]);
+assert.deepEqual([1,2,3,4].map(t=>priced("paralysing_vial",t)*1.5),[90,450,1800,9375],"fioles : 90 / 450 / 1 800 / 9 375 PO");
 
 // Carte d'objet : l'effet à son tier.
 const cards=createItemCards({reference});
-const card=cards.card({itemType:"potion",name:"Fiole de poison",tier:1});
-assert.deepEqual([card.kind,card.effect,card.turns,card.poison],["potion","poison_arme",3,15]);
+const card=cards.card({itemType:"potion",name:"Grande fiole démanaïsante",tier:3});
+assert.deepEqual([card.kind,card.effect,card.turns,card.poison],
+  ["potion","poison_arme",3,{code:"mana_drain",stat:"Puissance magique",loss:75,venom:12}]);
 const force=cards.card({itemType:"potion",templateId:"potion:strength_potion",name:"Grande potion de force",tier:3});
 assert.deepEqual([force.name,force.effect,force.stat,force.value,force.turns],["Grande potion de force","caracteristique","Force",120,2]);
 const ui=fs.readFileSync(path.join(ROOT,"prototype-web","item-card-ui.js"),"utf8");
@@ -179,7 +185,10 @@ assert.match(drawn("strength_potion",2),/<dt>Force<\/dt><dd>\+60<\/dd>.*<dt>Dur�
 assert.match(drawn("fire_resistance_potion",1),/<dt>Résistance au feu<\/dt><dd>25<\/dd>.*Quelle que soit l’armure/s);
 assert.match(drawn("stone_skin_potion",4),/<dt>Tranchant, perforant et contondant<\/dt><dd>100 \(immunité\)<\/dd>/);
 assert.match(drawn("teleport_potion",3),/<dt>Téléportation<\/dt><dd>8 cases<\/dd>.*sans ligne de vue ni attaque d’opportunité/s);
-assert.match(renderItemCard({itemType:"potion",name:"Fiole de poison",tier:1}),/corps à corps et tir/);
+const vial=drawn("paralysing_vial",1);
+assert.match(vial,/corps à corps et tir/);
+assert.match(vial,/<dt>Vitesse<\/dt><dd>−30 %<\/dd>.*<dt>Venin<\/dt><dd>5 % des PV max par tour<\/dd>/s);
+assert.doesNotMatch(vial,/T1/,"le joueur ne voit jamais le tier");
 
 // Écrans : l'onglet des fioles à l'Intendance (son nom vient de la fiche ; Idan, 2026-12-27), la table chargée par le jeu.
 assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","quartermaster-ui.js"),"utf8"),/\["potion","flask"\]/);
@@ -209,7 +218,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd","MercenairesMagic",
     source+"\nreturn {makeMissionUnit,sortMissionInitiative,selectNextMissionPlayer,resetMissionActivation,renderMissionSpellBar,"
     +"useMissionPotion,missionBeltPotions,missionAiPotion,missionAiCoat,missionMagic,onMissionAttack,missionTeleportCells,"
-    +"clickMissionPotion,targetableMissionCells,missionRangeCells,handleMissionHexClick,missionStateTags};")
+    +"clickMissionPotion,targetableMissionCells,missionRangeCells,handleMissionHexClick,missionStateTags,missionPoisonText};")
     .call(null,game,$,v=>String(v??""),v=>String(Math.round(Number(v)||0)),()=>"",()=>engine,Progression,MissionEnd,Magic);
   const squad=[2,3].map(id=>gen.createMercenary({id,captain:chief}));
   const foes=[5,6].map(id=>gen.createMercenary({id,captain:chief}));
@@ -341,7 +350,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   assert.ok(logged(/boit une petite potion de téléportation et réapparaît 3 cases plus loin\./));
   assert.ok(!api.missionBeltPotions(u).some(p=>p.potion.effet==="teleportation"),"consommée");
 
-  // Fiole de poison : il faut l'aptitude Empoisonnement des armes (Idan, 2026-11-03 : « Seul ceux qui ont la compétence
+  // Fiole de poison (ici affaiblissante) : il faut l'aptitude Empoisonnement des armes (Idan, 2026-11-03 : « Seul ceux qui ont la compétence
   // peuvent empoisonner leur arme en utilisant une potion »).
   u.quickAvailable=true;
   // Une arme qui s'empoisonne (une dague), en main.
@@ -349,17 +358,17 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   c.items.push(dagger);
   c.equipment.slots["weapon_set_"+u.activeSet+"_main"]=dagger.id;
   u.attackHand=null;
-  give("Fiole de poison","belt_item_4");
+  give("Fiole affaiblissante","belt_item_4",2);
   delete c.skills.martial["Empoisonnement des armes"];
   assert.equal(engine.canPoisonWeapon(u),false);
   assert.equal(api.useMissionPotion(u,"belt_item_4"),false,"sans l'aptitude, pas de fiole");
-  assert.match(api.renderMissionSpellBar(u),/data-potion="belt_item_4" data-bulle-titre="Fiole de poison" data-bulle="[^"]*\nIl ne sait pas empoisonner une arme\." disabled>/);
+  assert.match(api.renderMissionSpellBar(u),/data-potion="belt_item_4" data-bulle-titre="Fiole affaiblissante" data-bulle="[^"]*\nIl ne sait pas empoisonner une arme\." disabled>/);
   c.skills.martial["Empoisonnement des armes"]=true;
   // L'arme active est enduite le tour où on l'applique et les deux suivants.
   const weapon=engine.activeWeaponItem(u);
   assert.equal(api.useMissionPotion(u,"belt_item_4"),true);
-  assert.deepEqual(u.weaponPoison,{turns:2,amount:15,itemId:weapon.id,weapon:weapon.name});
-  assert.ok(logged(/enduit son arme \([^)]+\) de poison : 3 tours/));
+  assert.deepEqual(u.weaponPoison,{turns:2,code:"weakening",tier:2,itemId:weapon.id,weapon:weapon.name});
+  assert.ok(logged(/enduit son arme \([^)]+\) d’une fiole affaiblissante : 3 tours/));
   // Chaque coup qui blesse empoisonne : tous les jets à 2 (touche, blesse).
   const foe=enemies[0];
   foe.hp=foe.pvMax;
@@ -368,14 +377,17 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   const strike=engine.resolveAttack(u,foe,{mode,distance:mode==="ranged"?2:1});
   force=null;
   assert.equal(strike.wound,true);
-  assert.deepEqual(strike.poison,{turns:3,amount:15,source:"poison_vial"});
+  assert.deepEqual(strike.poisons,[{code:"weakening",tier:2,loss:50,venom:8,turns:3}]);
   api.onMissionAttack(u,foe,{},strike);
-  assert.deepEqual([foe.poisoned.code,foe.poisoned.amount,foe.poisoned.turns],["poison_vial",15,3]);
+  assert.deepEqual(foe.poisoned.weakening,{tier:2,loss:50,venom:8,turns:3,source:u.id});
+  // Dit au joueur : la perte réelle (50 % × (1 − protection)), jamais le tier.
+  const lost=Math.round(50*(1-engine.poisonProtection(foe)/100));
+  assert.match(api.missionPoisonText(foe,"weakening"),new RegExp("est empoisonnée? \\(affaiblissant\\) : −"+lost+" % de Force, 3 tours\\.$"));
   // L'autre set (ou une autre arme) n'est pas enduit.
   const coat=u.weaponPoison;
   u.weaponPoison={...coat,itemId:"autre"};
   force=0.01;
-  assert.equal(engine.resolveAttack(u,foe,{mode,distance:mode==="ranged"?2:1}).poison,undefined);
+  assert.equal(engine.resolveAttack(u,foe,{mode,distance:mode==="ranged"?2:1}).poisons,undefined);
   force=null;
   u.weaponPoison=coat;
   // Au tir aussi (Idan : « oui ») : un archer enduit.
@@ -384,14 +396,14 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   archer.character.items.push(bow);
   archer.character.equipment.slots.weapon_set_1_main=bow.id;
   archer.character.equipment.slots.weapon_set_1_off=null;
-  archer.weaponPoison={turns:2,amount:10,itemId:bow.id,weapon:"Arc"};
+  archer.weaponPoison={turns:2,code:"paralysing",tier:1,itemId:bow.id,weapon:"Arc"};
   archer.q=foe.q-3;archer.r=foe.r;
   foe.hp=foe.pvMax=999; // la cible survit au tir : le poison ne s'applique qu'à un blessé encore debout
   force=0.01;
   const shot=engine.resolveAttack(archer,foe,{mode:"ranged",distance:3});
   force=null;
   assert.equal(shot.ok,true,shot.reason);
-  assert.equal(shot.poison?.source,"poison_vial","une flèche enduite empoisonne");
+  assert.deepEqual(shot.poisons.map(p=>p.code),["paralysing"],"une flèche enduite empoisonne");
   // Fin : deux activations encore, puis le poison sèche.
   api.resetMissionActivation(u); assert.equal(u.weaponPoison.turns,1);
   api.resetMissionActivation(u); assert.equal(u.weaponPoison.turns,0);
@@ -401,7 +413,7 @@ assert.match(fs.readFileSync(path.join(ROOT,"prototype-web","reference-data.js")
   // IA et combat automatique : potion de soins sous 30 % des PV ; potion de mana sans mana pour un sort ; fiole avant de frapper.
   const ai=players[1],ac=ai.character;
   const aiGive=(name,slot,tier=2)=>give(name,slot,tier,ac);
-  aiGive("Potion de soins","belt_item_1");aiGive("Potion de mana","belt_item_2");aiGive("Fiole de poison","belt_item_3");
+  aiGive("Potion de soins","belt_item_1");aiGive("Potion de mana","belt_item_2");aiGive("Fiole paralysante","belt_item_3");
   ai.quickAvailable=true;
   ai.hp=Math.floor(ai.pvMax*0.5);
   api.missionAiPotion(ai);

@@ -516,7 +516,15 @@
         },
         {
           "type": "potion",
-          "objet": "Fiole de poison"
+          "objet": "Fiole paralysante"
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole démanaïsante"
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole affaiblissante"
         },
         {
           "type": "ring",
@@ -565,7 +573,15 @@
         },
         {
           "type": "potion",
-          "objet": "Fiole de poison"
+          "objet": "Fiole paralysante"
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole démanaïsante"
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole affaiblissante"
         },
         {
           "type": "ring",
@@ -659,7 +675,15 @@
         },
         {
           "type": "potion",
-          "objet": "Fiole de poison"
+          "objet": "Fiole paralysante"
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole démanaïsante"
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole affaiblissante"
         },
         {
           "type": "ring",

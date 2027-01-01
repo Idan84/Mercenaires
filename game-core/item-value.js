@@ -27,8 +27,7 @@
     const statGear={boots:byName(reference?.boots),belt:byName(reference?.belts),amulet:byName(reference?.amulets),
       cape:byName(reference?.capes),gloves:byName(reference?.gloves),pants:byName(reference?.pants),ring:byName(reference?.rings),
       helmet:byName(reference?.helmets)};
-    // Potions (Idan, 2027-01-01) : prix de base × multiplicateur du tier, comme tout objet ; la Fiole de poison, sans
-    // tier pour l'instant, vaut son prix de base.
+    // Potions et fioles (Idan, 2027-01-01) : prix de base × multiplicateur du tier, comme tout objet.
     const potions=Potions.createPotionRules({reference});
     // Manuels de sorts (Idan, 2026-10-31 ; spell-manuals.js) : la même valeur pour tous les sorts (economy.manual_value ;
     // Idan, 2026-11-01 : « Un sort, on le fixe à 3000 PO »), sans tier.

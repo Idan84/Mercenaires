@@ -19,6 +19,13 @@
   const Potions=globalThis.MercenairesPotions||require("./potions.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const TIER_FALLBACK={1:0.6,2:3,3:12,4:62.5};
+  // Le plus haut tier connu : le dernier multiplicateur (economy.item_value.tier_<n>_multiplier). Le T5 viendra (Idan,
+  // 2026-12-31 : « Pense que le jeu aura de maniere certain des objets T5 ») : il suffira d'ajouter le sien.
+  function maxTier(reference){
+    let t=1;
+    while(Tables.constant(reference,`economy.item_value.tier_${t+1}_multiplier`,null)!=null) t++;
+    return t;
+  }
 
   function createItemValues({reference}={}){
     const byName=data=>new Map(rows(data).map(r=>[r.nom,r]));
@@ -86,8 +93,16 @@
       return Math.round(base*tier*gemMultiplier(item));
     }
 
-    return {value,basePrice,tierMultiplier,gemMultiplier};
+    // Un tier au-dessus existe pour cet objet : un équipement à tier (ni potion ni manuel), au modèle connu, sous le plus
+    // haut tier (toutes les tables d'équipement ont leurs colonnes T1 à T4).
+    const TOP=maxTier(reference);
+    function hasTierAbove(item){
+      const tier=Number(item?.tier);
+      return tier>=1&&tier<TOP&&item.itemType!=="potion"&&item.itemType!=="manual"&&template(item)!==null;
+    }
+
+    return {value,basePrice,tierMultiplier,gemMultiplier,maxTier:()=>TOP,hasTierAbove};
   }
 
-  return {createItemValues};
+  return {createItemValues,maxTier};
 });

@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 577,
+  "row_count": 579,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -1984,6 +1984,22 @@
       "description": "Évaluer un candidat : erreur maximale = cette valeur × (1 − Intendance/100), comme au doc 14 §7.",
       "formule": "Intendant",
       "valeur": 0.2,
+      "version": "V1"
+    },
+    {
+      "nom": "Intendant — détection des objets",
+      "code": "steward.detection.divisor",
+      "description": "Au retour d’une mission, chaque objet du coffre a Intendance ÷ cette valeur % de chance de gagner un tier, s’il en existe un au-dessus (Idan, 2027-01-01).",
+      "formule": "Intendant",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Intendant — XP d’Intendance par jour",
+      "code": "steward.xp.per_day",
+      "description": "Chaque matin, l’intendant gagne cette XP d’Intendance (Idan, 2027-01-01 : « Il gagne 5xp d'intendance par jour »).",
+      "formule": "Intendant",
+      "valeur": 5,
       "version": "V1"
     },
     {

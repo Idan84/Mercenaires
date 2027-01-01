@@ -1423,6 +1423,14 @@ dressage », « À la Cabane »…), le survol ce que devient son activité. Seu
 - **Appuyer les échanges d'équipement** : Δ + 0,2 × son Intendance + 0,25 × l'affinité du mercenaire envers lui (peuple,
   culture, alignement). Intendance 50 et affinité +40 : « Troquer son T1 contre un T3 » (Int 20) passe de 42 à 62 %. Pas
   d'appui quand c'est à lui qu'on parle.
+- **Détection des objets** (Idan, 2027-01-01 : « Chaque objet du coffre a son niveau d'intendance / 10 % de chance de
+  gagner un tier (sauf s'il n'existe pas de tier supérieur pour cet objet) ») : au retour d'une escouade, chaque
+  objet du coffre de la mission arrive à l'Intendance avec Intendance ÷ 10 % de chance de gagner un tier
+  (`steward.detection.divisor`). Intendance 50 : 5 % par objet. Pas le butin des morts, ni un manuel (sans tier), ni un
+  objet déjà au plus haut tier connu (T4 ; le T5 viendra). Rien ne l'annonce : le joueur ne voit jamais le tier.
+- **5 XP d'Intendance par jour** (Idan, 2027-01-01 : « Il gagne 5xp d'intendance par jour ») : chaque matin
+  (`steward.xp.per_day`), notées « Travail » dans l'onglet Évolution.
+- Blessé, il n'a ni l'un ni l'autre (un officier blessé garde son poste sans son effet).
 
 #### Le conseil de l'intendant (Idan, 2026-12-20)
 

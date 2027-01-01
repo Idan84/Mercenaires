@@ -199,6 +199,26 @@
     // Un officier blessé garde son poste, sans son effet (Idan, 2026-12-30 : « Blessé l'empêche d'avoir les gains de son
     // rôle » ; « Oui ! » pour les officiers) : le médecin, le directeur, les maîtres.
     const onDuty=m=>m&&m.recovery?.kind!=="wounded"?m:null;
+    // L'intendant (Idan, 2027-01-01 : « Celui qui a le poste d'intendant gagne une compétence : Détection des objets :
+    // Chaque objet du coffre a son niveau d'intendance / 10 % de chance de gagner un tier (sauf s'il n'existe pas de tier
+    // supérieur pour cet objet). Il gagne 5xp d'intendance par jour ») : en poste et pas blessé.
+    const STEWARD={detectionDivisor:Tables.constant(reference,"steward.detection.divisor",10),
+      xpPerDay:Tables.constant(reference,"steward.xp.per_day",5)};
+    const stewardOnDuty=state=>onDuty(intendantOf(state));
+    // Au retour de l'escouade, les objets du coffre arrivent à l'Intendance (pas le butin des morts) : ceux qu'il repère
+    // gagnent un tier (item-value.js, hasTierAbove). Rien ne l'annonce : le joueur ne voit jamais le tier.
+    function detectChestItems(state,items){
+      const steward=stewardOnDuty(state);
+      const chance=Math.max(0,Number(steward?.skills?.camp?.Intendance)||0)/STEWARD.detectionDivisor;
+      if(!steward||!itemValues||!(chance>0)) return [];
+      const found=[];
+      for(const item of items){
+        if(!itemValues.hasTierAbove(item)||!(random()*100<chance)) continue;
+        item.tier=Number(item.tier)+1;
+        found.push(item);
+      }
+      return found;
+    }
     const medicSkill=state=>Math.max(0,Number(onDuty(medicOf(state))?.skills?.camp?.["Médecine"])||0);
     function medicCareFactor(state){ return onDuty(medicOf(state))?Math.max(0,1-medicSkill(state)/MEDIC.divisor):1; }
     function medicRenown(state){ return onDuty(medicOf(state))?Math.round(MEDIC.renown*medicSkill(state)):0; }
@@ -1712,6 +1732,9 @@
       if(ledgerRules) for(const w of alchemy?.workers||[]) if(w.mercenary) ledgerRules.addEarned(w.mercenary,"craft",Number(w.gold)||0,state.day);
       // Dans un atelier, chacun la sienne : la compétence du métier selon ce qu'il forge (lumber.js).
       for(const done of [lumber,mine,palace,alchemy,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
+      // L'intendant : son XP d'Intendance du jour, notée « Travail » comme celle des ouvriers.
+      const steward=stewardOnDuty(state);
+      if(steward&&STEWARD.xpPerDay>0) gainNamedXp(steward,{Intendance:STEWARD.xpPerDay},"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.
@@ -1960,7 +1983,7 @@
       expedition.memberIds=expedition.memberIds.filter(id=>roster.has(id));
       if(result.renown) state.company.missionRenown=(Number(state.company.missionRenown)||0)+result.renown;
       expedition.pending={victory:result.victory,reward:result.reward,chestGold:result.chestGold,items:[...result.loot,...result.chestItems],
-        bonuses:bonuses.map(b=>({id:b.id,bonus:b.bonus})),mounts:[...(result.mounts||[])]};
+        chestIds:result.chestItems.map(it=>it.id),bonuses:bonuses.map(b=>({id:b.id,bonus:b.bonus})),mounts:[...(result.mounts||[])]};
       expedition.status="returning";
       expedition.returnDay=state.day+expedition.offer.distance;
       return expedition.memberIds.length?{expedition}:finishExpedition(state,expedition);
@@ -1974,6 +1997,8 @@
         report.gold=(Number(pending.reward)||0)+(Number(pending.chestGold)||0);
         state.company.gold+=report.gold;
         if(!Array.isArray(state.company.stock)) state.company.stock=[];
+        const chest=new Set(pending.chestIds||[]);
+        report.detected=detectChestItems(state,(pending.items||[]).filter(it=>chest.has(it.id)));
         state.company.stock.push(...(pending.items||[]));
         report.items=(pending.items||[]).length;
         // Les primes des survivants encore là, sur une même note (au prorata si la caisse ne suffit pas ; debts.js).

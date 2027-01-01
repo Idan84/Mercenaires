@@ -252,7 +252,7 @@
     }
     const market=(state,workers)=>(C.marketBase*Math.pow(C.marketGrowth,Number(camp.villageLevel?.(state))||0)+C.marketFlat)*marketFactor(workers);
     // Le plus haut tier connu (economy.item_value.tier_N_multiplier) : le T5 viendra (« un fall back sur T4 »).
-    const MAX_TIER=(()=>{ let t=1; while(Tables.constant(reference,`economy.item_value.tier_${t+1}_multiplier`,null)!=null) t++; return t; })();
+    const MAX_TIER=(globalThis.MercenairesItemValue||require("./item-value.js")).maxTier(reference);
     const craftTier=state=>Math.min(MAX_TIER,Math.max(1,Math.ceil((Number(camp.buildingLevel(state,hall))||0)/C.tierDivisor)));
     // Un cumul vers des objets : l'objet qu'on prépare (tiré au hasard ; tiré de nouveau s'il n'est plus à jour) sort dès
     // que le cumul en atteint la valeur.

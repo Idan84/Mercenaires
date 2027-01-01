@@ -1096,8 +1096,8 @@
       "amelioration": "Plus de places, de meilleures potions",
       "dans_la_phrase": "le Labo",
       "image_amelioration": "upgrade-alchemy_lab",
-      "image_construction": null,
-      "image_niveau": null,
+      "image_construction": "assets/village/cartes/alchemy_lab-10.webp",
+      "image_niveau": "assets/village/cartes/alchemy_lab-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": {

@@ -50,7 +50,7 @@ assert.deepEqual(helpers.campBuildArt("ludus_force", 3), ["assets/ludus/salles/f
 assert.deepEqual(helpers.campBuildArt("ludus_force", 10), ["assets/ludus/salles/force-10.webp"], "une seule au dernier niveau");
 assert.deepEqual(helpers.campBuildArt("canteen", 3), ["assets/cantine/cantine-10.webp", "assets/cantine/cantine-3.webp"],
   "la Cantine numérote sur un chiffre");
-assert.deepEqual(helpers.campBuildArt("alchemy_lab", 2), [], "sans image, rien");
+assert.deepEqual(helpers.campBuildArt("watchtower", 2), [], "sans image, rien");
 
 // Le bulletin : la blague sous le nom du lieu, le lieu et son niveau pour ses vignettes (pas leurs adresses).
 const dayNews = new Function("game", "campBuildJoke", "dormitoryBuildJoke", "fmt", "dayPhrase",

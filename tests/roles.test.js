@@ -23,13 +23,14 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
 // 1. Les noms : les trois familles, Pilier de comptoir, les travaux ; accordés.
 const names=reference.roleNames;
 assert.equal(names.row_count,names.rows.length);
-assert.deepEqual(names.rows.map(r=>r.cle),["officer","work","training","none","lumber","mine","palace","alchemy","blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","guard"]);
+assert.deepEqual(names.rows.map(r=>r.cle),["officer","work","training","none","lumber","mine","palace","alchemy","blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","enchanter","guard"]);
 const named=Roles.createRoles({reference});
 const him={sex:"homme"},her={sex:"femme"};
-// Les six métiers des ateliers (Idan, 2026-12-30), accordés.
-const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"];
-assert.deepEqual(CRAFTS.map(k=>named.nameOf(k,him)),["Forgeron","Tanneur","Bijoutier","Couturier","Pyrotechnicien","Ébéniste"]);
-assert.deepEqual(CRAFTS.map(k=>named.nameOf(k,her)),["Forgeronne","Tanneuse","Bijoutière","Couturière","Pyrotechnicienne","Ébéniste"]);
+// Les sept métiers des ateliers (Idan, 2026-12-30 ; l'Enchanteur, 2027-01-01), accordés.
+const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","enchanter"];
+assert.deepEqual(CRAFTS.map(k=>named.nameOf(k,him)),["Forgeron","Tanneur","Bijoutier","Couturier","Pyrotechnicien","Ébéniste","Enchanteur"]);
+assert.deepEqual(CRAFTS.map(k=>named.nameOf(k,her)),
+  ["Forgeronne","Tanneuse","Bijoutière","Couturière","Pyrotechnicienne","Ébéniste","Enchanteresse"]);
 assert.deepEqual(["officer","work","training","none"].map(k=>named.nameOf(k,him)),
   ["Officier","Travail","Entraînement","Pilier de comptoir"]);
 assert.deepEqual(["lumber","mine","palace","alchemy","guard"].map(k=>named.nameOf(k,him)),

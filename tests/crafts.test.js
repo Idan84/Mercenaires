@@ -24,10 +24,12 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
 const constant=code=>reference.formulaConstants.rows.find(r=>r.code===code)?.valeur;
 const row=code=>reference.campBuildings.rows.find(r=>r.code===code);
 
-// Les données : six ateliers de métier, leur compétence et leur matière, 10 niveaux au prix de la Cabane (« parfait ») ;
-// l'Enchanteur n'a pas de matière, il reste sans fonction.
+// Les données : sept ateliers de métier, leur compétence et leur matière, 10 niveaux au prix de la Cabane (« parfait ») ;
+// l'Enchanteur (Idan, 2027-01-01 : « les mêmes règles que les forgerons, avec la compétence Enchantement ») n'a pas de
+// matière : il copie les manuels (tests/enchanter.test.js).
 const METIERS={blacksmith:["Forge","Métal","pierre"],tanner:["Travail du cuir","Cuir","bois"],jeweler:["Joaillerie","Bijoux","pierre"],
-  tailor:["Couture","Tissu","bois"],pyrotechnist:["Armes à feu & Explosifs","Poudre","pierre"],cabinetmaker:["Travail du bois","Bois","bois"]};
+  tailor:["Couture","Tissu","bois"],pyrotechnist:["Armes à feu & Explosifs","Poudre","pierre"],cabinetmaker:["Travail du bois","Bois","bois"],
+  enchanter:["Enchantement",null,""]};
 assert.deepEqual(Lumber.CRAFTS,Object.keys(METIERS));
 for(const [code,[competence,matiere,penchant]] of Object.entries(METIERS)){
   const r=row(code);
@@ -35,7 +37,7 @@ for(const [code,[competence,matiere,penchant]] of Object.entries(METIERS)){
     [competence,matiere,10,row("lumber_camp").prix_base,row("lumber_camp").jours_base,penchant,1,false],code);
   assert.match(r.metier.chez,/^chez l(e |’)/,code);
 }
-assert.deepEqual([row("enchanter").metier,row("enchanter").niveaux],[null,1]);
+assert.deepEqual(Lumber.CRAFTS.filter(code=>row(code).metier.copie),["enchanter"],"seul l'Enchanteur copie");
 assert.deepEqual(["yield","skill_ref","exponent","market_base","market_growth","market_flat","market_extra_share","surplus_share",
   "tier_divisor","gem_skill_divisor"].map(k=>constant("camp.craft."+k)),[100,100,2,50,1.5,100,0.5,0.5,2,2],"skill_ref 100 : métier + Artisanat");
 assert.equal(constant("camp.craft.market_per_village"),undefined,"plus de 75 × niveau");
@@ -172,17 +174,15 @@ assert.deepEqual(morning.crafts.tanner.workers.map(w=>[w.output,w.gold,w.xp]),[[
 assert.equal(matterOf(tanner.entryOf(state,c.id).next.item),"Cuir");
 // Chaque atelier : +5 en plus de l'XP du métier (Idan, 2026-12-31) ; des noms qui existent sur la fiche.
 const BONUS={blacksmith:{"Marteau de guerre":5},pyrotechnist:{"Armes à feu":5},cabinetmaker:{"Bâtons":5},
-  tailor:{"Dextérité":5},tanner:{"Fouet":5},jeweler:{"Perception":5}};
+  tailor:{"Dextérité":5},tanner:{"Fouet":5},jeweler:{"Perception":5},enchanter:{"Puissance magique":5}};
 assert.deepEqual(Object.fromEntries(Lumber.CRAFTS.map(code=>[code,rules.craftWorkers[code].xpGains])),BONUS);
 for(const gains of Object.values(BONUS)) for(const name of Object.keys(gains))
   assert.ok(name in c.stats||Object.values(c.skills).some(g=>name in g),name+" : sur la fiche");
-// L'Enchanteur : mis de côté (« on va faire des regles un peu différentes ») ; le Labo, un métier sans matière (ses potions :
-// tests/alchemy-lab.test.js).
-assert.equal(row("enchanter").metier,null);
+// Le Labo, un métier sans matière (ses potions : tests/alchemy-lab.test.js).
 assert.deepEqual([row("alchemy_lab").metier.competence,row("alchemy_lab").metier.matiere],["Alchimie",null]);
 
 // Le retirer : libre ; son cumul est perdu.
 assert.equal(forge.withdraw(state,b.id).ok,true);
 assert.equal(roles.workOf(state,b),null);
 
-console.log("Ateliers : 6 métiers, 100 × ((métier + Artisanat) ÷ 100)², débouchés 50 × 1,5^Village + 100 (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉, 0,5 XP du métier par PO forgé — OK");
+console.log("Ateliers : 7 métiers, 100 × ((métier + Artisanat) ÷ 100)², débouchés 50 × 1,5^Village + 100 (100/150/175 %…), prorata, surplus ÷ 2 en objets de la matière au tier ⌈niveau ÷ 2⌉, 0,5 XP du métier par PO forgé — OK");

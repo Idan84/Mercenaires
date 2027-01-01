@@ -73,7 +73,7 @@ assert.equal(P.pageOf("cellar"),null);
 // Puis les sept ateliers (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier /
 // Enchanteur/ Bijoutier / Tanneur ») : la page atelier ; au niveau 1 dès le début. Ceux qui ont un métier (Idan,
 // 2026-12-30 : « L'atelier a 10 niveaux » ; « Le prix des 10 niveaux : parfait ») : 10 niveaux au prix de la Cabane ;
-// l'Enchanteur, sans prix ni niveau suivant. Les six de métier ont leur page (Idan, 2026-12-30 : « je te laisse faire
+// l'Enchanteur aussi depuis qu'il a son métier (Idan, 2027-01-01). Les sept ont leur page (Idan, 2026-12-30 : « je te laisse faire
 // les pages en mode premaquette ») : ceux qui y travaillent (« À l’atelier ») et l'amélioration, comme la Cabane.
 const ATELIERS=["cabinetmaker","blacksmith","pyrotechnist","tailor","enchanter","jeweler","tanner"];
 assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild","alchemy_lab",...ATELIERS]]);
@@ -105,10 +105,8 @@ assert.doesNotMatch(html,/batiment-menu/);
 // à la Construction ; aucune page n'a plus de brique de description.
 assert.doesNotMatch(html,/batiment-phrase|Le cochon est graissé/);
 for(const page of data.rows) assert.ok(!JSON.stringify(page.briques||[]).match(/"(phrase|description_salle)"/),page.nom||page.id);
-// L'atelier sans métier (l'Enchanteur) : son titre, rien d'autre (pas de sous-titre de niveau).
-levels.enchanter=1;
-assert.match(P.render(P.pageOf("enchanter"),{c:{},code:"enchanter"}),
-  /^<aside class="dorm-sheet parchemin batiment-sheet">\s*<header><p class="titre-carte" tabindex="-1">Enchanteur<\/p><\/header>\s*<\/aside>$/);
+// L'Enchanteur a maintenant son métier (Idan, 2027-01-01) : la page des ateliers ; plus de page sans métier.
+assert.equal(data.rows.some(page=>page.cle==="atelier"),false);
 // Un atelier de métier : son titre et son niveau, puis l'amélioration (« À l’atelier » vient de lumber-ui.js).
 levels.blacksmith=1;
 assert.match(P.render(P.pageOf("blacksmith"),{c:{},code:"blacksmith"}),

@@ -693,8 +693,7 @@ peux déplacer le labo d'alchimie dans le village ») ; il reste à construire, 
 (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier / Enchanteur/ Bijoutier /
 Tanneur ») : avec le Labo (l'Alchimie), un lieu par métier de l'Artisanat, dans cet ordre Travail du bois, Forge, Armes
 à feu & Explosifs, Couture, Enchantement, Joaillerie et Travail du cuir. Ils sont **au niveau 1 dès le début d'une
-partie** (« Niveau 1 d'office »). Leur page n'a que son titre pour l'instant. L'Enchanteur, sans prix ni niveau suivant,
-n'a pas encore de fonction ; les six autres ont leur métier (ci-dessous).
+partie** (« Niveau 1 d'office »). Les sept ont leur métier (ci-dessous) ; l'Enchanteur a en plus la copie des manuels.
 
 **Les métiers des ateliers** (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po
 à la creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même
@@ -709,6 +708,7 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
 | Couturier | Couture | Tissu |
 | Pyrotechnicien | Armes à feu & Explosifs | Poudre |
 | Ébéniste | Travail du bois | Bois |
+| Enchanteur | Enchantement | — (des fragments de gemmes) |
 
 - **10 niveaux** (« L'atelier a 10 niveaux »), au prix de la Cabane et de la Guilde (« Le prix des 10 niveaux :
   parfait ») : plutôt de la pierre pour le Forgeron, le Bijoutier et le Pyrotechnicien, plutôt du bois pour les trois
@@ -744,9 +744,11 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   | Couturier | Dextérité |
   | Tanneur | Fouet |
   | Bijoutier | Perception |
+  | Enchanteur | Puissance magique |
 
-  L'Alchimiste et l'Enchanteur ont des règles à part (Idan, 2026-12-31 : « on va faire des regles un peu
-  différentes ») : l'Enchanteur n'a pas encore de métier ; les alchimistes travaillent au Labo d'alchimie (plus haut).
+  L'Alchimiste a des règles à part (Idan, 2026-12-31 : « on va faire des regles un peu différentes ») : les
+  alchimistes travaillent au Labo d'alchimie (plus haut). L'Enchanteur, d'abord mis de côté avec lui, a les règles
+  des ateliers (Idan, 2027-01-01, plus bas).
 - **La fabrication** (Idan, 2026-12-31 : « le craft par destruction d'objets ! […] avoir des objets qualitatifs avec
   un peu de chance. De monter en tier, de faire en sorte que la compétence de l'artisan donne des objets avec plus de
   gemmes et de vider les stocks » ; « Tout me va ! ») ; règles : `game-core/lumber.js` (planCraft), constantes
@@ -795,7 +797,45 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   sans refus ; le journal du matin dit l'or de l'atelier. Les objets du surplus ne sont annoncés nulle part (Idan,
   2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention ») : on les trouve dans son sac. Textes :
   `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : ceux de Chatty
-  (Idan84/Mercenaires#1164), dans `camp-building-level-titles.json`.
+  (Idan84/Mercenaires#1164), dans `camp-building-level-titles.json` ; ceux de l'Enchanteur sont à écrire (le texte
+  d'attente d'ici là).
+
+**L'Enchanteur** (Idan, 2027-01-01 : « C'est une salle de travail dont la fonction est de recopier des manuels de sorts
+de faire des petits enchantements pour la population. Ils travaillent avec les mêmes règles que les forgerons, avec la
+compétence Enchantement. Ils gagnent aussi en xp en puissance magique, 5/jour » ; « Oui code ») ; règles :
+`game-core/lumber.js`, données : `camp-buildings.json` (`metier.copie`), constantes `camp.craft.copy_*`,
+`gems.fragment_value` :
+
+- **Son travail** : les règles des ateliers, avec **Enchantement + Artisanat** (10 niveaux au prix de la Cabane,
+  places, or plafonné par les débouchés et partagé au prorata, 0,5 XP par PO à Enchantement et à Artisanat) et
+  **+5 XP de Puissance magique** par jour. Il ne fabrique rien et n'ajoute pas d'emplacement de gemme : il n'a pas de
+  matière.
+- **Son surplus** : divisé par 2, comme aux ateliers, il devient des **fragments de gemmes magiques** (« Il devient du
+  fragment de gemmes magiques. Note le pour l'instant à 1 fragment = 1 PO. On définira ça après »), au stock de la
+  compagnie comme le bois et la pierre (`company.gemFragments`). Ils ne se voient nulle part pour l'instant.
+- **Copier un manuel de sort** (« On peut leur demander de dupliquer un manuel de sort. Cela prend du temps calculé en
+  fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement. Il faut bien entendu leur
+  laisser le manuel pour qu'ils le copient. On en récupère deux ») :
+  - un manuel du stock de la compagnie (pas à vendre), qu'on lui laisse : il sort du stock ; au bout, **le manuel et
+    sa copie** y reviennent. La copie est un manuel ordinaire : elle **se revend** (« Oui ça se revend ») ;
+  - il lui faut **au moins 1 dans l'école du sort** (« Un sort à forcement une école. L'enchanteur qui doit le copié à
+    à minima 1 dans l'école ») ; il n'a pas besoin de connaître le sort ;
+  - **la durée**, fixée en la prévoyant : **40 × (50 ÷ X)³ ÷ (1 + 0,1 × niveau de l'atelier)** jours, au jour
+    supérieur, entre 1 et 40, où X = (Enchantement + Artisanat + école du sort) ÷ 2 (« Je verrais bien un délais de
+    1jours pour les meilleurs à 15 - 20 jours pour les moins bons » ; « Le niveau de l'atelier raccourci la copie.
+    Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie ») :
+
+    | Enchanteur (Enchantement + Artisanat / école) | Niveau 1 | Niveau 5 | Niveau 10 |
+    |---|---|---|---|
+    | École à 1 (96 / 1) | 40 | 30 | 22 |
+    | Recrue moyenne (96 / 31) | 18 | 14 | 10 |
+    | Bonne recrue (122 / 47) | 8 | 6 | 5 |
+    | Meilleure recrue (145 / 65) | 4 | 3 | 3 |
+    | Maître (190 / 100) | 2 | 2 | 1 |
+
+  - **comme une fabrication** : elle prend sa file, un jour de présence après l'autre ; absent (mission, blessure), elle
+    attend. Ces jours-là, il ne travaille pas à l'atelier : ni or, ni XP du travail. Annulée, ou l'enchanteur retiré de
+    l'atelier, le manuel revient et la copie commencée est perdue.
 
 **La Cabane du bûcheron** — un **lieu de travail**, sans salle ni entraînement (Idan, 2026-12-31 : « Tu peux virer les
 salles, on retire le merlin et la masse... Ça devient juste un lieu de travail » ; avant, Le Billot y entraînait les

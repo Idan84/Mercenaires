@@ -34,7 +34,7 @@
     // Peut-il apprendre ce manuel ? {ok} ou {ok:false, reason}.
     function canLearn(state,mercenary,item){
       const spell=spellOf(item);
-      if(!spell) return no("Ce n’est pas un manuel de sort.");
+      if(!spell) return no(Words.notManual);
       if(!mercenary) return no("Mercenaire introuvable.");
       if(away(state,mercenary)) return no(Words.missionReason(mercenary,away(state,mercenary)));
       if(knows(mercenary,spell.code)) return no("Il connaît déjà ce sort.");

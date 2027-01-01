@@ -52,6 +52,9 @@
 //   connu au plus), l'objet va dans son sac (campaign.js le lui donne) ;
 // - l'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (camp.craft.skill_xp_per_gold ; Idan, 2026-12-31) ;
 // - la fabrication : cinq objets de sa matière pour un du tier au-dessus (planCraft : sa file ; craftOne, le matin).
+// L'Enchanteur (Idan, 2027-01-01 : « Ils travaillent avec les mêmes règles que les forgerons, avec la compétence
+// Enchantement. Ils gagnent aussi en xp en puissance magique, 5/jour ») : un atelier sans matière ; son surplus devient
+// des fragments de gemmes magiques (forgeFragments) ; il copie les manuels de sorts (planCopy : sa file, plusieurs jours).
 (function(root,factory){
   const Stars=typeof module!=="undefined"&&module.exports?require("./stars.js"):root.MercenairesStars;
   const Words=typeof module!=="undefined"&&module.exports?require("./recruit-dialogue.js"):root.MercenairesRecruitDialogue;
@@ -90,7 +93,9 @@
   };
 
   // Les ateliers de métier : leur liste dans company.camp (craft_<code>) ; leur métier est dans camp-buildings.json.
-  const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"];
+  // L'Enchanteur (Idan, 2027-01-01 : « Ils travaillent avec les mêmes règles que les forgerons, avec la compétence
+  // Enchantement ») : sans matière, il copie les manuels de sorts (metier.copie).
+  const CRAFTS=["blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","enchanter"];
   // La catégorie des métiers (skills.json : leur parent), une compétence de camp.
   const CRAFT_FAMILY=SkillCategories.CATEGORIES.craft.name;
   for(const hall of CRAFTS) COURSES[hall]={hall,key:"craft_"+hall,effect:"craft"};
@@ -105,7 +110,9 @@
       mixed:"Ces objets ne se valent pas.",cap:"L’atelier n’est pas assez grand pour en faire mieux.",
       noCraft:"Il n’a rien à fabriquer.",
       // L'emplacement de gemme : un objet qu'il ne peut pas sertir de plus (sa matière, son maximum).
-      socketRefused:`${who} ne peut rien y ajouter.`,gold:Words?.notEnoughGold||"Pas assez d’or."};
+      socketRefused:`${who} ne peut rien y ajouter.`,gold:Words?.notEnoughGold||"Pas assez d’or.",
+      // La copie d'un manuel (l'Enchanteur) : ce n'en est pas un, ou il ne connaît rien à son école.
+      notManual:Words.notManual,noSchool:"Il ne connaît rien à cette école."};
   }
 
   // course : "lumber" (Cabane, par défaut), "mine" (Guilde), "palace" (Palais des plaisirs), "alchemy" (Labo) ou un
@@ -137,7 +144,10 @@
       gemVariationChance:k("gems.slots.variation_chance",50),gemDice:k("gems.slots.variation_dice",3),gemMin:k("gems.slots.min",0),
       gemValueFactor:k("gems.slots.value_factor",1.2),
       socketMax:k("camp.craft.socket_max",12),socketChanceCap:k("camp.craft.socket_chance_cap",95),
-      socketTierRef:k("camp.craft.socket_tier_ref",6)
+      socketTierRef:k("camp.craft.socket_tier_ref",6),
+      copyDays:k("camp.craft.copy_days",40),copySkillRef:k("camp.craft.copy_skill_ref",50),
+      copyExponent:k("camp.craft.copy_exponent",3),copyLevelFactor:k("camp.craft.copy_level_factor",0.1),
+      copySchoolMin:k("camp.craft.copy_school_min",1),fragmentValue:k("gems.fragment_value",1)
     };
     const T=COURSE.text||craftText(ROW,C.recipeCount);
     const rosterOf=state=>state?.company?.roster||[];
@@ -263,6 +273,16 @@
       const tier=craftTier(state);
       return fillPot(entry,surplus*C.surplusShare,()=>camp.drawItem?.(MATTER,tier),next=>next.tier!==tier);
     }
+    // L'Enchanteur, sans matière (Idan, 2027-01-01 : « Il devient du fragment de gemmes magiques. Note le pour l'instant
+    // à 1 fragment = 1 PO ») : son surplus, divisé par 2, s'accumule comme celui des ateliers, et chaque fragment payé va
+    // au stock de la compagnie (company.gemFragments, comme le bois et la pierre). Retiré, il perd le reste.
+    function forgeFragments(state,entry,surplus){
+      entry.stock=(Number(entry.stock)||0)+surplus*C.surplusShare;
+      const n=C.fragmentValue>0?Math.floor(entry.stock/C.fragmentValue):0;
+      entry.stock-=n*C.fragmentValue;
+      if(n>0) state.company.gemFragments=(Number(state.company.gemFragments)||0)+n;
+      return n;
+    }
     // Le Labo : sa cagnotte commune (company.camp.alchemyPot), vers des potions pour l'Intendance.
     const potOf=state=>state.company.camp.alchemyPot||(state.company.camp.alchemyPot={stock:0,next:null});
     const brew=(state,amount)=>fillPot(potOf(state),amount,()=>camp.drawPotion?.(craftTier(state)));
@@ -344,12 +364,56 @@
       if(!queue.length) delete entry.crafts;
       return {ok:true,craft,queue:queue.length};
     }
-    // Ce qu'un travail prévu rend quand on l'annule : ses objets ; l'emplacement de gemme, son objet et son or.
+    // Ce qu'un travail prévu rend quand on l'annule : ses objets ; l'emplacement de gemme, son objet et son or ; la copie,
+    // son manuel (la copie commencée est perdue).
     function giveBack(state,craft){
+      if(craft.kind==="copy"){ stockOf(state).push(craft.item); return; }
       if(craft.kind!=="socket"){ stockOf(state).push(...craft.items); return; }
       stockOf(state).push(craft.item);
       state.company.gold=(Number(state.company.gold)||0)+(Number(craft.cost)||0);
     }
+
+    // Copier un manuel de sort chez l'Enchanteur (Idan, 2027-01-01 : « On peut leur demander de dupliquer un manuel de
+    // sort. Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité
+    // d'enchantement. Il faut bien entendu leur laisser le manuel pour qu'ils le copient. On en récupère deux » ; « Le
+    // niveau de l'atelier raccourci la copie » ; « on peut multiplier par 2 le temps de copie ») : un manuel du stock (pas
+    // à vendre) ; il lui faut au moins 1 dans son école (camp.craft.copy_school_min ; « L'enchanteur qui doit le copié à
+    // à minima 1 dans l'école »), pas de connaître le sort. Jours = 40 × (50 ÷ X)³ ÷ (1 + 0,1 × niveau de l'atelier),
+    // arrondi au jour supérieur, entre 1 et 40 ; X = (Enchantement + Artisanat + école du sort) ÷ 2. La durée est fixée
+    // en la prévoyant ; elle prend sa file, un jour de présence après l'autre (ni or ni XP ces jours-là) ; au bout, le
+    // manuel et sa copie vont au stock. Annulée, ou l'enchanteur retiré : le manuel revient, la copie commencée est perdue.
+    const COPIES=Boolean(METIER?.copie);
+    const copyable=item=>COPIES&&item?.itemType==="manual"&&!item.forSale;
+    const schoolOfItem=item=>item?.school||item?.category||null;
+    const schoolValue=(m,school)=>Number(m?.skills?.magic?.[school])||0;
+    // Les manuels du stock qu'on peut lui confier (l'écran ne montre que ceux-là).
+    const copyChoices=state=>COPIES?stockOf(state).filter(copyable):[];
+    function copyDays(state,m,item){
+      const x=(craftSkill(m)+schoolValue(m,schoolOfItem(item)))/2;
+      const level=Number(camp.buildingLevel(state,hall))||0;
+      const days=x>0?C.copyDays*Math.pow(C.copySkillRef/x,C.copyExponent)/(1+C.copyLevelFactor*level):C.copyDays;
+      return Math.max(1,Math.min(C.copyDays,Math.ceil(days-1e-9)));
+    }
+    function canCopy(state,m,itemId){
+      const entry=COPIES&&m?entryOf(state,m.id):null;
+      if(!entry) return no(T.notAssigned);
+      const item=stockOf(state).find(i=>String(i.id)===String(itemId));
+      if(!copyable(item)) return no(T.notManual);
+      if(schoolValue(m,schoolOfItem(item))<C.copySchoolMin) return no(T.noSchool);
+      return {ok:true,item,days:copyDays(state,m,item)};
+    }
+    // L'ajouter au bout de sa file : le manuel sort du stock.
+    function planCopy(state,mercenaryId,itemId){
+      const m=memberOf(state,mercenaryId),check=canCopy(state,m,itemId);
+      if(!check.ok) return check;
+      state.company.stock=stockOf(state).filter(i=>i!==check.item);
+      const entry=entryOf(state,m.id),craft={kind:"copy",from:state.day+1,item:check.item,days:check.days,done:0};
+      (entry.crafts||(entry.crafts=[])).push(craft);
+      return {ok:true,mercenary:m,craft,queue:entry.crafts.length,days:check.days};
+    }
+    // Les jours de sa file, dans l'ordre (une copie en prend plusieurs) : ce qu'il reste à faire de chacun.
+    const daysLeft=craft=>craft?.kind==="copy"?Math.max(1,(Number(craft.days)||1)-(Number(craft.done)||0)):1;
+    const queueDays=(state,mercenaryId)=>craftQueue(state,mercenaryId).reduce((sum,craft)=>sum+daysLeft(craft),0);
 
     // Ajouter un emplacement de gemme (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu
     // importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et
@@ -398,7 +462,19 @@
     }
     // Le matin de la fabrication : les cinq objets sont détruits, l'objet fabriqué va au stock de la compagnie.
     function craftOne(state,entry){
-      const m=memberOf(state,entry.id),craft=entry.crafts.shift();
+      const m=memberOf(state,entry.id);
+      // La copie d'un manuel : un jour de plus ; au dernier, le manuel et sa copie vont au stock.
+      const first=entry.crafts[0];
+      if(first.kind==="copy"){
+        first.done=(Number(first.done)||0)+1;
+        if(first.done<first.days) return null;
+        entry.crafts.shift();
+        if(!entry.crafts.length) delete entry.crafts;
+        const copy=camp.createItem?.(first.item.itemType,first.item.spellCode||first.item.name,first.item.tier)||null;
+        stockOf(state).push(first.item,...(copy?[copy]:[]));
+        return {id:m.id,mercenary:m,item:first.item,copy:Boolean(copy),days:first.days};
+      }
+      const craft=entry.crafts.shift();
       if(!entry.crafts.length) delete entry.crafts;
       // Un emplacement de gemme : réussi, il s'ajoute ; l'objet revient au stock dans tous les cas.
       if(craft.kind==="socket"){
@@ -451,14 +527,16 @@
       // Un atelier : l'or ; le surplus vers son sac.
       if(COURSE.effect==="craft"){
         const cap=shared();
-        let gold=0;
+        let gold=0,fragments=0;
         for(const r of report){
           gold+=r.gold;
-          r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);
+          // Sans matière (l'Enchanteur) : des fragments de gemmes au stock de la compagnie.
+          if(MATTER) r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);
+          else fragments+=r.fragments=forgeFragments(state,entryOf(state,r.id),r.output-r.gold);
         }
         state.company.gold=(Number(state.company.gold)||0)+gold;
         const made=working(state).filter(e=>craftsOn(e,state.day)&&present(state,e)).map(e=>craftOne(state,e)).filter(Boolean);
-        return {workers:report,gold,market:Math.round(cap),tier:craftTier(state),matiere:METIER?.matiere||null,xp:xpGains,made};
+        return {workers:report,gold,market:Math.round(cap),tier:craftTier(state),matiere:METIER?.matiere||null,xp:xpGains,made,fragments};
       }
       // Au Labo : l'XP du travail (Idan, 2027-01-01 : « Rajoute simplement de l'xp en resistance au poison pour les
       // alchimistes. 5xp / par jour ») ; leur part dans la cagnotte, et les potions qu'elle paie, pour l'Intendance.
@@ -482,7 +560,8 @@
       toolValue,toolFactor,
       metier:METIER,potOf,potionT1,potionChance,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
       recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots,
-      socketChoices,socketCost,socketChance,canSocket,planSocket};
+      socketChoices,socketCost,socketChance,canSocket,planSocket,
+      copies:COPIES,copyChoices,copyDays,canCopy,planCopy,daysLeft,queueDays};
   }
 
   return {createLumberRules,HALL,COURSES,CRAFTS};

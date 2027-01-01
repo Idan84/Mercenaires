@@ -220,7 +220,7 @@
     // Perfectionner : un manuel du même sort, une journée dans la salle, sans test.
     function canPerfect(state,m,item){
       const spell=manuals.spellOf(item);
-      if(!spell) return no("Ce n’est pas un manuel de sort.");
+      if(!spell) return no(Words.notManual);
       if(!m) return no("Mercenaire introuvable.");
       const known=(m.spells||[]).find(s=>s.code===spell.code);
       if(!known) return no("Il ne connaît pas ce sort.");

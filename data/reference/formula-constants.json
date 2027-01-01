@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 571,
+  "row_count": 577,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3336,6 +3336,54 @@
       "description": "Ajouter un emplacement de gemme : la chance × (ce nombre − tier) ÷ ce nombre ; T1 × 5/6 … T5 × 1/6 (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
       "formule": "Ateliers du Village",
       "valeur": 6,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, jours",
+      "code": "camp.craft.copy_days",
+      "description": "Copier un manuel de sort chez l'Enchanteur : jours = ce nombre × (camp.craft.copy_skill_ref ÷ X)^camp.craft.copy_exponent ÷ (1 + camp.craft.copy_level_factor × niveau de l'atelier), arrondi au jour supérieur, entre 1 et ce nombre ; X = (Enchantement + Artisanat + école du sort) ÷ 2 (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 40,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, référence",
+      "code": "camp.craft.copy_skill_ref",
+      "description": "Copier un manuel : la valeur de X (la moitié d'Enchantement + Artisanat + école du sort) qui donne camp.craft.copy_days jours avant l'atelier (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, exposant",
+      "code": "camp.craft.copy_exponent",
+      "description": "Copier un manuel : la durée suit (référence ÷ X) à cette puissance : 18 jours pour une recrue moyenne, 1 ou 2 pour un maître (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, niveau de l'atelier",
+      "code": "camp.craft.copy_level_factor",
+      "description": "Copier un manuel : la durée ÷ (1 + ce nombre × niveau de l'atelier), comme le niveau d'une salle de l'École pour apprendre un sort ; deux fois plus vite au niveau 10 (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 0.1,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, école au moins",
+      "code": "camp.craft.copy_school_min",
+      "description": "Copier un manuel : l'enchanteur doit avoir au moins ce niveau dans l'école du sort (Idan, 2027-01-01 : « Un sort à forcement une école. L'enchanteur qui doit le copié à à minima 1 dans l'école »).",
+      "formule": "Ateliers du Village",
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Gemmes — valeur d'un fragment",
+      "code": "gems.fragment_value",
+      "description": "Le surplus de l'Enchanteur (divisé par 2, comme celui des ateliers) devient des fragments de gemmes magiques, au stock de la compagnie : un fragment pour ce nombre de PO (Idan, 2027-01-01 : « Il devient du fragment de gemmes magiques. Note le pour l'instant à 1 fragment = 1 PO. On définira ça après »).",
+      "formule": "Gemmes magiques",
+      "valeur": 1,
       "version": "V1"
     },
     {

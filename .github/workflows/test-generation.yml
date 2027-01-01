@@ -124,6 +124,7 @@ jobs:
       - run: node tests/lumber.test.js
       - run: node tests/crafts.test.js
       - run: node tests/alchemy-lab.test.js
+      - run: node tests/enchanter.test.js
       - run: node tests/craft-recipes.test.js
       - run: node tests/guard-contracts.test.js
       - run: node tests/guard-campaign.test.js

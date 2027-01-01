@@ -97,7 +97,7 @@
     },
     {
       "key": "metier",
-      "source": "Un atelier du Village et son métier (Idan, 2026-12-30 : « On va même généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa \"matière\" et sa compétence ») : la compétence d'Artisanat qui fait ce qu'il forge, la matière de ses objets (Métal, Cuir…), et où il travaille (« chez le Forgeron ») ; null = pas un atelier de métier"
+      "source": "Un atelier du Village et son métier (Idan, 2026-12-30 : « On va même généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa \"matière\" et sa compétence ») : la compétence d'Artisanat qui fait ce qu'il forge, la matière de ses objets (Métal, Cuir…), et où il travaille (« chez le Forgeron ») ; null = pas un atelier de métier ; copie : il copie les manuels de sorts (l'Enchanteur, Idan, 2027-01-01 : « On peut leur demander de dupliquer un manuel de sort »), sans matière : son surplus devient des fragments de gemmes magiques"
     },
     {
       "key": "xp_travail",
@@ -1753,9 +1753,9 @@
       "code": "enchanter",
       "nom": "Enchanteur",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
       "penchant": "",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
@@ -1767,14 +1767,21 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, des copies plus rapides",
       "dans_la_phrase": "l’Enchanteur",
       "image_amelioration": "upgrade-enchanter",
       "image_construction": null,
       "effets_niveau": [],
       "niveau_depart": 1,
-      "metier": null,
-      "xp_travail": null,
+      "metier": {
+        "competence": "Enchantement",
+        "matiere": null,
+        "chez": "chez l’Enchanteur",
+        "copie": true
+      },
+      "xp_travail": {
+        "Puissance magique": 5
+      },
       "outil_travail": null
     },
     {

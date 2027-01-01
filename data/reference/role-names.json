@@ -16,7 +16,7 @@
       "source": "Le nom affiché ; {masculin|féminin}"
     }
   ],
-  "row_count": 15,
+  "row_count": 16,
   "rows": [
     {
       "cle": "officer",
@@ -87,6 +87,11 @@
       "cle": "cabinetmaker",
       "famille": "Travail",
       "nom": "Ébéniste"
+    },
+    {
+      "cle": "enchanter",
+      "famille": "Travail",
+      "nom": "{Enchanteur|Enchanteresse}"
     },
     {
       "cle": "guard",

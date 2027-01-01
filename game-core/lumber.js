@@ -283,6 +283,21 @@
       const crew=atWork(state,state.day+1).map(e=>memberOf(state,e.id)),i=crew.findIndex(x=>x.id===m?.id);
       return i<0?0:craftShares(state,crew).shares[i].gold;
     }
+    // Au Labo, ce qu'on en montre (Idan, 2027-01-01 : « on marque % de fabriquer un potion (on calcule en T1) ») : sa
+    // part de demain sur la valeur moyenne d'une potion T1 (les 15, tirées à chances égales), au plus 100 %.
+    let POTION_T1=null;
+    function potionT1(){
+      if(POTION_T1==null){
+        const values=(reference?.potions?.rows||[]).filter(r=>r.nom)
+          .map(r=>Number(camp.valueOf?.(camp.createItem?.("potion",r.nom,1)))||0).filter(v=>v>0);
+        POTION_T1=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;
+      }
+      return POTION_T1;
+    }
+    function potionChance(state,m){
+      const base=potionT1();
+      return base>0?Math.min(100,Math.round(100*craftEarnings(state,m)/base)):0;
+    }
     // La fabrication (Idan, 2026-12-31 : « le craft par destruction d'objets » ; « Tout me va ! ») : cinq objets de sa
     // matière (camp.craft.recipe_count), de même tier, pour un objet du tier au-dessus, au plus un tier de plus que le
     // surplus (camp.craft.recipe_tier_bonus) et le plus haut tier connu (le T5 viendra). Le modèle : celui d'un des cinq,
@@ -465,7 +480,7 @@
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
       reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,tool:TOOL,
       toolValue,toolFactor,
-      metier:METIER,potOf,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
+      metier:METIER,potOf,potionT1,potionChance,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
       recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots,
       socketChoices,socketCost,socketChance,canSocket,planSocket};
   }

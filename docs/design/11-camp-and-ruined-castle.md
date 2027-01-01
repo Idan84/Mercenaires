@@ -667,8 +667,11 @@ bout, ça fume, ça sent le chou. Personne ne sait ce que c'est. » **Les alchim
   les tiers, au hasard »), T4 au plus pour l'instant. Un alchimiste médian (Alchimie + Artisanat 97) prépare 94 PO par
   jour : deux ou trois petites potions.
 - **L'XP de l'Alchimie** : 0,5 par PO qu'il prépare, autant à Artisanat, comme un atelier ; sa part compte dans son
-  livre de comptes (Artisanat). Le module des mercenaires présents dit sa part de demain ; le journal du matin, les
-  potions de la journée.
+  livre de comptes (Artisanat). Le journal du matin dit les potions de la journée.
+- **Ce que montre le Labo** (Idan, 2027-01-01 : « on marque % de fabriquer un potion (on calcule en T1) ») : le
+  module des mercenaires présents dit ses chances de fabriquer une potion demain, sa part sur la valeur moyenne d'une
+  potion T1 (les 15 à chances égales, 50,4 PO), au plus 100 %. L'alchimiste médian (88 PO) : 100 % ; sans Artisanat
+  (22 PO) : 44 %.
 - Pièges n'est plus entraîné nulle part ; Armes à feu progresse chez le Pyrotechnicien (son XP du travail).
 
 **Apprendre l'Empoisonnement des armes au Labo** (Idan, 2027-01-01 : « on le reserve à un mec qui bosse dans le labo »,

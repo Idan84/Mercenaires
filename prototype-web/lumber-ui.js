@@ -44,9 +44,10 @@ function campWorkCopy(course){
 let campWorkOpen=null;
 // Ce qu'on dit d'un ouvrier : il commence demain, ce qu'il rapporte.
 // Dans un atelier : ce qu'il rapportera demain, sa part des débouchés (Idan, 2026-12-31 : « Ce qu'il rapporte ») ;
-// rien s'il n'y travaille pas demain (en mission, blessé). Au Labo, de même : sa part dans la cagnotte des potions.
+// rien s'il n'y travaille pas demain (en mission, blessé). Au Labo, ses chances de fabriquer une potion demain
+// (lumber.js, potionChance ; Idan, 2027-01-01 : « on marque % de fabriquer un potion (on calcule en T1) »).
 const workNotes=(rules,c,entry,m,copy)=>{
-  const gold=rules.metier?rules.craftEarnings(c,m):0;
+  const gold=rules.metier?(rules.course==="alchemy"?rules.potionChance(c,m):rules.craftEarnings(c,m)):0;
   // Une fabrication dans sa file (craft-ui.js) : demain, il ne rapporte rien.
   return [entry.startDay>c.day?copy.starting:"",entry.crafts?.length?copy.crafting:"",
     rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))

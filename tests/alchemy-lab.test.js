@@ -27,7 +27,8 @@ assert.deepEqual(row.metier,{competence:"Alchimie",matiere:null,chez:"au Labo d�
 assert.equal(row.amelioration,"Plus de places, de meilleures potions");
 assert.deepEqual(row.xp_travail,{"Résistance au poison":5});
 const copy=reference.alchemyDialogue;
-assert.equal(copy.panel.worker_output,"+{n} PO de potions");
+// La page : ses chances de fabriquer une potion (Idan, 2027-01-01 : « on marque % de fabriquer un potion (on calcule en T1) »).
+assert.equal(copy.panel.worker_output,"{n} % de fabriquer une potion");
 assert.match(copy.log.brewed,/\{potions\}/);
 
 let seed=41;
@@ -64,6 +65,17 @@ state.company.camp.buildings.alchemy_lab.level=1;
 // autant à Artisanat, et +5 en Résistance au poison.
 assert.equal(lab.send(state,a.id).accepted,true);
 assert.equal(lab.craftEarnings(state,a),88);
+// Ses chances : sa part sur la valeur moyenne d'une potion T1 (les 15, à chances égales : 50,4 PO), au plus 100 %.
+const t1=reference.potions.rows.map(r=>values.value(generator.createItemByName("potion",r.nom,1)));
+assert.equal(lab.potionT1(),t1.reduce((x,y)=>x+y,0)/t1.length);
+assert.equal(Math.round(lab.potionT1()*10)/10,50.4);
+assert.equal(lab.potionChance(state,a),100,"88 PO : plus d'une potion, plafonné à 100 %");
+a.skills.camp.Artisanat=0;
+assert.equal(lab.craftEarnings(state,a),22);
+assert.equal(lab.potionChance(state,a),Math.round(100*22/lab.potionT1()),"sans Artisanat : 44 %");
+assert.equal(lab.potionChance(state,a),44);
+setAlchemy(a,47);
+assert.equal(lab.potionChance(state,b),0,"pas au Labo demain : rien");
 const stock=()=>state.company.stock.length;
 let before=stock();
 // Le tirage : la potion (dé 1 : la première ligne), puis son tier (dé 2).

@@ -247,7 +247,8 @@ function logDayReport(report){
   if(typeof logArmorStudy==="function") logArmorStudy(report.poisonStudy,"poison");
   // Bûcherons (Idan, 2026-11-03) et mineurs (Idan, 2026-11-04) du jour.
   if(typeof logCampWork==="function"){ logCampWork(report.lumber,"lumber"); logCampWork(report.mine,"mine"); logCampWork(report.palace,"palace");
-    // Les ateliers de métier (Idan, 2026-12-30).
+    // Le Labo d'alchimie (Idan, 2027-01-01) : les potions de la journée ; les ateliers de métier (Idan, 2026-12-30).
+    logCampWork(report.alchemy,"alchemy");
     for(const [code,done] of Object.entries(report.crafts||{})) logCampWork(done,code); }
   // Les contrats de garde du corps et le client du jour (guard-ui.js ; Idan, 2026-12-30 : « Ca arrive en notification »).
   if(typeof logGuardMorning==="function") logGuardMorning(report.guard);

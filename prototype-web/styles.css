@@ -2481,7 +2481,9 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="comp
 .construction-onglets button:hover{color:var(--encre)}
 .construction-onglets button[aria-pressed="true"]{color:var(--bordeaux);border-bottom-color:var(--bordeaux)}
 .construction-slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
-.construction-fleche{width:44px;padding:0 0 6px;border:0;background:none;cursor:pointer;font:500 60px/1 var(--police-texte);color:var(--bordeaux)}
+.construction-fleche{display:grid;place-items:center;width:44px;padding:0;border:0;background:none;cursor:pointer}
+/* Les flèches dorées du kit (kit/fleches ; Idan, 2027-01-01 : « On reprend les fleches dorées qu'on utilise partout ! »). */
+.construction-fleche img{display:block;height:40px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .construction-fleche:disabled{opacity:.22;cursor:default}
 .construction-fleche:enabled:hover{transform:scale(1.15)}
 .construction-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}

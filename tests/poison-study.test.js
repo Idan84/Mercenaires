@@ -77,8 +77,12 @@ assert.equal(rules.studyBusy(state,student),"Il apprend à empoisonner une arme 
 assert.deepEqual(morning.alchemy.workers.map(w=>w.id),[student.id]);
 assert.deepEqual(morning.alchemy.xp,{"Résistance au poison":5});
 assert.equal(student.xp.resistances["Résistance au poison"]>0,true);
+// Et l'XP de l'Alchimie, comme un atelier (tests/alchemy-lab.test.js) : 0,5 par PO qu'il prépare.
+assert.ok(morning.alchemy.workers[0].xp.Alchimie>0);
 
-// Le test : X = (Intelligence + Alchimie) / 2, Alchimie + Artisanat ; pas de maître.
+// Le test : X = (Intelligence + Alchimie) / 2, Alchimie + Artisanat ; pas de maître. Ses valeurs d'avant ce matin.
+student.skills.craft.Alchimie=40;
+student.skills.camp.Artisanat=30;
 const active=study.studyOf(state,student.id);
 const pct=x=>100/(1+Math.exp(-(x-100)/20))*1.2;
 let daily=study.dailyChance(state,active);
@@ -92,8 +96,10 @@ assert.equal(study.dailyChance(state,active).base,60.5,"ni Dextérité ni Résis
 // Il sait : il peut enduire son arme d'une fiole ; personne ne gagne de Transmission.
 const engine=createCombatEngine(reference);
 assert.equal(engine.canPoisonWeapon({character:student}),false);
-dice=[0];
+// Les potions du Labo tirent aussi leurs dés ce matin (tests/alchemy-lab.test.js) : des zéros pour tous.
+dice=Array(20).fill(0);
 const [day]=rules.advanceTime(state,1);
+dice=[];
 assert.deepEqual(day.poisonStudy.learned.map(l=>[l.mercenary.id,l.days]),[[student.id,1]]);
 assert.equal(day.poisonStudy.masterXp,0);
 assert.ok(rules.alchemists.entryOf(state,student.id),"il reste alchimiste");

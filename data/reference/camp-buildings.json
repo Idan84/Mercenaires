@@ -1056,13 +1056,17 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": "De meilleures potions",
+      "amelioration": "Plus de places, de meilleures potions",
       "dans_la_phrase": "le Labo",
       "image_amelioration": "upgrade-alchemy_lab",
       "image_construction": null,
       "effets_niveau": [],
       "niveau_depart": null,
-      "metier": null,
+      "metier": {
+        "competence": "Alchimie",
+        "matiere": null,
+        "chez": "au Labo d’alchimie"
+      },
       "xp_travail": {
         "Résistance au poison": 5
       },

@@ -655,8 +655,21 @@ bout, ça fume, ça sent le chou. Personne ne sait ce que c'est. » **Les alchim
   Travail, game-core/roles.js ; lumber.js, course `alchemy` ; textes : `alchemy-dialogue.json`).
 - **De l'XP chaque matin de travail** (Idan, 2027-01-01 : « Rajoute simplement de l'xp en resistance au poison pour
   les alchimistes. 5xp / par jour ») : **+5** en Résistance au poison (camp-buildings.json, `xp_travail`).
-- Ses **potions** viendront ensuite. Pièges n'est plus entraîné nulle part ; Armes à feu progresse chez le
-  Pyrotechnicien (son XP du travail).
+- **Des potions pour l'Intendance**, comme un atelier (Idan, 2027-01-01 : « Ils fabriquent des potions et remplissent
+  l'intendance » ; « calque les fonctionnements pour que ça soit harmonisé entre les salles ») : son métier est
+  l'**Alchimie** (camp-buildings.json, `metier`, sans matière). Chaque matin, chacun prépare **100 × (valeur ÷ 100)²**
+  PO, la valeur étant Alchimie + Artisanat ; au plus les **débouchés** d'un atelier (50 × 1,5^niveau du Village + 100,
+  et 100 %, 150 %, 175 %… selon le nombre d'alchimistes), au prorata. Tout va dans **une cagnotte commune** (« ils se
+  cumulent... Le total de l'or rapporté permet de faire des potions »). Dès qu'elle atteint la valeur de la potion qu'on
+  prépare, la potion va à l'Intendance et la cagnotte en perd la valeur. Cette potion est **tirée au hasard et en
+  secret** (« On ne choisit rien sur les potions et les poisons, c'est au hasard ») : l'une des 15 potions et fioles, à
+  chances égales, d'un **tier au hasard entre 1 et ⌈niveau du Labo ÷ 2⌉** (« Tier pas fixe. Un haut labo peut faire tous
+  les tiers, au hasard »), T4 au plus pour l'instant. Un alchimiste médian (Alchimie + Artisanat 97) prépare 94 PO par
+  jour : deux ou trois petites potions.
+- **L'XP de l'Alchimie** : 0,5 par PO qu'il prépare, autant à Artisanat, comme un atelier ; sa part compte dans son
+  livre de comptes (Artisanat). Le module des mercenaires présents dit sa part de demain ; le journal du matin, les
+  potions de la journée.
+- Pièges n'est plus entraîné nulle part ; Armes à feu progresse chez le Pyrotechnicien (son XP du travail).
 
 **Apprendre l'Empoisonnement des armes au Labo** (Idan, 2027-01-01 : « on le reserve à un mec qui bosse dans le labo »,
 « en fonction de leur intelligence et de leur niveau d'alchimie ») : **seul un alchimiste du Labo** l'apprend, et il
@@ -1417,7 +1430,8 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
 
 ## 17 — Laboratoire d’alchimie
 
-Potions, poisons, recettes ; fabrication / recherche alchimique.
+Potions, poisons, recettes ; fabrication / recherche alchimique. Aujourd'hui : un lieu de travail qui remplit
+l'Intendance de potions (§ Le Labo d'alchimie, plus haut).
 
 ## 18 — Cuisine / Réfectoire
 

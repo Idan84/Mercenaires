@@ -44,7 +44,7 @@ function campWorkCopy(course){
 let campWorkOpen=null;
 // Ce qu'on dit d'un ouvrier : il commence demain, ce qu'il rapporte.
 // Dans un atelier : ce qu'il rapportera demain, sa part des débouchés (Idan, 2026-12-31 : « Ce qu'il rapporte ») ;
-// rien s'il n'y travaille pas demain (en mission, blessé).
+// rien s'il n'y travaille pas demain (en mission, blessé). Au Labo, de même : sa part dans la cagnotte des potions.
 const workNotes=(rules,c,entry,m,copy)=>{
   const gold=rules.metier?rules.craftEarnings(c,m):0;
   // Une fabrication dans sa file (craft-ui.js) : demain, il ne rapporte rien.
@@ -142,9 +142,18 @@ function withdrawCampWorker(memberId,course){
 
 // Journal du matin : le bois ou la pierre de la journée ; au Palais et dans un atelier, l'or de la journée. Les objets
 // du surplus d'un atelier ne sont annoncés nulle part (Idan, 2026-12-31 : « on le marque nulle part. C'est un peu une
-// surprise au joueur s'il fait attention »).
+// surprise au joueur s'il fait attention »). Au Labo, les potions que paie sa cagnotte, comme l'or d'un atelier.
+const potionList=items=>{
+  const counts=new Map();
+  for(const item of items) counts.set(item.name,(counts.get(item.name)||0)+1);
+  return [...counts].map(([name,n])=>n>1?`${fmt(n)} × ${name}`:name).join(", ");
+};
 function logCampWork(report,course){
   const copy=campWorkCopy(course).log||{};
+  if(report?.potions){
+    if(report.potions.length) tavernLog(String(copy.brewed||"").replace("{potions}",potionList(report.potions)),"turn");
+    return;
+  }
   if(report?.gold!=null){
     if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn");
     // L'objet fabriqué ce matin (craft-ui.js), lui, est annoncé.

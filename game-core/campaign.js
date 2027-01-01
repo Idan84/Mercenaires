@@ -1110,6 +1110,7 @@
       leaveRole:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m&&Roles) Roles.vacate(state,m,{keep:"work:"+course}); },
       busyElsewhere:(state,id)=>dungeonRules?.busyReason(state,id)||null,
       masterOf:masterOnDuty("pleasureMaster"),drawItem:(matiere,tier)=>drawCraftItem(matiere,tier),
+      drawPotion:tier=>drawPotion(tier),
       // La fabrication (Idan, 2026-12-31) : la matière cachée d'un objet, et un objet neuf de ce modèle à ce tier.
       matterOf:item=>matterOf(item),
       createItem:(type,name,tier)=>typeof generator?.createItemByName==="function"?generator.createItemByName(type,name,tier):null,
@@ -1141,6 +1142,24 @@
       if(!list.length||typeof generator?.createItemByName!=="function") return null;
       const pick=list[Math.min(list.length-1,Math.floor(random()*list.length))];
       const item=generator.createItemByName(pick.type,pick.name,tier);
+      return item?{tier,value:itemValues?itemValues.value(item):0,item}:null;
+    }
+    // La potion que prépare le Labo (Idan, 2027-01-01 : « On ne choisit rien sur les potions et les poisons, c'est au
+    // hasard » ; « Tier pas fixe. Un haut labo peut faire tous les tiers, au hasard ») : l'une des potions et fioles
+    // (potions.json), à chances égales, d'un tier tiré entre 1 et celui du Labo (le plus haut d'une potion au plus).
+    let POTION_TOP=null;
+    function drawPotion(maxTier){
+      const list=(reference?.potions?.rows||[]).filter(r=>r.nom);
+      if(!list.length||typeof generator?.createItemByName!=="function") return null;
+      // Les tiers des potions (potions.js, TIERS), chargé avant ce module dans le jeu.
+      if(POTION_TOP==null){
+        const Potions=globalThis.MercenairesPotions||(typeof require==="function"?require("./potions.js"):null);
+        POTION_TOP=Math.max(1,...(Potions?.createPotionRules({reference}).TIERS||[1]));
+      }
+      const top=Math.max(1,Math.min(Number(maxTier)||1,POTION_TOP));
+      const pick=list[Math.min(list.length-1,Math.floor(random()*list.length))];
+      const tier=Math.min(top,1+Math.floor(random()*top));
+      const item=generator.createItemByName("potion",pick.nom,tier);
       return item?{tier,value:itemValues?itemValues.value(item):0,item}:null;
     }
     // L'ordre d'inscription est celui des raisons affichées.
@@ -1663,7 +1682,7 @@
       // La Cabane et ses bûcherons : du bois ; la Guilde et ses mineurs : de la pierre.
       const lumber=lumberjacks?lumberjacks.morning(state):null;
       const mine=miners?miners.morning(state):null;
-      // Les alchimistes du Labo : l'XP du travail.
+      // Les alchimistes du Labo : l'XP du travail, et les potions de leur cagnotte pour l'Intendance (lumber.js).
       const alchemy=alchemists?alchemists.morning(state):null;
       // Le bois et la pierre de ses corvées, et leur valeur au prix du jour (Idan, 2026-12-10 : « Mets 1 PO par unité pour
       // l'instant. On ajustera plus tard »).
@@ -1680,6 +1699,8 @@
         if(ledgerRules) ledgerRules.addEarned(w.mercenary,"craft",w.gold,state.day);
         for(const item of w.items||[]) (w.mercenary.items||(w.mercenary.items=[])).push({...item,owner:w.mercenary.id,slot:null});
       }
+      // Le Labo : sa part dans la cagnotte, comme l'or d'un atelier (Artisanat).
+      if(ledgerRules) for(const w of alchemy?.workers||[]) if(w.mercenary) ledgerRules.addEarned(w.mercenary,"craft",Number(w.gold)||0,state.day);
       // Dans un atelier, chacun la sienne : la compétence du métier selon ce qu'il forge (lumber.js).
       for(const done of [lumber,mine,palace,alchemy,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.

@@ -176,8 +176,10 @@ const BONUS={blacksmith:{"Marteau de guerre":5},pyrotechnist:{"Armes à feu":5},
 assert.deepEqual(Object.fromEntries(Lumber.CRAFTS.map(code=>[code,rules.craftWorkers[code].xpGains])),BONUS);
 for(const gains of Object.values(BONUS)) for(const name of Object.keys(gains))
   assert.ok(name in c.stats||Object.values(c.skills).some(g=>name in g),name+" : sur la fiche");
-// L'Alchimiste et l'Enchanteur : mis de côté (« on va faire des regles un peu différentes »).
-assert.deepEqual(["alchemy_lab","enchanter"].map(code=>reference.campBuildings.rows.find(r=>r.code===code).metier),[null,null]);
+// L'Enchanteur : mis de côté (« on va faire des regles un peu différentes ») ; le Labo, un métier sans matière (ses potions :
+// tests/alchemy-lab.test.js).
+assert.equal(row("enchanter").metier,null);
+assert.deepEqual([row("alchemy_lab").metier.competence,row("alchemy_lab").metier.matiere],["Alchimie",null]);
 
 // Le retirer : libre ; son cumul est perdu.
 assert.equal(forge.withdraw(state,b.id).ok,true);

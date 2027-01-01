@@ -59,7 +59,9 @@ assert.match(ui,/if\(!copy\|\|!intendant\|\|intendant===c\|\|c\.id===company\.ca
 assert.match(ui,/:m=>\[s\(m\),t\(m\),v\("Charisme"\)\(m\)\];/,"un maître : ses salles, sa Transmission, son Charisme");
 assert.match(ui,/ajoute\(x\.cle,m=>\[v\("Charisme"\)\(m\),100\*\(Number\(r\?\.reputationLevel\?\.\(m\)\)\|\|1\)\/max\],copy\.palace\)/);
 // Le Labo et l'empoisonnement (Idan, 2027-01-01) : Alchimie et Artisanat ; Intelligence et Alchimie montrée.
-assert.match(ui,/else if\(course==="alchemy"\) ajoute\(x\.cle,m=>\[v\("Alchimie"\)\(m\),v\("Artisanat"\)\(m\)\],copy\[course\]\);/);
+// Le Labo : son métier, l'Alchimie, comme un atelier (camp-buildings.json, metier) : Alchimie et Artisanat.
+assert.match(ui,/else if\(course&&campWorkRules\(course\)\?\.metier\) ajoute\(x\.cle,m=>\[v\(campWorkRules\(course\)\.metier\.competence\)\(m\),v\("Artisanat"\)\(m\)\],copy\[course\]\);/);
+assert.equal(JSON.parse(read("data/reference/camp-buildings.json")).rows.find(r=>r.code==="alchemy_lab").metier.competence,"Alchimie");
 assert.match(ui,/ajoute\(x\.cle,m=>\[v\("Intelligence"\)\(m\),shownSkillValue\(m,"craft","Alchimie"\)\|\|0\],copy\.aptitude,/);
 for(const f of ["fichePostesLibres(c)","ficheCorvees(c)","ficheApprendre(c)","ficheSorts(c)","ficheProfesseurs(c)"]) assert.ok(ui.includes(f),f);
 assert.match(ui,/const best=MercenairesStewardAdvice\.bestAdvice\(choix\);/);

@@ -30,7 +30,13 @@
 // reputation-stars.json), × (1 + Charisme du Maître des plaisirs ÷ 200) s'il y en a un (camp.palace.master_divisor).
 //
 // Le Labo d'alchimie (Idan, 2027-01-01 : « juste un travail comme bûcherons ou mineurs ») : course "alchemy", même
-// affectation ; chaque matin, l'XP du travail (xp_travail : +5 Résistance au poison).
+// affectation ; chaque matin, l'XP du travail (xp_travail : +5 Résistance au poison), et des potions, comme un atelier
+// (« calque les fonctionnements pour que ça soit harmonisé ») : son métier, l'Alchimie (metier, sans matière) ; chacun
+// prépare 100 × (valeur ÷ 100)², au plus les débouchés, au prorata ; tout va dans une cagnotte commune (« ils se
+// cumulent... Le total de l'or rapporté permet de faire des potions ») ; dès qu'elle atteint la valeur de la potion
+// qu'on prépare, tirée au hasard et en secret (camp.drawPotion : une des potions et fioles, d'un tier au hasard jusqu'à
+// ⌈niveau du Labo ÷ 2⌉ ; « Tier pas fixe. Un haut labo peut faire tous les tiers, au hasard »), elle va à l'Intendance ;
+// l'XP de l'Alchimie, 0,5 par PO qu'il prépare, autant à Artisanat.
 //
 // Les ateliers du Village (Idan, 2026-12-30 : « je voudrais une formule ou le forgeron rapporte en Or, environ 75 Po à la
 // creation avec un systeme qui bloque autant par son niveau que par le niveau de la ville » ; « On va même généraliser ça
@@ -109,7 +115,8 @@
   //          villageLevel(state), statOf(m, nom) → la valeur avec l'équipement, masterOf(state) → le Maître des plaisirs,
   //          drawItem(matière, tier) → {tier, value, item} : un objet de la matière tiré au hasard, et sa valeur,
   //          matterOf(item) → sa matière (ou null), createItem(type, nom, tier) → un objet neuf, valueOf(item) → sa
-  //          valeur en PO (item-value.js) } (campaign.js).
+  //          valeur en PO (item-value.js), drawPotion(tier) → {tier, value, item} : une potion au hasard, d'un tier
+  //          entre 1 et celui-ci } (campaign.js).
   function createLumberRules({reference,random=Math.random,affinity=null,camp,course="lumber"}={}){
     const COURSE=COURSES[course]||COURSES.lumber,hall=COURSE.hall;
     const ROW=(reference?.campBuildings?.rows||[]).find(r=>r.code===hall)||null;
@@ -222,7 +229,8 @@
     const xpGains=ROW?.xp_travail||null;
 
     // Un atelier : ce que forge un ouvrier (sa compétence du métier), les débouchés pour n ouvriers, le tier de ses objets.
-    const METIER=ROW?.metier||null;
+    // Le Labo aussi (l'Alchimie), sans matière : ni objets de sa matière, ni fabrication, ni emplacement de gemme.
+    const METIER=ROW?.metier||null,MATTER=METIER?.matiere||null;
     // La valeur du métier : le métier + Artisanat, comme une arme + sa catégorie (Idan, 2026-12-31 : « Oui, on aligne.
     // On fait comme pour les armes ») ; la même que la fiche montre (skill-categories.js).
     const craftSkill=m=>METIER?SkillCategories.shownValue("craft",METIER.competence,(g,n)=>Number(m?.skills?.[g]?.[n])||0):0;
@@ -236,20 +244,28 @@
     // Le plus haut tier connu (economy.item_value.tier_N_multiplier) : le T5 viendra (« un fall back sur T4 »).
     const MAX_TIER=(()=>{ let t=1; while(Tables.constant(reference,`economy.item_value.tier_${t+1}_multiplier`,null)!=null) t++; return t; })();
     const craftTier=state=>Math.min(MAX_TIER,Math.max(1,Math.ceil((Number(camp.buildingLevel(state,hall))||0)/C.tierDivisor)));
-    // Le surplus d'un ouvrier vers les objets de son sac : l'objet qu'il prépare (tiré au hasard, au tier de l'atelier) lui
-    // revient dès que son cumul en atteint la valeur.
-    function forgeItems(state,entry,surplus){
-      entry.stock=(Number(entry.stock)||0)+surplus*C.surplusShare;
-      const tier=craftTier(state),items=[];
+    // Un cumul vers des objets : l'objet qu'on prépare (tiré au hasard ; tiré de nouveau s'il n'est plus à jour) sort dès
+    // que le cumul en atteint la valeur.
+    function fillPot(pot,amount,draw,stale=()=>false){
+      pot.stock=(Number(pot.stock)||0)+amount;
+      const items=[];
       for(let n=0;n<50;n++){
-        if(!entry.next||entry.next.tier!==tier) entry.next=camp.drawItem?.(METIER.matiere,tier)||null;
-        if(!entry.next||!(entry.next.value>0)||entry.stock<entry.next.value) break;
-        entry.stock-=entry.next.value;
-        items.push(entry.next.item);
-        entry.next=null;
+        if(!pot.next||stale(pot.next)) pot.next=draw()||null;
+        if(!pot.next||!(pot.next.value>0)||pot.stock<pot.next.value) break;
+        pot.stock-=pot.next.value;
+        items.push(pot.next.item);
+        pot.next=null;
       }
       return items;
     }
+    // Le surplus d'un ouvrier vers les objets de son sac : un objet de la matière, au tier de l'atelier.
+    function forgeItems(state,entry,surplus){
+      const tier=craftTier(state);
+      return fillPot(entry,surplus*C.surplusShare,()=>camp.drawItem?.(MATTER,tier),next=>next.tier!==tier);
+    }
+    // Le Labo : sa cagnotte commune (company.camp.alchemyPot), vers des potions pour l'Intendance.
+    const potOf=state=>state.company.camp.alchemyPot||(state.company.camp.alchemyPot={stock:0,next:null});
+    const brew=(state,amount)=>fillPot(potOf(state),amount,()=>camp.drawPotion?.(craftTier(state)));
     // Ce que chacun rapporte : ce qu'il forge, au plus les débouchés de l'équipe, au prorata de ce que chacun forge.
     function craftShares(state,members){
       const outputs=members.map(craftOutput),made=outputs.reduce((sum,x)=>sum+x,0),cap=market(state,members.length);
@@ -277,17 +293,17 @@
     // gemmes : la règle de la création (gems.js), mais la compétence du métier fait pencher la variation vers le haut (au
     // plus 95 %) ; un chef-d'œuvre une fois sur Chance ÷ 10 % : le maximum d'emplacements (tier + 3).
     const recipeCap=state=>Math.min(MAX_TIER,craftTier(state)+C.recipeTierBonus);
-    const accepts=(state,item)=>Boolean(METIER)&&Boolean(item)&&!item.forSale&&Number(item.tier)>0
-      &&camp.matterOf?.(item)===METIER.matiere&&Number(item.tier)<recipeCap(state);
+    const accepts=(state,item)=>Boolean(MATTER)&&Boolean(item)&&!item.forSale&&Number(item.tier)>0
+      &&camp.matterOf?.(item)===MATTER&&Number(item.tier)<recipeCap(state);
     // Ce que l'artisan accepte dans le stock (l'écran ne montre que ceux-là : la matière reste cachée).
     const craftChoices=state=>stockOf(state).filter(item=>accepts(state,item));
     function canCraft(state,m,itemIds){
-      const entry=METIER&&m?entryOf(state,m.id):null;
+      const entry=MATTER&&m?entryOf(state,m.id):null;
       if(!entry) return no(T.notAssigned);
       const ids=[...new Set((itemIds||[]).map(String))];
       if(ids.length!==C.recipeCount) return no(T.recipe);
       const items=ids.map(id=>stockOf(state).find(i=>String(i.id)===id));
-      if(items.some(i=>!i||i.forSale||!(Number(i.tier)>0)||camp.matterOf?.(i)!==METIER.matiere)) return no(T.refused);
+      if(items.some(i=>!i||i.forSale||!(Number(i.tier)>0)||camp.matterOf?.(i)!==MATTER)) return no(T.refused);
       if(new Set(items.map(i=>Number(i.tier))).size>1) return no(T.mixed);
       if(Number(items[0].tier)>=recipeCap(state)) return no(T.cap);
       return {ok:true,items,tier:Number(items[0].tier)+1};
@@ -328,8 +344,8 @@
     // gems.slots.value_factor), payé en le prévoyant, rendu si on l'annule. Chance = min(95, valeur du métier) × (1 −
     // emplacements ÷ 12) × (6 − tier) ÷ 6 (camp.craft.socket_chance_cap, socket_tier_ref) ; tirée le matin. Un échec :
     // l'or et la journée sont perdus, l'objet garde ses emplacements.
-    const socketable=item=>Boolean(METIER)&&Boolean(item)&&!item.forSale&&Number(item.tier)>0
-      &&camp.matterOf?.(item)===METIER.matiere&&(Number(item.gemSlots)||0)<C.socketMax;
+    const socketable=item=>Boolean(MATTER)&&Boolean(item)&&!item.forSale&&Number(item.tier)>0
+      &&camp.matterOf?.(item)===MATTER&&(Number(item.gemSlots)||0)<C.socketMax;
     // Ce qu'il peut sertir dans le stock (l'écran ne montre que ceux-là).
     const socketChoices=state=>stockOf(state).filter(socketable);
     const socketCost=item=>Math.round((Number(camp.valueOf?.(item))||0)*(C.gemValueFactor-1));
@@ -338,7 +354,7 @@
       return Math.min(C.socketChanceCap,craftSkill(m))*Math.max(0,1-slots/C.socketMax)*Math.max(0,C.socketTierRef-tier)/C.socketTierRef;
     }
     function canSocket(state,m,itemId){
-      const entry=METIER&&m?entryOf(state,m.id):null;
+      const entry=MATTER&&m?entryOf(state,m.id):null;
       if(!entry) return no(T.notAssigned);
       const item=stockOf(state).find(i=>String(i.id)===String(itemId));
       if(!socketable(item)) return no(T.socketRefused);
@@ -408,14 +424,19 @@
         state.company.gold=(Number(state.company.gold)||0)+gold;
         return {workers:report,gold,xp:xpGains};
       }
-      // Un atelier : l'or, au plus les débouchés, au prorata ; le surplus vers son sac.
-      if(COURSE.effect==="craft"){
+      // Un atelier et le Labo : ce qu'ils forgent, au plus les débouchés, au prorata.
+      const shared=()=>{
         const {cap,shares}=craftShares(state,report.map(r=>r.mercenary));
-        let gold=0;
         report.forEach((r,i)=>Object.assign(r,shares[i]));
         // L'XP de son métier : 0,5 par PO qu'il forge, avant les débouchés (Idan, 2026-12-31 : « 0,5 XP par PO ») ; autant
         // à Artisanat, comme une catégorie (Compagnon animal reçoit l'XP de chaque famille).
         for(const r of report){ const xp=r.output*C.craftXpPerGold; r.xp={...(xpGains||{}),[METIER.competence]:xp,[CRAFT_FAMILY]:xp}; }
+        return cap;
+      };
+      // Un atelier : l'or ; le surplus vers son sac.
+      if(COURSE.effect==="craft"){
+        const cap=shared();
+        let gold=0;
         for(const r of report){
           gold+=r.gold;
           r.items=forgeItems(state,entryOf(state,r.id),r.output-r.gold);
@@ -425,8 +446,14 @@
         return {workers:report,gold,market:Math.round(cap),tier:craftTier(state),matiere:METIER?.matiere||null,xp:xpGains,made};
       }
       // Au Labo : l'XP du travail (Idan, 2027-01-01 : « Rajoute simplement de l'xp en resistance au poison pour les
-      // alchimistes. 5xp / par jour »).
-      if(COURSE.effect==="alchemy") return {workers:report,xp:xpGains};
+      // alchimistes. 5xp / par jour ») ; leur part dans la cagnotte, et les potions qu'elle paie, pour l'Intendance.
+      if(COURSE.effect==="alchemy"){
+        const cap=METIER?shared():0;
+        const brewed=report.reduce((sum,r)=>sum+(Number(r.gold)||0),0);
+        const potions=METIER&&report.length?brew(state,brewed):[];
+        stockOf(state).push(...potions);
+        return {workers:report,brewed,market:Math.round(cap),tier:craftTier(state),potions,xp:xpGains};
+      }
       // Cabane et Guilde : du bois ou de la pierre, ce que rapportent ses ouvriers.
       const resource=COURSE.resource;
       let total=0;
@@ -438,7 +465,7 @@
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
       reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,tool:TOOL,
       toolValue,toolFactor,
-      metier:METIER,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
+      metier:METIER,potOf,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
       recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots,
       socketChoices,socketCost,socketChance,canSocket,planSocket};
   }

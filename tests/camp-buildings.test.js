@@ -260,7 +260,8 @@ assert.match(company(),/data-construction-list="upgrade" aria-pressed="true"/);
 assert.match(list(),/^<div class="dorm-sheet parchemin dorm-build-sheet construction-liste">\s*<p class="titre-carte" tabindex="-1">Bâtiments à améliorer<\/p>\s*<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×<\/button>\s*<label class="build-slaves"/);
 // En grand (Idan, 2026-12-31) : le Dortoir, l'image de sa dernière qualité (« effet Big Mac »), le bouton capitaine.
 assert.match(list(),/<article class="construction-carte"><img class="construction-image" src="assets\/dormitory\/dortoir-10\.jpg"[^>]*><div class="construction-texte"><h3>Dortoir<\/h3><p>Niveau 0 · 0 \/ 25 places occupées<\/p><\/div><div class="construction-prix"><\/div><button type="button" class="cap-btn cap-btn--plein construction-bouton" data-open-dormitory-build>Améliorer<\/button><\/article>/);
-assert.match(list(),/data-construction-step="-1" aria-label="Précédents" disabled>‹<\/button>[\s\S]*data-construction-step="1" aria-label="Suivants" disabled>›<\/button>/,"une seule page : les deux flèches grisées");
+// Les flèches dorées du kit (Idan, 2027-01-01 : « On reprend les fleches dorées qu'on utilise partout ! »).
+assert.match(list(),/data-construction-step="-1" aria-label="Précédents" disabled><img src="assets\/kit\/fleches\/gauche\.webp" alt=""><\/button>[\s\S]*data-construction-step="1" aria-label="Suivants" disabled><img src="assets\/kit\/fleches\/droite\.webp" alt=""><\/button>/,"une seule page : les deux flèches grisées");
 assert.doesNotMatch(list(),/data-dorm-expand|data-dorm-quality/,"les chantiers du Dortoir se lancent au Dortoir");
 ui.chooseConstructionList("upgrade");
 assert.equal($("construction-list").hidden,true,"un second clic la ferme");

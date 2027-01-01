@@ -411,13 +411,15 @@ function campBuildingLevelState(c,code,level){
   // Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») : qui s'y entraîne est affiché dessous.
   return `Niveau ${fmt(level)} · ${fmt(places)} place${places>1?"s":""}${effect?" · "+effect:""}`;
 }
-// Même pagination pour les registres de personnes, les salles et les stocks.
+// Même pagination pour les registres de personnes, les salles et les stocks ; les flèches dorées du kit, celles de la
+// galerie (roster-gallery-ui.js, rosterArrow ; Idan, 2027-01-01 : « On reprend les fleches dorées qu'on utilise partout ! »).
+const kitArrow=right=>`<img src="assets/kit/fleches/${right?"droite":"gauche"}.webp" alt="">`;
 function campPages(page,count,prev,next){
   if(count<2) return "";
   return `<nav class="camp-pages" aria-label="Pages du registre">
-    <button type="button" ${prev} aria-label="Page précédente" ${page===0?"disabled":""}>‹</button>
+    <button type="button" ${prev} aria-label="Page précédente" ${page===0?"disabled":""}>${kitArrow(false)}</button>
     <span aria-live="polite">${page+1} / ${count}</span>
-    <button type="button" ${next} aria-label="Page suivante" ${page===count-1?"disabled":""}>›</button>
+    <button type="button" ${next} aria-label="Page suivante" ${page===count-1?"disabled":""}>${kitArrow(true)}</button>
   </nav>`;
 }
 
@@ -660,7 +662,7 @@ parcheminBrique("liste_construction",({c})=>{
   const cards=[...(constructionList==="upgrade"?[constructionDormitoryCard(c)]:[]),...entries.map(e=>constructionCard(c,e))];
   const pages=Math.max(1,Math.ceil(cards.length/CONSTRUCTION_PER_PAGE));
   constructionPage=Math.min(Math.max(0,constructionPage),pages-1);
-  const arrow=(step,label,off)=>`<button type="button" class="construction-fleche" data-construction-step="${step}" aria-label="${label}"${off?" disabled":""}>${step<0?"‹":"›"}</button>`;
+  const arrow=(step,label,off)=>`<button type="button" class="construction-fleche" data-construction-step="${step}" aria-label="${label}"${off?" disabled":""}>${kitArrow(step>0)}</button>`;
   return tabs+`<div class="construction-slider">${arrow(-1,"Précédents",constructionPage===0)}<div class="construction-cartes">`+
     cards.slice(constructionPage*CONSTRUCTION_PER_PAGE,(constructionPage+1)*CONSTRUCTION_PER_PAGE).join("")+
     `</div>${arrow(1,"Suivants",constructionPage>=pages-1)}</div>`;

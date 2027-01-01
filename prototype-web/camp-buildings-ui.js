@@ -533,10 +533,10 @@ function campBuildingCard(c,code){
 let constructionList=null,constructionPage=0,constructionTab=null,constructionAdvice=null;
 const CONSTRUCTION_PER_PAGE=3;
 const CONSTRUCTION_LISTS={
-  build:{title:"Bâtiments à construire",noun:"bâtiment",action:"Construire"},
-  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment",action:"Améliorer"},
-  rooms:{title:"Salles à construire",noun:"salle",action:"Construire"},
-  room_upgrade:{title:"Salles à améliorer",noun:"salle",action:"Améliorer"}
+  build:{title:"Bâtiments à construire",noun:"bâtiment",action:"Construire",icon:"construire-batiment"},
+  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment",action:"Améliorer",icon:"ameliorer-batiment"},
+  rooms:{title:"Salles à construire",noun:"salle",action:"Construire",icon:"construire-salle"},
+  room_upgrade:{title:"Salles à améliorer",noun:"salle",action:"Améliorer",icon:"ameliorer-salle"}
 };
 // Chaque lieu à construire ou à améliorer : son code, sa ligne, son niveau ; group, le bâtiment des salles.
 function constructionEntries(c){
@@ -559,8 +559,8 @@ function constructionListEntries(c,key){
 }
 const constructionCount=(c,key)=>constructionListEntries(c,key).length+(key==="upgrade"?1:0);
 function constructionMenuRow(c,key){
-  const {title,noun}=CONSTRUCTION_LISTS[key],n=constructionCount(c,key);
-  return dormitoryRow({attr:`data-construction-list="${key}" aria-pressed="${constructionList===key}"`,icon:null,title,
+  const {title,noun,icon}=CONSTRUCTION_LISTS[key],n=constructionCount(c,key);
+  return dormitoryRow({attr:`data-construction-list="${key}" aria-pressed="${constructionList===key}"`,icon,title,
     sub:n?`${fmt(n)} ${noun}${n>1?"s":""}`:"Aucun"+(noun==="salle"?"e":""),chevron:true,disabled:!n});
 }
 parcheminBrique("construction_batiments",({c})=>constructionMenuRow(c,"build"));
@@ -616,7 +616,7 @@ function showConstructionAdvice(advice){
 // La carte : son portrait, « Demander conseil », son nom ; grisée sans intendant, ou quand il est loin du camp.
 parcheminBrique("conseil_intendant",({c})=>{
   const intendant=campaignRules().intendantOf?.(c);
-  if(!intendant) return dormitoryRow({attr:"data-construction-advice",icon:null,title:"Demander conseil",sub:adviceCopy("no_intendant"),disabled:true});
+  if(!intendant) return dormitoryRow({attr:"data-construction-advice",icon:"conseil",title:"Demander conseil",sub:adviceCopy("no_intendant"),disabled:true});
   const parlable=typeof ficheParlable==="function"?ficheParlable(intendant):{ok:true};
   const face=typeof stewardPortrait==="function"?stewardPortrait(intendant,"compact"):"";
   return dormitoryRow({attr:"data-construction-advice",icon:null,face,title:"Demander conseil",sub:intendant.name,chevron:true,
@@ -871,7 +871,7 @@ parcheminBrique("mes_mercenaires",({c})=>{
   return dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
     sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true});
 });
-parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:null,
+parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"construction",
   title:"Construction",sub:c.company.camp.construction?"Chantier en cours":"Aucun chantier",chevron:true}));
 // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
 // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
@@ -903,7 +903,7 @@ parcheminBrique("quartier_dortoir",({c})=>{
       disabled:Boolean(work)||locked||lack.any,short:lack})
     :dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:"Tous construits",disabled:true});
 });
-parcheminBrique("chambre_vip",()=>dormitoryRow({attr:"data-dorm-vip",icon:null,title:"Construire une chambre VIP",sub:"À venir",disabled:true}));
+parcheminBrique("chambre_vip",()=>dormitoryRow({attr:"data-dorm-vip",icon:"chambre-vip",title:"Construire une chambre VIP",sub:"À venir",disabled:true}));
 // Le Dortoir et son parchemin Construction : le template (pages « dortoir » et « construction_dortoir » de
 // parchemins.json). Le lieu et son niveau viennent de dormitory-quality.json, pas de camp-buildings.json.
 function renderDormitory(){

@@ -106,7 +106,7 @@ function craftBrick({c,code,level}){
   const planned=entries.reduce((sum,e)=>sum+(e.crafts?.length||0),0);
   const sub=planned?craftFill(copy.planned_count,{n:fmt(planned)}):copy.none||"";
   if(campPresence.open!==key) craftReset();
-  const button=dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:null,
+  const button=dormitoryRow({attr:`data-presence-open="${esc(key)}" aria-pressed="${campPresence.open===key}"`,icon:"fabriquer",
     title:copy.title||"",sub,chevron:true});
   const m=craftView.artisan?craftMember(c,craftView.artisan):null,entry=m?rules.entryOf(c,m.id):null;
   if(!m||!entry){

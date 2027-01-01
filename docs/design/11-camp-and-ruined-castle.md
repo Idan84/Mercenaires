@@ -80,7 +80,8 @@ Comex reprendront) ; seuils : `formula-constants.json` (`camp.advice.*`) ; besoi
 - **Rien de tout ça** : « Rien ne presse, Capitaine. »
 - **La carte** (Idan, 2026-12-31 : « En bas à gauche, on met l'avatar de notre intendant. On marque Demander Conseil et
   en dessous, le nom de l'intendant ») : son portrait, **Demander conseil**, son nom. **Sans intendant**, elle est
-  grisée : « Aucun intendant » ; loin du camp, grisée aussi (la règle du bouton Discuter).
+  grisée : « Aucun intendant », avec le picto du conseil à la place du portrait (Chatty, Idan84/Mercenaires#1165) ;
+  loin du camp, grisée aussi (la règle du bouton Discuter).
 - **Son dialogue** (« Ca ouvre la fenetre de dialogue avec 4 choix (batiment neuf / upgrade salle neuve / upgrade.) ») :
   la fenêtre de l'intendant (celle de l'Intendance) ; il demande « Que voulez-vous bâtir, Capitaine ? » ; quatre
   choix, une liste chacun : **Un bâtiment neuf**, **Améliorer un bâtiment**, **Une salle neuve**, **Améliorer une
@@ -770,7 +771,8 @@ généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrot
   « Améliorer ». On l'y envoie par le menu Discuter de sa fiche (« Chez le Forgeron »…),
   sans refus ; le journal du matin dit l'or de l'atelier. Les objets du surplus ne sont annoncés nulle part (Idan,
   2026-12-31 : « C'est un peu une surprise au joueur s'il fait attention ») : on les trouve dans son sac. Textes :
-  `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : à venir (Chatty).
+  `craft-dialogue.json`, un seul pour les six (`{chez}`, `{atelier}`). Titres de niveau : ceux de Chatty
+  (Idan84/Mercenaires#1164), dans `camp-building-level-titles.json`.
 
 **La Cabane du bûcheron** — un **lieu de travail**, sans salle ni entraînement (Idan, 2026-12-31 : « Tu peux virer les
 salles, on retire le merlin et la masse... Ça devient juste un lieu de travail » ; avant, Le Billot y entraînait les
@@ -878,7 +880,8 @@ Données : `data/reference/mounts.json` ; fiches des animaux : doc 04.
   viendra avec le griffon. Cinq ailes de plus (Idan, 2026-12-26), mêmes prix, durées et places, chacune avec sa
   compétence : la **Volière** (les rapaces, Rapaces), la **Tanière** (les dragons, Dragons), la **Toile** (les
   araignées, Araignées géantes), la **Fauverie** (les félins, Félins), la **Fosse** (les grands monstres, Grands
-  monstres). Pas encore d'animal pour elles ; leur phrase et leurs titres de niveau restent à écrire.
+  monstres). Pas encore d'animal pour elles ; leur phrase reste à écrire. Leurs titres de niveau sont ceux de Chatty
+  (Idan84/Mercenaires#1164).
 - **Ses compagnons animaux dans la Grange** (Idan, 2026-12-26 : « On fait l'équivalent de la bibliothèque de l'école
   de Magie avec les avatars des montures, puis on choisit un mercenaire. Pour les salles de la grange, on fait comme
   les salles des écoles » ; 2026-12-27 : « On remplace Monture par compagnon animal.. Personne ne monte certains

@@ -45,7 +45,7 @@ function dungeonPresence(c,code){
 }
 if(typeof parcheminUi!=="undefined"){
   parcheminUi.brique("prisonniers",({c,code,level})=>level?dungeonPresence(c,code):"");
-  parcheminUi.brique("discussion_approfondie",({level})=>level?dormitoryRow({attr:"data-dungeon-talk",icon:null,
+  parcheminUi.brique("discussion_approfondie",({level})=>level?dormitoryRow({attr:"data-dungeon-talk",icon:"discussion-approfondie",
     title:"Avoir une discussion approfondie",sub:"À venir",chevron:true,disabled:true}):"");
 }
 

@@ -179,8 +179,8 @@ const talk=()=>({line:$("steward-talk-line").textContent.replace(/[\u00a0\u202f]
 steward.skills.camp.Intendance=80;
 company.intendantId=null;
 ui.renderCampBuildings();
-assert.match(adviceRow(),/data-construction-advice disabled>\s*<span class="dorm-row-icon"><span class="image-attente"[^>]*><\/span><\/span>[\s\S]*<b>Demander conseil<\/b><small>Aucun intendant<\/small>/,
-  "sans intendant : grisée, la case d'attente");
+assert.match(adviceRow(),/data-construction-advice disabled>\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--conseil" src="assets\/dormitory\/icones\/conseil.webp"[^>]*><\/span>[\s\S]*<b>Demander conseil<\/b><small>Aucun intendant<\/small>/,
+  "sans intendant : grisée, le picto du conseil (Chatty, Idan84/Mercenaires#1165)");
 assert.equal(ui.openConstructionAdviceTalk(),false);
 company.intendantId=steward.id;
 ui.renderCampBuildings();

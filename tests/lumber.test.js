@@ -93,8 +93,20 @@ assert.equal(lumber.canSend(state,hurt).ok,true,"pas de refus pour sa blessure (
 // niveau du Village) ÷ 100 (« Le batiment multiplie le montant rapporté »).
 assert.deepEqual([state.company.wood,state.company.stone],[1000,1000],"1000 de chaque au départ");
 first.stats.Force=100;third.stats.Force=10;
+// L'outil à 50 (Hachette + Haches) : rien ne change.
+const axe=(m,value)=>{ const arms=m.skills.martial||(m.skills.martial={}); arms.Haches=0; arms.Hachette=value; };
+axe(first,50);axe(third,50);
 assert.equal(lumber.hallFactor(state),1.03,"Cabane niveau 2, Village niveau 1");
 assert.deepEqual([lumber.workerOutput(state,first),lumber.workerOutput(state,third)],[165,2],"40 × 4 × 1,03 ; 40 × 0,04 × 1,03");
+// L'outil (Idan, 2027-01-01 : « un bonus / malus en fonction de la hachette […]. Genre au dessus / dessous de 50 ») :
+// × 1 + (Hachette + Haches − 50) ÷ 100, la valeur que montre la fiche.
+assert.equal(lumber.tool,"Hachette");
+axe(first,0);
+assert.deepEqual([lumber.toolFactor(first),lumber.workerOutput(state,first)],[0.5,82],"0 : la moitié");
+first.skills.martial.Haches=40;first.skills.martial.Hachette=60;
+assert.deepEqual([lumber.toolValue(first),lumber.toolFactor(first),lumber.workerOutput(state,first)],[100,1.5,247],
+  "Hachette 60 + Haches 40 : × 1,5");
+axe(first,50);
 const before=[affinityOf(first),affinityOf(third)],wood0=state.company.wood;
 dice=[];
 const [morning]=rules.advanceTime(state,1);
@@ -125,7 +137,9 @@ assert.deepEqual(third_day.lumber.workers.map(w=>w.id),[third.id]);
     statOf:(m,name)=>name==="Force"?m.gear:0}});
   const empty={day:5,company:{wood:0,roster:[],camp:{lumberjacks:[]},captainId:0}};
   assert.deepEqual([solo.morning(empty).total,empty.company.wood],[0,0],"personne ne bosse : rien");
-  assert.equal(solo.workerOutput(empty,{stats:{Force:10},gear:110}),232,"Force 110 avec l'équipement, × 1,2");
+  assert.equal(solo.workerOutput(empty,{stats:{Force:10},gear:110,skills:{martial:{Hachette:50}}}),232,
+    "Force 110 avec l'équipement, × 1,2");
+  assert.equal(solo.workerOutput(empty,{stats:{Force:10},gear:110}),116,"sans Hachette : la moitié");
 }
 
 // Interface : la carte de la Cabane.

@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 571,
+  "row_count": 573,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -3192,6 +3192,22 @@
       "description": "Voir camp.resources.worker_yield : 1 = linéaire ; 2 = deux fois plus fort, quatre fois plus de bois.",
       "formule": "Bois et pierre",
       "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Ouvrier — outil de référence",
+      "code": "camp.resources.tool_ref",
+      "description": "Bûcheron et mineur (Idan, 2027-01-01 : « un bonus / malus en fonction de la hachette et du pic de guerre. Genre au dessus / dessous de 50 ») : ce que rapporte chaque ouvrier × 1 + (valeur de l'outil − camp.resources.tool_ref) ÷ camp.resources.tool_divisor ; l'outil : camp-buildings.json, outil_travail (Hachette, Pic de guerre), sa valeur montrée (arme + catégorie). 50 ne change rien.",
+      "formule": "Bois et pierre",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Ouvrier — diviseur de l'outil",
+      "code": "camp.resources.tool_divisor",
+      "description": "Voir camp.resources.tool_ref : 100 = ×0,5 à 0, ×1,5 à 100.",
+      "formule": "Bois et pierre",
+      "valeur": 100,
       "version": "V1"
     },
     {

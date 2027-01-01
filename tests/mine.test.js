@@ -83,6 +83,16 @@ assert.equal(mine.withdraw(state,third.id).reason,"Il ne travaille pas à la min
 // La pierre du matin (Idan, 2026-12-30) : chaque mineur, 40 × (Force ÷ 50)², × 1 + (niveau de la Guilde + niveau du
 // Village) ÷ 100 ; rien sans mineur. Le bûcheron, lui, rapporte du bois.
 first.stats.Force=50;second.stats.Force=75;third.stats.Force=100;
+// L'outil à 50 : rien ne change (Idan, 2027-01-01 ; lumber.test.js) ; le mineur, son Pic de guerre
+// (+ Armes contondantes).
+for(const m of [first,second,third]){
+  const arms=m.skills.martial||(m.skills.martial={});
+  arms["Pic de guerre"]=50;arms["Armes contondantes"]=0;arms.Hachette=50;arms.Haches=0;
+}
+assert.equal(mine.tool,"Pic de guerre");
+second.skills.martial["Armes contondantes"]=25;
+assert.equal(mine.toolFactor(second),1.25,"Pic de guerre 50 + Armes contondantes 25");
+second.skills.martial["Armes contondantes"]=0;
 const wood0=state.company.wood,stone0=state.company.stone;
 dice=[];
 const [morning]=rules.advanceTime(state,1);

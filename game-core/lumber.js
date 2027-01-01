@@ -19,7 +19,9 @@
 //   (Cabane) ou de la pierre (Guilde) dans les réserves de la compagnie (company.wood, company.stone), seulement ce que
 //   rapportent ses ouvriers (« Rien tant que personne ne bosse ! ») : chacun 40 × (Force ÷ 50)², la Force avec
 //   l'équipement (camp.resources.worker_* ; « un gobelin avec 10 en force, ça rapporte rien »), × 1 + (niveau du
-//   bâtiment + niveau du Village) ÷ 100 (camp.resources.hall_divisor ; « Le batiment multiplie le montant rapporté »).
+//   bâtiment + niveau du Village) ÷ 100 (camp.resources.hall_divisor ; « Le batiment multiplie le montant rapporté »),
+//   × 1 + (outil − 50) ÷ 100, l'outil : Hachette ou Pic de guerre, arme + catégorie (Idan, 2027-01-01 ; outil_travail,
+//   camp.resources.tool_*).
 //
 // Le Palais des plaisirs (Idan, 2026-11-04 : « On peut y faire travailler nos mercenaires, ils rapportent des pièces d'or en
 // fonction de leur charisme et de leur réputation » ; « Il faut que ça soit rentable » ; « Le maître augmente les gains » ;
@@ -54,6 +56,8 @@
   const CampPlaces=globalThis.MercenairesCampPlaces||require("./camp-places.js");
   // Un métier et sa catégorie, Artisanat (skill-categories.js).
   const SkillCategories=globalThis.MercenairesSkillCategories||require("./skill-categories.js");
+  // La valeur d'une arme, arme + catégorie (martial.js) : l'outil du bûcheron et du mineur.
+  const Martial=globalThis.MercenairesMartial||require("./martial.js");
   const HALL="lumber_camp";
   const COURSES={
     lumber:{hall:"lumber_camp",key:"lumberjacks",prefix:"camp.lumber",resource:"wood",text:{
@@ -104,6 +108,7 @@
       hallDivisor:k("camp.resources.hall_divisor",100),
       workerYield:k("camp.resources.worker_yield",40),forceRef:k("camp.resources.worker_force_ref",50),
       forceExponent:k("camp.resources.worker_force_exponent",2),
+      toolRef:k("camp.resources.tool_ref",50),toolDivisor:k("camp.resources.tool_divisor",100),
       reputationWeight:k("camp.palace.reputation_weight",0.2),masterDivisor:k("camp.palace.master_divisor",200),
       craftYield:k("camp.craft.yield",100),craftSkillRef:k("camp.craft.skill_ref",100),craftExponent:k("camp.craft.exponent",2),
       marketBase:k("camp.craft.market_base",50),marketGrowth:k("camp.craft.market_growth",1.5),marketFlat:k("camp.craft.market_flat",100),
@@ -372,7 +377,14 @@
       return {id:m.id,mercenary:m,item:made,tier,masterpiece:gems.masterpiece,used:items.map(i=>i.name)};
     }
     const force=m=>camp.statOf?Number(camp.statOf(m,"Force"))||0:stat(m,"Force");
-    const workerOutput=(state,m)=>Math.round(C.workerYield*Math.pow(Math.max(0,force(m))/C.forceRef,C.forceExponent)*hallFactor(state));
+    // L'outil (Idan, 2027-01-01 : « un bonus / malus en fonction de la hachette et du pic de guerre. Genre au dessus /
+    // dessous de 50 ») : camp-buildings.json, outil_travail ; sa valeur montrée (arme + catégorie) ;
+    // × 1 + (valeur − 50) ÷ 100, jamais sous 0.
+    const TOOL=ROW?.outil_travail||null,arms=Martial.createMartial(reference);
+    const toolValue=m=>TOOL?arms.weaponValue(TOOL,n=>Number(m?.skills?.martial?.[n])||0):null;
+    const toolFactor=m=>TOOL?Math.max(0,1+(toolValue(m)-C.toolRef)/C.toolDivisor):1;
+    const workerOutput=(state,m)=>Math.round(C.workerYield*Math.pow(Math.max(0,force(m))/C.forceRef,C.forceExponent)
+      *toolFactor(m)*hallFactor(state));
     // Chaque matin : ceux qui travaillent aujourd'hui rapportent. Blessé, il garde son travail sans y travailler ; un fatigué
     // travaille (« Le travail, c'est la santé »).
     function morning(state){
@@ -411,7 +423,8 @@
     }
 
     return {constants:C,HALL:hall,course,resource:COURSE.resource||null,slots,entriesOf,entryOf,working,busyReason,tomorrowReason,
-      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,
+      reputationLevel,earnings,canSend,send,withdraw,cancel:withdraw,morning,hallFactor,workerOutput,xpGains,tool:TOOL,
+      toolValue,toolFactor,
       metier:METIER,craftSkill,craftOutput,marketFactor,market,craftTier,craftShares,craftEarnings,
       recipeCap,craftChoices,canCraft,craftQueue,planCraft,cancelCraft,craftSlots,
       socketChoices,socketCost,socketChance,canSocket,planSocket};

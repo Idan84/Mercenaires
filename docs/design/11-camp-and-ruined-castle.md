@@ -800,6 +800,10 @@ Haches). « On fend du bois toute la journée. Le bois, lui, ne se défend pas. 
 - **Rien tant que personne ne bosse** : le bâtiment seul ne rapporte rien.
 - **Chaque matin**, chaque ouvrier rapporte **40 × (Force ÷ 50)²**, la Force **avec l'équipement**, du bois à la
   Cabane, de la pierre à la Guilde des mineurs : Force 10 → 2, 35 → 20, 50 → 40, 55 → 48, 77 → 95, 110 → 194.
+- **L'outil** (Idan, 2027-01-01 : « un bonus / malus en fonction de la hachette et du pic de guerre. Genre au dessus /
+  dessous de 50 ») : × **1 + (valeur − 50) ÷ 100**, la Hachette du bûcheron, le Pic de guerre du mineur, leur valeur
+  montrée (arme + catégorie ; camp-buildings.json, `outil_travail` ; `camp.resources.tool_*`) : 0 → × 0,5, 25 → × 0,75,
+  50 → × 1, 100 → × 1,5. Ils gagnent de l'XP dans leur outil en travaillant : le bonus monte avec le temps.
 - **Le bâtiment multiplie** ce qu'il rapporte par **1 + (niveau du bâtiment + niveau du village) ÷ 100** : × 1,02 aux
   niveaux 1 et 1, × 1,2 aux niveaux 10 et 10. Arrondi par ouvrier.
 - **Usages** : les chantiers (§1, Idan, 2026-12-24) ; le marchand du village les achète et les vend au cours du jour

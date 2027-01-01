@@ -102,6 +102,10 @@
     {
       "key": "xp_travail",
       "source": "L'XP gagnée par chaque ouvrier, chaque matin de travail, par caractéristique ou compétence (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! » ; 2026-12-31 : les six ateliers de métier, en plus de l'XP du métier) ; null = aucune"
+    },
+    {
+      "key": "outil_travail",
+      "source": "Bûcheron et mineur (Idan, 2027-01-01 : « un bonus / malus en fonction de la hachette et du pic de guerre. Genre au dessus / dessous de 50 ») : l'arme dont la valeur montrée (arme + catégorie) multiplie ce que rapporte chaque ouvrier par 1 + (valeur − 50) ÷ 100 (camp.resources.tool_*) ; null = sans outil"
     }
   ],
   "rows": [
@@ -130,7 +134,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "baths",
@@ -160,7 +165,8 @@
       ],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "baths_sauna",
@@ -187,7 +193,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_school",
@@ -214,7 +221,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_fire",
@@ -241,7 +249,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_water",
@@ -268,7 +277,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_lightning",
@@ -295,7 +305,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_life",
@@ -322,7 +333,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_necromancy",
@@ -349,7 +361,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_illusion",
@@ -376,7 +389,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_summoning",
@@ -403,7 +417,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_transmutation",
@@ -430,7 +445,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_telekinesis",
@@ -457,7 +473,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_staff",
@@ -484,7 +501,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus",
@@ -511,7 +529,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_force",
@@ -538,7 +557,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_endurance",
@@ -565,7 +585,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_speed",
@@ -592,7 +613,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_dodge",
@@ -619,7 +641,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_constitution",
@@ -646,7 +669,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_academy",
@@ -673,7 +697,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_fire",
@@ -700,7 +725,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_cold",
@@ -727,7 +753,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_lightning",
@@ -754,7 +781,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_poison",
@@ -781,7 +809,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_stealth",
@@ -808,7 +837,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_circle",
@@ -835,7 +865,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_long",
@@ -862,7 +893,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_short",
@@ -889,7 +921,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_dual",
@@ -916,7 +949,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_single",
@@ -943,7 +977,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "watchtower",
@@ -972,7 +1007,8 @@
       ],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "watchtower_ranged",
@@ -999,7 +1035,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "alchemy_lab",
@@ -1026,7 +1063,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "alchemy_firearms",
@@ -1053,7 +1091,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "alchemy_traps",
@@ -1080,7 +1119,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "lumber_camp",
@@ -1112,7 +1152,8 @@
         "Haches": 5,
         "Hachette": 5,
         "Endurance": 5
-      }
+      },
+      "outil_travail": "Hachette"
     },
     {
       "code": "miners_guild",
@@ -1143,7 +1184,8 @@
         "Force": 5,
         "Pic de guerre": 5,
         "Constitution": 5
-      }
+      },
+      "outil_travail": "Pic de guerre"
     },
     {
       "code": "terror_cave",
@@ -1170,7 +1212,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "terror_cave_polearms",
@@ -1197,7 +1240,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "pleasure_palace",
@@ -1224,7 +1268,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "pleasure_backroom",
@@ -1251,7 +1296,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "dungeon",
@@ -1278,7 +1324,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_barn",
@@ -1305,7 +1352,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_stables",
@@ -1332,7 +1380,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_kennel",
@@ -1359,7 +1408,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_greenhouse",
@@ -1386,7 +1436,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_wallow",
@@ -1413,7 +1464,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_aviary",
@@ -1440,7 +1492,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_lair",
@@ -1467,7 +1520,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_web",
@@ -1494,7 +1548,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_cattery",
@@ -1521,7 +1576,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_pit",
@@ -1548,7 +1604,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "canteen",
@@ -1575,7 +1632,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "cellar",
@@ -1602,7 +1660,8 @@
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "cabinetmaker",
@@ -1635,7 +1694,8 @@
       },
       "xp_travail": {
         "Bâtons": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "blacksmith",
@@ -1668,7 +1728,8 @@
       },
       "xp_travail": {
         "Marteau de guerre": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "pyrotechnist",
@@ -1701,7 +1762,8 @@
       },
       "xp_travail": {
         "Armes à feu": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "tailor",
@@ -1734,7 +1796,8 @@
       },
       "xp_travail": {
         "Dextérité": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "enchanter",
@@ -1761,7 +1824,8 @@
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "jeweler",
@@ -1794,7 +1858,8 @@
       },
       "xp_travail": {
         "Perception": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "tanner",
@@ -1827,7 +1892,8 @@
       },
       "xp_travail": {
         "Fouet": 5
-      }
+      },
+      "outil_travail": null
     }
   ],
   "row_count": 62

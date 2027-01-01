@@ -462,10 +462,10 @@
     {
       "cle": "objets",
       "famille": "Objets (armes, armures, accessoires) par tier",
-      "nombre": 624,
+      "nombre": 632,
       "ou": "Équipement des fiches, marchand, échanges, carte d'objet au survol.",
       "pourquoi": "Reconnaître l'objet et son tier.",
-      "fichiers": "assets/equipment/<type>/<objet>-<tier>.webp (256 px) et equipment-large/ (512 px) : 312 images en deux tailles",
+      "fichiers": "assets/equipment/<type>/<objet>-<tier>.webp (256 px) et equipment-large/ (512 px) : 316 images en deux tailles",
       "affichage": "40 à 88 px dans les cases ; 210 px de haut dans la carte d'objet.",
       "repere": null,
       "depot": "JPEG carré 1024 px sur fond noir, nommé <Nom>_T<tier>.jpg.",

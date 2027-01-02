@@ -55,7 +55,26 @@ assert.match(read("prototype-web/index.html"),/<script src="\/core\/steward\.js"
 const ui=read("prototype-web/full-sheet-ui.js");
 assert.match(ui,/camp:ficheCamp\(c\)/);
 assert.match(ui,/conseil:ficheConseilCamp\(c\)/);
-assert.match(ui,/if\(!copy\|\|!intendant\|\|intendant===c\|\|c\.id===company\.captainId\|\|typeof MercenairesStewardAdvice==="undefined"\) return null;/);
+assert.match(ui,/if\(!copy\|\|!intendant\|\|c\.id===company\.captainId\|\|typeof MercenairesStewardAdvice==="undefined"\) return null;/);
+// L'intendant lui-même (Idan, 2027-01-02 : « on doit voir une ligne avec l'explication sur la fiche de l'intendant ») :
+// à la place du conseil, sa Détection des objets, Intendance ÷ steward.detection.divisor %, sans parler de tier.
+assert.match(ui,/if\(intendant&&intendant===c\) return ficheDetectionCamp\(c\);/);
+{
+  const src=ui.slice(ui.indexOf("function ficheDetectionCamp(c){"));
+  const fn=src.slice(0,src.indexOf("\n}\n")+2);
+  const copyAll=JSON.parse(read("data/reference/character-sheet-copy.json"));
+  const constants=JSON.parse(read("data/reference/formula-constants.json"));
+  const Dialogue=require("../game-core/recruit-dialogue.js");
+  const ctx={game:{referenceData:{characterSheetCopy:copyAll,formulaConstants:constants}},
+    MercenairesTables:require("../game-core/reference-tables.js"),shareText:v=>Dialogue.shareText(v),
+    ficheFill:(c,t,v)=>Dialogue.fillFor(c,t,v)};
+  const detection=new Function(...Object.keys(ctx),fn+"\nreturn ficheDetectionCamp;")(...Object.values(ctx));
+  const ligne=detection({gender:"Homme",sex:"Homme",skills:{camp:{Intendance:30}}});
+  assert.equal(ligne.titre,"Détection des objets");
+  assert.equal(ligne.texte,"Au retour d’une mission où il part, chaque objet du coffre a 3\u00a0% de chances d’être de meilleure qualité.");
+  assert.match(detection({skills:{camp:{Intendance:35}}}).texte,/ 3,5\u00a0% /);
+  assert.doesNotMatch(ligne.texte,/tier/i,"le joueur ne voit jamais le tier");
+}
 assert.match(ui,/:m=>\[s\(m\),t\(m\),v\("Charisme"\)\(m\)\];/,"un maître : ses salles, sa Transmission, son Charisme");
 assert.match(ui,/ajoute\(x\.cle,m=>\[v\("Charisme"\)\(m\),100\*\(Number\(r\?\.reputationLevel\?\.\(m\)\)\|\|1\)\/max\],copy\.palace\)/);
 // Le Labo et l'empoisonnement (Idan, 2027-01-01) : Alchimie et Artisanat ; Intelligence et Alchimie montrée.

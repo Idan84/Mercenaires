@@ -120,14 +120,23 @@ assert.ok(["hausse","baisse","neutre"].every(k=>lines[k].length===6),"six répli
 assert.deepEqual([2,4,5,9,10,15].map(level=>market.tierFor(renownAt(level))),[1,1,2,2,3,3]);
 const shop=newState();
 const visit=market.visitOf(shop,{renown:renownAt(2)});
-assert.equal(visit.offers.length,10);
-assert.equal(new Set(visit.offers.map(o=>o.item.itemType+"|"+o.item.name)).size,10,"10 objets différents");
-assert.ok(visit.offers.every(o=>Number(o.item.tier)===1),"T1 pour une compagnie neuve");
-assert.ok(visit.offers.every(o=>!["manual","mount","potion"].includes(o.item.itemType)),"ni manuel, ni monture, ni fiole");
+// Ses potions (Idan, 2027-01-02 : « 33 marchands avec Serge. Mets lui les potions T1 ») : en plus des 10 objets, une de
+// chaque potion de potions.json, fioles comprises, toujours en T1.
+const POTIONS=reference.potions.rows.map(r=>r.nom);
+assert.deepEqual(reference.villageMerchant.potions,{tier:1,objets:POTIONS});
+const gear=visit.offers.filter(o=>o.item.itemType!=="potion"),vials=visit.offers.filter(o=>o.item.itemType==="potion");
+assert.equal(visit.offers.length,10+POTIONS.length);
+assert.equal(gear.length,10);
+assert.equal(new Set(gear.map(o=>o.item.itemType+"|"+o.item.name)).size,10,"10 objets différents");
+assert.ok(gear.every(o=>Number(o.item.tier)===1),"T1 pour une compagnie neuve");
+assert.ok(gear.every(o=>!["manual","mount"].includes(o.item.itemType)),"ni manuel, ni monture");
+assert.deepEqual(vials.map(o=>o.item.templateId),reference.potions.rows.map(r=>"potion:"+r.code),
+  "une de chaque potion");
+assert.ok(vials.every(o=>Number(o.item.tier)===1),"ses potions en T1");
 for(const o of visit.offers) assert.equal(o.price,Math.max(1,Math.round(values.value(o.item)*1.5)));
 const first=visit.offers[0];
 assert.equal(market.buy(shop,first.id,{renown:renownAt(2)}).price,first.price);
-assert.equal(market.visitOf(shop,{renown:renownAt(2)}).offers.length,9,"vendu une fois");
+assert.equal(market.visitOf(shop,{renown:renownAt(2)}).offers.length,9+POTIONS.length,"vendu une fois");
 assert.equal(market.visitOf(shop).buyback(first.item).price,Math.max(1,Math.round(values.value(first.item)*0.3)));
 const gold=shop.company.gold;
 assert.equal(market.sell(shop,first.item.id).price,Math.max(1,Math.round(values.value(first.item)*0.3)));
@@ -137,8 +146,9 @@ shop.day=2;
 const morning=market.morning(shop);
 assert.ok(morning.courses.wood.price>0&&morning.courses.stone.price>0);
 const next=market.visitOf(shop,{renown:renownAt(12)});
-assert.equal(next.offers.length,10,"un nouvel étal le matin");
-assert.ok(next.offers.every(o=>Number(o.item.tier)===3),"T3 à 12 étoiles");
+assert.equal(next.offers.length,10+POTIONS.length,"un nouvel étal le matin");
+assert.ok(next.offers.every(o=>Number(o.item.tier)===(o.item.itemType==="potion"?1:3)),
+  "T3 à 12 étoiles, ses potions en T1");
 
 // Branchements : la campagne le crée, ses matins le font avancer, les corvées comptent au cours du jour.
 const campaign=fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8");
@@ -147,4 +157,4 @@ assert.match(campaign,/const village=villageRules\?villageRules\.morning\(state\
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.ok(index.indexOf("/core/village-market.js")>0&&index.indexOf("/core/village-market.js")<index.indexOf("/core/campaign.js"),"chargé avant la campagne");
 
-console.log("Marchand du village : Serge, son étal, le bois et la pierre au cours du jour, les tendances, les bornes, son avis — OK");
+console.log("Marchand du village : Serge, son étal, ses potions T1, le bois et la pierre au cours du jour, les tendances, les bornes, son avis — OK");

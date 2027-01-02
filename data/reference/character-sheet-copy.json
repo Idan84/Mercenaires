@@ -595,7 +595,7 @@
     "Combat à deux mains": "Avec une arme tenue à deux mains, touche plus souvent.",
     "Discrétion": "Rester caché au début du combat, puis frapper sans être vu.",
     "Magie en armure": "Lancer ses sorts malgré l’armure, le bouclier et le casque : retire la moitié de sa valeur au malus magique de l’équipement porté. Progresse à chaque sort raté tant que l’équipement gêne encore.",
-    "Intendance": "Pour l’intendant : estimer la valeur des recrues de la Taverne, et appuyer les échanges d’équipement.",
+    "Intendance": "Pour l’intendant : estimer la valeur des recrues de la Taverne, appuyer les échanges d’équipement, et repérer les meilleurs objets du coffre au retour des missions où il part.",
     "Empoisonnement des armes": "Enduit son arme d’une fiole de poison, en action rapide : tant que dure la fiole, chaque coup qui blesse empoisonne la cible. Armes tranchantes ou perforantes, pas les armes à feu.",
     "Vision nocturne": "Voit dans l’obscurité.",
     "Immortel": "Réussit tous ses jets de mort en mission, même relevé en zombie ; ses blessures durent deux fois plus longtemps."
@@ -781,7 +781,7 @@
     }
   },
   "camp": {
-    "description": "L’onglet Camp de la fiche complète. conseil : le conseil de l’intendant (Idan, 2026-12-20 : « Il ferait un bon Doctore suffit » ; règle : game-core/steward-advice.js, doc 11 « Le conseil de l’intendant ») : son titre ({de_intendant} : « de Krogar », « d’Eluniel »), puis une phrase par sorte de choix ({prenom}, {poste}, {sort}, {eleve}, {apprendre}, {monture} ; {masculin|féminin}). Les postes sont des titres, au masculin pour tous (Idan, 2026-11-29). entrainement : la pastille d’état quand il est libre mais à l’entraînement ce jour-là (Idan, 2026-12-20 : « court. Pas de montant d’xp. Juste \"A la meule du ludus\" ») : chaque bâtiment d’entraînement après sa salle (« du Ludus » : « À la Meule du Ludus ») ; la salle principale, le bâtiment seul (« Au Ludus ») ; une salle d’une école de magie, la salle seule (« À la Salle du Feu »).",
+    "description": "L’onglet Camp de la fiche complète. conseil : le conseil de l’intendant (Idan, 2026-12-20 : « Il ferait un bon Doctore suffit » ; règle : game-core/steward-advice.js, doc 11 « Le conseil de l’intendant ») : son titre ({de_intendant} : « de Krogar », « d’Eluniel »), puis une phrase par sorte de choix ({prenom}, {poste}, {sort}, {eleve}, {apprendre}, {monture} ; {masculin|féminin}). Les postes sont des titres, au masculin pour tous (Idan, 2026-11-29). entrainement : la pastille d’état quand il est libre mais à l’entraînement ce jour-là (Idan, 2026-12-20 : « court. Pas de montant d’xp. Juste \"A la meule du ludus\" ») : chaque bâtiment d’entraînement après sa salle (« du Ludus » : « À la Meule du Ludus ») ; la salle principale, le bâtiment seul (« Au Ludus ») ; une salle d’une école de magie, la salle seule (« À la Salle du Feu »). intendant : sur sa propre fiche, à la place du conseil, ce que sa compétence lui fait faire (Idan, 2027-01-02) : la Détection des objets ({il|elle}, {chance} : Intendance ÷ steward.detection.divisor, en %).",
     "conseil": {
       "titre": "Conseil {de_intendant}",
       "poste": "{prenom} ferait {un bon|une bonne} {poste}.",
@@ -800,6 +800,10 @@
       "aptitude": "{prenom} devrait apprendre à {apprendre}.",
       "monture": "{prenom} devrait apprivoiser {monture}.",
       "professeur": "{prenom} pourrait enseigner {sort} à {eleve}."
+    },
+    "intendant": {
+      "titre": "Détection des objets",
+      "texte": "Au retour d’une mission où {il|elle} part, chaque objet du coffre a {chance} de chances d’être de meilleure qualité."
     },
     "entrainement": {
       "batiments": {

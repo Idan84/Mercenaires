@@ -827,7 +827,8 @@ const ficheValeur=(m,nom)=>{
 function ficheConseilCamp(c){
   const state=game.campaign,company=state?.company,copy=game.referenceData?.characterSheetCopy?.camp?.conseil;
   const intendant=company?.roster?.find(m=>m.id===company.intendantId);
-  if(!copy||!intendant||intendant===c||c.id===company.captainId||typeof MercenairesStewardAdvice==="undefined") return null;
+  if(intendant&&intendant===c) return ficheDetectionCamp(c);
+  if(!copy||!intendant||c.id===company.captainId||typeof MercenairesStewardAdvice==="undefined") return null;
   const rules=typeof campaignRules==="function"?campaignRules():null;
   const camarades=company.roster.filter(m=>m!==c),v=nom=>m=>ficheValeur(m,nom);
   const choix=[];
@@ -885,6 +886,17 @@ function ficheConseilCamp(c){
   const prenom=MercenairesRecruitDialogue.firstName(c);
   return {titre:ficheFill(c,copy.titre,{de_intendant:FICHE_VIEW.ficheDe(MercenairesRecruitDialogue.firstName(intendant))}),
     texte:ficheFill(c,best.texte,{prenom,...best.vars}),cle:best.key};
+}
+// Sur la fiche de l'intendant, à la place du conseil (Idan, 2027-01-02 : « on doit voir une ligne avec
+// l'explication sur la fiche de l'intendant ») : ce que son Intendance lui fait faire, la Détection des objets
+// (campaign.js, detectChestItems : Intendance ÷ steward.detection.divisor %), sans parler de tier.
+// Textes : camp.intendant.
+function ficheDetectionCamp(c){
+  const copy=game.referenceData?.characterSheetCopy?.camp?.intendant;
+  if(!copy) return null;
+  const diviseur=MercenairesTables.constant(game.referenceData,"steward.detection.divisor",10);
+  const chance=Math.max(0,Number(c?.skills?.camp?.Intendance)||0)/diviseur;
+  return {titre:copy.titre,texte:ficheFill(c,copy.texte,{chance:shareText(chance)}),cle:"detection"};
 }
 
 // ---- Mesures, cuir, cadre ----

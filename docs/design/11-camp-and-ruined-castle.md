@@ -1440,7 +1440,9 @@ dressage », « À la Cabane »…), le survol ce que devient son activité. Seu
   d'une escouade dont il revient, chaque objet du coffre de la mission a Intendance ÷ 10 % de chance de gagner un tier
   (`steward.detection.divisor`). Intendance 50 : 5 % par objet. Pas le butin des morts, ni un manuel (sans tier), ni un
   objet déjà au plus haut tier connu (T4 ; le T5 viendra). Resté au camp ou mort en mission : rien. Rien ne l'annonce :
-  le joueur ne voit jamais le tier.
+  le joueur ne voit jamais le tier. Sa fiche le dit (Idan, 2027-01-02 : « on doit voir une ligne avec l'explication
+  sur la fiche de l'intendant ») : dans l'onglet Camp, à la place du conseil, « Détection des objets · Au retour d'une
+  mission où il part, chaque objet du coffre a 3 % de chances d'être de meilleure qualité » (Intendance 30), sans tier.
 - **5 XP d'Intendance par jour** (Idan, 2027-01-01 : « Il gagne 5xp d'intendance par jour ») : chaque matin
   (`steward.xp.per_day`), notées « Travail » dans l'onglet Évolution. Blessé, il ne les gagne pas (un officier blessé
   garde son poste sans son effet).
@@ -1512,7 +1514,8 @@ infobulles ») : un seul panneau peint (`assets/fiche/camp/etabli.webp`).
 - **Au survol** d'une valeur, la moyenne et l'étendue des autres remplacent le rang, sur place : pas de bulle (rien que
   le cadre puisse couper), pas d'infobulle du navigateur.
 - **La légende** (son prénom, « Moyenne des autres ») en haut, de part et d'autre du titre, pour tout le monde.
-- **Le conseil de l'intendant** en bas de l'établi (voir plus haut) ; pas de conseil, pas de ligne.
+- **Le conseil de l'intendant** en bas de l'établi (voir plus haut) ; pas de conseil, pas de ligne. Sur la fiche
+  de l'intendant lui-même, sa Détection des objets à la place (voir plus haut).
 - Plus de « Point fort au camp » ni de « Meilleur métier » (« les roues suffisent ») ; plus d'« Aujourd'hui » : la
   pastille d'état dit où il s'entraîne (§7).
 

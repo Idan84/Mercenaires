@@ -424,7 +424,6 @@ function renderRecruitTalk(){
   requestAnimationFrame(()=>{ log.scrollTop=log.scrollHeight; });
   if(t.mode==="negotiate"&&candidate){
     $("recruit-talk-choices").innerHTML=renderRecruitOffer(tavernRules().negotiationState(candidate));
-    syncRecruitOffer();
     return;
   }
   // Les mots composés (« avez-vous », « maniez-vous ») ne se coupent pas à leur trait d'union : la ligne passe avant eux ;
@@ -549,46 +548,16 @@ function recruitTalkChoice(key){
 // de 0.1 ») ; à droite, Proposer et Retour, les boutons des réponses. Après un refus, l'offre refusée est le plancher
 // (doc 14 §9, règle anti-spam) : la flèche vers le bas s'éteint là. Les règles restent celles de tavern.js (makeOffer) ;
 // une offre acceptée signe aussitôt (finishRecruitment).
+// L'offre du contrat : le formulaire commun (contract-offer-ui.js) ; le plancher, l'offre qu'il a déjà refusée.
 function renderRecruitOffer(n){
-  const {SHARE_STEP,SHARE_MIN}=MercenairesTavern;
-  const step=(dir,label,unit)=>`<button type="button" class="offer-step offer-step--${dir}" data-offer-step="${dir==="down"?-1:1}" aria-label="${unit} ${label}"></button>`;
-  const amount=(key,label,value,floor,{size=1,unit="PO",picto=true}={})=>`<div class="offer-amount" data-offer="${key}" data-floor="${floor}" data-step-size="${size}">
-      <span class="offer-label">${label}</span>
-      <div class="offer-stepper">${step("down","de moins",size===1?"1 "+unit:MercenairesRecruitDialogue.shareText(size))}<label class="offer-field">${picto?'<img src="assets/hud/picto-or.webp" alt="">':""}${size===1?`<input id="recruit-offer-${key}" type="number" inputmode="numeric" min="${floor}" step="1" value="${value}" aria-label="${label}">`:`<input id="recruit-offer-${key}" type="text" inputmode="decimal" value="${MercenairesRecruitDialogue.shareNumber(value)}" aria-label="${label}">`}<span>${unit}</span></label>${step("up","de plus",size===1?"1 "+unit:MercenairesRecruitDialogue.shareText(size))}</div>
-    </div>`;
-  return `<form id="recruit-offer" class="offer-contract">
-    ${amount("salary",MercenairesRecruitDialogue.dailySalary,n.salary,n.refused?.salary||0)}
-    ${amount("share",MercenairesRecruitDialogue.lootShare,n.share,n.refused?.share||SHARE_MIN,{size:SHARE_STEP,unit:"%",picto:false})}
-    <ol class="talk-options offer-actions">
-      <li><button type="submit"><span class="talk-choice">Proposer</span></button></li>
-      <li><button type="button" data-offer-back><span class="talk-choice">Retour</span></button></li>
-    </ol>
-  </form>`;
-}
-// La valeur d'un champ, à son pas (1 PO, ou 0,1 % ; tavern.js, roundShare). La part s'écrit à la française (« 0,7 ») :
-// un champ texte, parce qu'un champ nombre l'affiche « 0.7 » selon le navigateur ; le point reste accepté à la saisie.
-function offerBoxValue(box,value=box.querySelector("input").value){
-  const size=Number(box.dataset.stepSize)||1;
-  return size===1?Math.max(0,Math.round(Number(value)||0)):MercenairesTavern.roundShare(String(value).replace(",","."));
-}
-// La flèche vers le bas éteinte au plancher.
-function syncRecruitOffer(){
-  for(const box of document.querySelectorAll("#recruit-offer .offer-amount"))
-    box.querySelector(".offer-step--down").disabled=offerBoxValue(box)<=(Number(box.dataset.floor)||0)+1e-9;
-}
-function stepRecruitOffer(button){
-  const box=button.closest(".offer-amount"),input=box.querySelector("input"),floor=Number(box.dataset.floor)||0;
-  const size=Number(box.dataset.stepSize)||1;
-  const value=Math.max(floor,offerBoxValue(box,offerBoxValue(box)+size*Number(button.dataset.offerStep)));
-  input.value=size===1?value:MercenairesRecruitDialogue.shareNumber(value);
-  syncRecruitOffer();
+  return contractOfferHtml({id:"recruit-offer",terms:n,floor:n.refused||{},submit:"Proposer",back:"Retour",backAttr:"data-offer-back"});
 }
 
 function submitRecruitOffer(){
   const t=game.recruitTalk;
   if(!t) return;
   const d=recruitDialogue(),m=t.mercenary;
-  const offer={salary:Number($("recruit-offer-salary").value),share:offerBoxValue(document.querySelector('#recruit-offer [data-offer="share"]'))};
+  const offer=contractOfferValue($("recruit-offer"));
   t.lines.push({who:"you",text:d.line("offer",m,{salaire:fmt(offer.salary),part:shareText(offer.share)})});
   const result=campaignRules().offerToCandidate(game.campaign,t.id,offer);
   t.round+=1;
@@ -896,13 +865,12 @@ function initializeTavernUi(){
       setRecruitFolded(!recruit.classList.contains("is-folded"));
       return;
     }
-    const step=event.target.closest("[data-offer-step]");
-    if(step){ if(!step.disabled) stepRecruitOffer(step); return; }
+    // Les flèches de l'offre : contract-offer-ui.js.
+    if(event.target.closest("[data-offer-step]")) return;
     if(event.target.closest("[data-offer-back]")){ recruitTalkChoice("back"); return; }
     const option=event.target.closest("[data-talk]");
     if(option&&!option.disabled) recruitTalkChoice(option.dataset.talk);
   });
-  recruit.addEventListener("input",event=>{ if(event.target.closest("#recruit-offer")) syncRecruitOffer(); });
   recruit.addEventListener("submit",event=>{
     event.preventDefault();
     submitRecruitOffer();

@@ -2,7 +2,7 @@
 
 // L'intendant (Idan, 2027-01-01 : « Celui qui a le poste d'intendant gagne une compétence : Détection des objets : Chaque
 // objet du coffre a son niveau d'intendance / 10 % de chance de gagner un tier (sauf s'il n'existe pas de tier supérieur
-// pour cet objet). Il gagne 5xp d'intendance par jour »).
+// pour cet objet). Il gagne 5xp d'intendance par jour ») ; la Détection, s'il est de la mission (Idan, 2027-01-02).
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -54,12 +54,12 @@ rules.advanceTime(state,1);
 assert.ok(Math.abs(xpOf(cruxor)-xp1-5)<1e-9,"blessé : pas d'XP de son poste");
 delete cruxor.recovery;
 
-// Le retour d'une escouade : le coffre (pas le butin des morts) passe devant l'intendant.
-function bringBack(intendance){
+// Le retour d'une escouade : le coffre (pas le butin des morts) passe devant l'intendant, s'il en revient.
+function bringBack(intendance,withSteward=true){
   cruxor.skills.camp.Intendance=intendance;
   const id="x"+state.day;
   state.expeditions=state.expeditions||[];
-  state.expeditions.push({id,offer:{id,distance:1},memberIds:[2],sent:1,status:"arrived"});
+  state.expeditions.push({id,offer:{id,distance:1},memberIds:withSteward?[2,cruxor.id]:[2],sent:withSteward?2:1,status:"arrived"});
   const chest=[weapon(1),weapon(3),weapon(4),generator.createItemByName("manual",reference.spells.rows[0].code)];
   const loot=[{...weapon(1),id:"loot-"+id}];
   rules.completeExpeditionCombat(state,id,{result:{victory:true,reward:0,chestGold:0,loot,chestItems:chest,renown:0}});
@@ -72,8 +72,8 @@ const none=bringBack(0);
 assert.deepEqual([none.tiers,none.loot,none.report.detected.length],[[1,3,4,manual.tier??null],1,0]);
 const all=bringBack(1000);
 assert.deepEqual([all.tiers,all.loot,all.report.detected.length],[[2,4,4,manual.tier??null],1,2],"T1 → T2, T3 → T4 ; le T4 et le manuel restent ; pas le butin");
-// Blessé, il ne repère rien.
-cruxor.recovery={kind:"wounded",daysLeft:5,sinceDay:state.day};
-assert.equal(bringBack(1000).report.detected.length,0);
+// Resté au camp, il ne repère rien (Idan, 2027-01-02 : « c'est seulement s'il fait partie de la mission »).
+const home=bringBack(1000,false);
+assert.deepEqual([home.tiers,home.report.detected.length],[[1,3,4,manual.tier??null],0]);
 
 console.log("steward-detection: ok");

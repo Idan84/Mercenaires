@@ -2057,7 +2057,6 @@ function ficheBulle(m,{lignes=[],choix=[],choisir=null,offre=null,choixHtml=null
   $("sheet-talk-choices").innerHTML=offre?ficheOffreHtml(offre):choixHtml!=null?choixHtml
     :`<ol class="talk-options">${choix.map((q,i)=>`<li><button type="button" data-sheet-talk="${esc(q.cle)}"><span class="talk-num" aria-hidden="true">${i+1}</span><span class="talk-choice">${libelle(q.libelle)}</span></button></li>`).join("")}</ol>`;
   FICHE_BULLE.offre=offre;
-  ficheOffreSync();
   const log=$("sheet-talk-log");
   log.scrollTop=log.scrollHeight;
   requestAnimationFrame(()=>{ log.scrollTop=log.scrollHeight; });
@@ -2074,24 +2073,12 @@ function ficheBulleGrand(grand){
   const bulle=$("sheet-talk");
   if(typeof setTalkFolded==="function") setTalkFolded(bulle,FICHE_BULLE.grand); else bulle?.classList.toggle("is-folded",FICHE_BULLE.grand);
 }
-// L'offre d'un montant (Idan, 2026-11-26 : comme à la Taverne) : le champ au cadre doré entre les flèches du kit (1 PO), la
-// flèche du bas éteinte au plancher ; Proposer et Retour. offre : {libelle,valeur,plancher,proposer,retour,cle,cleRetour}.
+// L'offre d'un contrat (Idan, 2026-11-26 : comme à la Taverne ; 2027-01-02 : le salaire et la part du butin) : le
+// formulaire commun (contract-offer-ui.js). offre : {contrat: {salary, share}, plancher: {salary, share}, proposer,
+// retour, cle, cleRetour}.
 function ficheOffreHtml(o){
-  const step=(dir,label)=>`<button type="button" class="offer-step offer-step--${dir}" data-offer-step="${dir==="down"?-1:1}" aria-label="1 PO ${label}"></button>`;
-  return `<form id="sheet-offer" class="offer-contract offer-contract--une">
-    <div class="offer-amount" data-floor="${Number(o.plancher)||0}"><span class="offer-label">${esc(o.libelle||"")}</span>
-      <div class="offer-stepper">${step("down","de moins")}<label class="offer-field"><img src="assets/hud/picto-or.webp" alt=""><input id="sheet-offer-montant" type="number" inputmode="numeric" min="${Number(o.plancher)||0}" step="1" value="${Number(o.valeur)||0}" aria-label="${esc(o.libelle||"")}"><span>PO</span></label>${step("up","de plus")}</div></div>
-    <ol class="talk-options offer-actions">
-      <li><button type="submit"><span class="talk-choice">${esc(o.proposer||"")}</span></button></li>
-      <li><button type="button" data-sheet-talk="${esc(o.cleRetour||"back")}"><span class="talk-choice">${esc(o.retour||"")}</span></button></li>
-    </ol>
-  </form>`;
-}
-function ficheOffreSync(){
-  for(const box of document.querySelectorAll("#sheet-offer .offer-amount")){
-    const value=Math.max(0,Math.round(Number(box.querySelector("input").value)||0));
-    box.querySelector(".offer-step--down").disabled=value<=(Number(box.dataset.floor)||0);
-  }
+  return contractOfferHtml({id:"sheet-offer",terms:o.contrat,floor:o.plancher,submit:o.proposer,back:o.retour,
+    backAttr:`data-sheet-talk="${esc(o.cleRetour||"back")}"`});
 }
 // Quitter la bulle (✕, Partir, Échap, un clic à côté, un autre mercenaire, la fiche fermée) : une scène qui l'attend est
 // remise à plus tard (discussions-ui.js, laterTalk) ; sinon la bulle remonte.
@@ -2240,12 +2227,12 @@ function ficheDiscussionChoix(c,cle){
 // le matin, le picto Discussions, ou Discuter. Chaque scène donne sa vue ({m,lignes,choix,offre}) et reçoit le choix ; ✕,
 // Échap, un clic à côté la remettent à plus tard (laterTalk). Réglée, ses répliques rejoignent l'historique de la bulle.
 const FICHE_SCENES={
-  salary:{vue:()=>typeof salaryBubble==="function"?salaryBubble():null,choisir:(cle,montant)=>salaryTalkChoice(cle,montant)},
+  salary:{vue:()=>typeof salaryBubble==="function"?salaryBubble():null,choisir:(cle,contrat)=>salaryTalkChoice(cle,contrat)},
   desertion:{vue:()=>typeof desertionBubble==="function"?desertionBubble():null,choisir:cle=>desertionChoice(cle,game.desertionScene?.id)},
   // La promotion au poste de lieutenant (lieutenant-ui.js), lancée depuis « Proposer un poste » : il accepte et renégocie
-  // son salaire ; quitter, c'est partir (lieutenantTalkChoice("leave")).
+  // son contrat ; quitter, c'est partir (lieutenantTalkChoice("leave")).
   lieutenant:{vue:()=>typeof lieutenantBubble==="function"?lieutenantBubble():null,
-    choisir:(cle,montant)=>cle==="offer"?lieutenantOffer(montant):lieutenantTalkChoice(cle),quitter:()=>lieutenantTalkChoice("leave")},
+    choisir:(cle,contrat)=>cle==="offer"?lieutenantOffer(contrat):lieutenantTalkChoice(cle),quitter:()=>lieutenantTalkChoice("leave")},
   // Les échanges (ficheEchange) : la fenêtre des échanges recopiée ; ses boutons gardent leurs actions.
   echange:{vue:()=>ficheEchangeVue(),choisir:()=>{},quitter:()=>ficheEchangeFin()}
 };
@@ -2271,7 +2258,7 @@ function ficheSceneRendre(){
   const kind=FICHE_BULLE.scene,v=kind?FICHE_SCENES[kind].vue():null;
   if(!v?.m) return;
   ficheBulle(v.m,{lignes:[...FICHE_VIEW.ficheDiscussionLignes(v.m.talkLog,ficheDiscussionDate),...v.lignes],choix:v.choix||[],offre:v.offre,
-    choixHtml:v.choixHtml??null,choisir:(cle,montant)=>FICHE_SCENES[kind].choisir(cle,montant)});
+    choixHtml:v.choixHtml??null,choisir:(cle,contrat)=>FICHE_SCENES[kind].choisir(cle,contrat)});
   FICHE_BULLE.scene=kind;
 }
 // La scène se ferme : réglée (regle), ses répliques rejoignent l'historique ; la bulle remonte.
@@ -2594,15 +2581,8 @@ function ficheRenvoyer(c){
 }
 function ficheBulleClic(event){
   if(event.target.closest?.(".conv-fold")) return ficheBulleGrand(!FICHE_BULLE.grand);
-  const step=event.target.closest?.("#sheet-offer [data-offer-step]");
-  if(step){
-    if(!step.disabled){
-      const box=step.closest(".offer-amount"),input=box.querySelector("input"),floor=Number(box.dataset.floor)||0;
-      input.value=Math.max(floor,Math.round(Number(input.value)||0)+Number(step.dataset.offerStep));
-      ficheOffreSync();
-    }
-    return;
-  }
+  // Les flèches de l'offre : contract-offer-ui.js.
+  if(event.target.closest?.("#sheet-offer [data-offer-step]")) return;
   const q=event.target.closest?.("[data-sheet-talk]");
   if(!q) return;
   if(q.dataset.sheetTalk==="partir") return ficheBulleQuitter();
@@ -2611,14 +2591,13 @@ function ficheBulleClic(event){
 function ficheOffreProposer(event){
   if(event.target?.id!=="sheet-offer") return;
   event.preventDefault();
-  FICHE_BULLE.choisir?.(FICHE_BULLE.offre?.cle||"offer",Math.max(0,Math.round(Number($("sheet-offer-montant")?.value)||0)));
+  FICHE_BULLE.choisir?.(FICHE_BULLE.offre?.cle||"offer",contractOfferValue(event.target));
 }
 if(typeof document!=="undefined"){
   const brancher=()=>{
     document.getElementById("fiche-complete")?.addEventListener("click",ficheClic);
     document.getElementById("sheet-talk")?.addEventListener("click",ficheBulleClic);
     document.getElementById("sheet-talk")?.addEventListener("submit",ficheOffreProposer);
-    document.getElementById("sheet-talk")?.addEventListener("input",ficheOffreSync);
     // Échap remonte d'abord la bulle, puis ferme le volet ouvert, puis la fiche.
     const dialog=document.getElementById("character-dialog");
     dialog?.addEventListener("cancel",event=>{

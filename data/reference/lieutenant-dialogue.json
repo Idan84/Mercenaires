@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "lieutenant-dialogue",
-  "description": "Lieutenant (Idan, 2026-10-25) : la fenêtre des lieutenants, au Dortoir (Idan, 2026-12-23) ; la promotion (il accepte le poste mais renégocie son salaire ; on négocie comme à la Taverne ; il peut refuser pour de bon), les demandes (courage, respect) et son rapport du lendemain matin. {prenom} ; {masculin|féminin} selon celui qui parle ou dont on parle ; {salaire}, {prime}, {aura}, {n}, {cible}, {gain}, {jours}. Textes de JC, à retoucher librement.",
+  "description": "Lieutenant (Idan, 2026-10-25) : la fenêtre des lieutenants, au Dortoir (Idan, 2026-12-23) ; la promotion (il accepte le poste mais renégocie son contrat, salaire et part du butin ; on négocie comme à la Taverne ; il peut refuser pour de bon), les demandes (courage, respect) et son rapport du lendemain matin. {prenom} ; {masculin|féminin} selon celui qui parle ou dont on parle ; {salaire}, {part}, {aura}, {n}, {cible}, {gain}, {jours}. Textes de JC, à retoucher librement.",
   "panel": {
     "title": "Lieutenants",
     "link": "Mes lieutenants",
@@ -19,20 +19,20 @@
   "promote": {
     "proposal": "Je veux faire de toi {mon lieutenant|ma lieutenante}.",
     "demand": [
-      "Lieutenant ? J’accepte. Mais les galons, ça se paie : {salaire} PO par jour.",
-      "Commander les autres ? Avec plaisir. Pour {salaire} PO par jour.",
-      "C’est un honneur, capitaine. Un honneur qui vaut {salaire} PO par jour.",
-      "Je veux bien porter le poids de la compagnie. Pas pour rien : {salaire} PO par jour."
+      "Lieutenant ? J’accepte. Mais les galons, ça se paie : {salaire} PO par jour et {part} du butin.",
+      "Commander les autres ? Avec plaisir. Pour {salaire} PO par jour et {part} du butin.",
+      "C’est un honneur, capitaine. Un honneur qui vaut {salaire} PO par jour et {part} du butin.",
+      "Je veux bien porter le poids de la compagnie. Pas pour rien : {salaire} PO par jour et {part} du butin."
     ],
     "resume": [
-      "On en était à {salaire} PO par jour, capitaine.",
-      "Toujours {salaire} PO par jour. Vous avez réfléchi ?"
+      "On en était à {salaire} PO par jour et {part} du butin, capitaine.",
+      "Toujours {salaire} PO par jour et {part} du butin. Vous avez réfléchi ?"
     ],
-    "bonus_note": "Sa part du butin ne change pas : {part}.",
-    "accept_terms": "Accepter : {salaire} PO par jour",
-    "negotiate": "Négocier son salaire",
+    "contract_note": "Son contrat aujourd’hui : {salaire} PO par jour et {part} du butin.",
+    "accept_terms": "Accepter : {salaire} PO par jour et {part} du butin",
+    "negotiate": "Négocier",
     "leave": "Partir",
-    "offer": "Je te propose {salaire} PO par jour.",
+    "offer": "Je te propose {salaire} PO par jour et {part} du butin.",
     "submit": "Proposer",
     "back": "Retour",
     "accepted": [
@@ -42,20 +42,20 @@
       "D’accord. Je serai à la hauteur, capitaine."
     ],
     "counter": [
-      "Pas en dessous de {salaire} PO.",
-      "{salaire} PO, et je prends le poste.",
-      "Faites un effort : {salaire} PO par jour.",
-      "Je descends à {salaire} PO. Pas plus bas."
+      "Pas en dessous de {salaire} PO et {part}.",
+      "{salaire} PO, {part}, et je prends le poste.",
+      "Faites un effort : {salaire} PO par jour et {part} du butin.",
+      "Je descends à {salaire} PO et {part}. Pas plus bas."
     ],
-    "floor_below": "Plus de responsabilités pour moins d’or que maintenant ? Non : au moins {salaire} PO.",
-    "floor_refused": "Vous m’avez déjà proposé {salaire} PO. Pas moins.",
+    "floor_below": "Plus de responsabilités pour moins que maintenant ? Non : au moins {salaire} PO et {part} du butin.",
+    "floor_refused": "Vous m’avez déjà proposé {salaire} PO et {part}. Pas moins.",
     "refused": [
       "Vous me prenez pour un pigeon. Gardez vos galons.",
       "Laissez tomber. Je reste simple mercenaire, et je n’en parlerai plus.",
       "Si c’est tout ce que je vaux à vos yeux, trouvez quelqu’un d’autre.",
       "Non. Et ne me reposez pas la question."
     ],
-    "outcome_accepted": "{prenom} devient {lieutenant|lieutenante} de la compagnie : {salaire} PO par jour. Affinité +{affinite}.",
+    "outcome_accepted": "{prenom} devient {lieutenant|lieutenante} de la compagnie : {salaire} PO par jour et {part} du butin. Affinité +{affinite}.",
     "outcome_refused": "{prenom} refuse, pour de bon, de devenir {lieutenant|lieutenante}. Affinité {affinite}."
   },
   "talk": {
@@ -108,39 +108,39 @@
     "ok": "D’accord"
   },
   "post_pay": {
-    "comment": "Tous les officiers renégocient leur salaire à leur nomination (Idan, 2027-01-01 : « Tous les officiers, quand ils sont nommés renegocient leur salaires ») : intendant, médecin, directeur de l’École et maîtres ; la proposition et l’accord viennent des textes du poste (offer.proposal, offer.accepted, offer.outcome_accepted). Textes de JC, à retoucher librement.",
+    "comment": "Tous les officiers renégocient leur contrat à leur nomination, salaire et part du butin (Idan, 2027-01-01 : « Tous les officiers, quand ils sont nommés renegocient leur salaires » ; 2027-01-02 : « La renégociation doit aussi concerné la part en mission ») : intendant, médecin, directeur de l’École et maîtres ; la proposition et l’accord viennent des textes du poste (offer.proposal, offer.accepted, offer.outcome_accepted). Textes de JC, à retoucher librement.",
     "demand": [
-      "{poste} ? J’accepte. Mais la charge se paie : {salaire} PO par jour.",
-      "Avec plaisir, capitaine. Pour {salaire} PO par jour.",
-      "Un poste pareil vaut bien {salaire} PO par jour.",
-      "Je veux bien porter ça. Pas pour rien : {salaire} PO par jour."
+      "{poste} ? J’accepte. Mais la charge se paie : {salaire} PO par jour et {part} du butin.",
+      "Avec plaisir, capitaine. Pour {salaire} PO par jour et {part} du butin.",
+      "Un poste pareil vaut bien {salaire} PO par jour et {part} du butin.",
+      "Je veux bien porter ça. Pas pour rien : {salaire} PO par jour et {part} du butin."
     ],
     "resume": [
-      "On en était à {salaire} PO par jour, capitaine.",
-      "Toujours {salaire} PO par jour. Vous avez réfléchi ?"
+      "On en était à {salaire} PO par jour et {part} du butin, capitaine.",
+      "Toujours {salaire} PO par jour et {part} du butin. Vous avez réfléchi ?"
     ],
-    "share_note": "Sa part du butin ne change pas : {part}.",
-    "accept_terms": "Accepter : {salaire} PO par jour",
-    "negotiate": "Négocier son salaire",
+    "contract_note": "Son contrat aujourd’hui : {salaire} PO par jour et {part} du butin.",
+    "accept_terms": "Accepter : {salaire} PO par jour et {part} du butin",
+    "negotiate": "Négocier",
     "leave": "Partir",
-    "offer": "Je te propose {salaire} PO par jour.",
+    "offer": "Je te propose {salaire} PO par jour et {part} du butin.",
     "submit": "Proposer",
     "back": "Retour",
     "counter": [
-      "Pas en dessous de {salaire} PO.",
-      "{salaire} PO, et je prends le poste.",
-      "Faites un effort : {salaire} PO par jour.",
-      "Je descends à {salaire} PO. Pas plus bas."
+      "Pas en dessous de {salaire} PO et {part}.",
+      "{salaire} PO, {part}, et je prends le poste.",
+      "Faites un effort : {salaire} PO par jour et {part} du butin.",
+      "Je descends à {salaire} PO et {part}. Pas plus bas."
     ],
-    "floor_below": "Plus de travail pour moins d’or que maintenant ? Non : au moins {salaire} PO.",
-    "floor_refused": "Vous m’avez déjà proposé {salaire} PO. Pas moins.",
+    "floor_below": "Plus de travail pour moins que maintenant ? Non : au moins {salaire} PO et {part} du butin.",
+    "floor_refused": "Vous m’avez déjà proposé {salaire} PO et {part}. Pas moins.",
     "refused": [
       "Vous me prenez pour un pigeon. Trouvez quelqu’un d’autre.",
       "Laissez tomber. Je reste où je suis, et je n’en parlerai plus.",
       "Si c’est tout ce que je vaux à vos yeux, cherchez ailleurs.",
       "Non. Et ne me reposez pas la question."
     ],
-    "salary_note": "Son salaire passe à {salaire} PO par jour.",
+    "salary_note": "Son contrat passe à {salaire} PO par jour et {part} du butin.",
     "outcome_refused": "{prenom} refuse, pour de bon, de devenir {poste}. Affinité {affinite}."
   }
 }

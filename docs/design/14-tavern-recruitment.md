@@ -321,6 +321,8 @@ Exemple, prétentions 35 : 3 étoiles, Courage 20 → **1,3 %** ; 50 → **1 %**
 
 Le candidat part de sa demande : `SalaireCourant = SalaireDemande`, `PartCourante = PartDemandee`. Le joueur accepte ce
 package ou propose un autre salaire et une autre part. Une négociation interrompue reprend au package courant.
+La même offre, et le même écran, servent aux renégociations : une augmentation (doc 09 §6) et une nomination d'officier
+(doc 11 §4), au plancher du contrat actuel (Idan, 2027-01-02 : « on garde ce qu'on a réussi à négocier avant »).
 
 ### Valeur de l'offre
 

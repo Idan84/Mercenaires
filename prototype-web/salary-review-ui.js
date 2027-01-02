@@ -2,17 +2,20 @@
 
 // Renégociation salariale (Idan, 2026-11-04), interface. Le matin, un mercenaire qui a gagné une étoile vient réclamer : une
 // ligne dans la notification du jour, puis la scène au début de la journée (après les déserteurs), qui bloque le jeu :
-// Accepter, Négocier (comme avec le lieutenant), Refuser ; s'il rompt, la relance (Intimider, Convaincre) ou Laisser tomber.
+// Accepter, Négocier (le salaire et la part, comme à la Taverne), Refuser ; s'il rompt, la relance (Intimider, Convaincre)
+// ou Laisser tomber.
 // Règles : game-core/salary-review.js ; textes : data/reference/salary-review-dialogue.json.
 function salaryReviewRules(){ return campaignRules().salaryReviewRules||null; }
 function salaryCopy(){ return game.referenceData?.salaryReviewDialogue||{}; }
 const salaryFill=(text,m,vars={})=>MercenairesRecruitDialogue.fillFor(m,text,vars);
+// Les montants d'un contrat dans un texte : {salaire} et {part}.
+const salaryTerms=terms=>({salaire:fmt(terms?.salary),part:MercenairesRecruitDialogue.shareText(terms?.share)});
 
 // La notification du jour (day-news-ui.js) : une ligne par demande.
 function salaryReviewNews(report){
   const news=salaryCopy().day_news||{};
   return (report?.requests||[]).map(r=>({tone:"alert",icon:"gold",talk:"salary:"+r.mercenary.id,text:salaryFill(news.request,r.mercenary),
-    detail:salaryFill(news.detail,r.mercenary,{salaire:fmt(r.demand)}),faces:[r.mercenary]}));
+    detail:salaryFill(news.detail,r.mercenary,salaryTerms(r.demand)),faces:[r.mercenary]}));
 }
 
 function salaryTalkMember(){ return game.campaign?.company.roster.find(x=>x.id===game.salaryTalk?.id)||null; }
@@ -22,7 +25,7 @@ function openSalaryTalk(entry,resumed=false){
   const scene=salaryCopy().scene||{},seed=`${m.id}|${entry.day}|salary`;
   const line=resumed?variantPhrase(scene.resume||[],seed):variantPhrase(scene.demand||[],seed);
   game.salaryTalk={id:m.id,mode:entry.broken?"broken":"choices",
-    lines:[{who:"merc",text:salaryFill(line,m,{salaire:fmt(entry.salary),actuel:fmt(entry.current)})}]};
+    lines:[{who:"merc",text:salaryFill(line,m,{...salaryTerms(entry),actuel:fmt(entry.current?.salary)})}]};
   // Sur sa fiche complète, dans la bulle (Idan, 2026-12-06 : « ça permet au joueur de voir qui est qui ») ; sinon sa fenêtre.
   if(typeof ficheScene==="function"&&ficheScene(m,"salary")) return;
   renderSalaryTalk();
@@ -51,25 +54,24 @@ function salaryChoices(m,entry,mode){
   const scene=salaryCopy().scene||{},options=game.referenceData?.persuasionDialogue?.options||{};
   return mode==="ended"||!entry?[{key:"continue",label:scene.continue}]
     :mode==="broken"?[{key:"intimidate",label:options.intimidate},{key:"convince",label:options.convince},{key:"give_up",label:options.leave}]
-    :[{key:"accept",label:salaryFill(scene.accept_terms,m,{salaire:fmt(entry.salary)})},{key:"negotiate",label:scene.negotiate},{key:"refuse",label:scene.refuse}];
+    :[{key:"accept",label:salaryFill(scene.accept_terms,m,salaryTerms(entry))},{key:"negotiate",label:scene.negotiate},{key:"refuse",label:scene.refuse}];
 }
+// Le plancher de l'offre : l'offre qu'il a déjà refusée, sinon son contrat.
+const salaryFloor=entry=>entry.refused||entry.current;
 // Dans la bulle de la fiche complète (full-sheet-ui.js, ficheScene) : ses répliques, ses choix, ou l'offre quand on négocie
-// (le champ au cadre doré entre les flèches, comme à la Taverne).
+// (le contrat commun : contract-offer-ui.js).
 function salaryBubble(){
   const t=game.salaryTalk,m=salaryTalkMember()||t?.mercenary;
   if(!t||!m) return null;
   const scene=salaryCopy().scene||{},entry=salaryReviewRules()?.pendingOf(game.campaign,m.id);
-  const offre=t.mode==="negotiate"&&entry?{libelle:MercenairesRecruitDialogue.dailySalary,valeur:entry.salary,plancher:entry.current,proposer:scene.submit,
-    retour:scene.back,cle:"offer",cleRetour:"back"}:null;
+  const offre=t.mode==="negotiate"&&entry?{contrat:{salary:entry.salary,share:entry.share},plancher:salaryFloor(entry),
+    proposer:scene.submit,retour:scene.back,cle:"offer",cleRetour:"back"}:null;
   return {m,lignes:t.lines,choix:salaryChoices(m,entry,t.mode).map(o=>({cle:o.key,libelle:o.label||""})),offre};
 }
 function salaryChoicesHtml(m,entry,mode){
   const scene=salaryCopy().scene||{};
-  if(mode==="negotiate"&&entry) return `<form id="salary-offer" class="talk-offer">
-      ${campQuantity(MercenairesRecruitDialogue.dailySalary,{id:"salary-offer-salary",min:entry.current,value:entry.salary})}
-      <button type="submit" class="talk-offer-btn">${esc(scene.submit||"")}</button>
-      <button type="button" class="talk-offer-back" data-salary-talk="back">${esc(scene.back||"")}</button>
-    </form>`;
+  if(mode==="negotiate"&&entry) return contractOfferHtml({id:"salary-offer",terms:{salary:entry.salary,share:entry.share},
+    floor:salaryFloor(entry),submit:scene.submit,back:scene.back,backAttr:'data-salary-talk="back"'});
   const choices=salaryChoices(m,entry,mode);
   return `<ol class="talk-options">${choices.map(o=>`<li><button type="button" data-salary-talk="${o.key}">${esc(o.label||"")}</button></li>`).join("")}</ol>`;
 }
@@ -91,14 +93,16 @@ function renderSalaryTalk(){
 
 // L'issue : la note, le journal ; puis « Continuer ».
 function salaryEnded(t,m,result){
-  const scene=salaryCopy().scene||{},log=salaryCopy().log||{},raised=result.salary>result.from;
-  t.lines.push({who:"note",text:salaryFill(raised?scene.outcome?.raise:scene.outcome?.kept,m,{salaire:fmt(result.salary)})});
-  if(typeof CampJournal!=="undefined") CampJournal.answer("salary:"+m.id,salaryFill(raised?log.raise:log.kept,m,{salaire:fmt(result.salary)}));
-  tavernLog(salaryFill(raised?log.raise:log.kept,m,{salaire:fmt(result.salary)}),raised?"gear":"bad");
+  const scene=salaryCopy().scene||{},log=salaryCopy().log||{},from=result.from||{};
+  const raised=result.salary>from.salary||result.share>from.share+1e-9,terms=salaryTerms(result);
+  t.lines.push({who:"note",text:salaryFill(raised?scene.outcome?.raise:scene.outcome?.kept,m,terms)});
+  if(typeof CampJournal!=="undefined") CampJournal.answer("salary:"+m.id,salaryFill(raised?log.raise:log.kept,m,terms));
+  tavernLog(salaryFill(raised?log.raise:log.kept,m,terms),raised?"gear":"bad");
   t.mode="ended";
   t.mercenary=m;
 }
-function salaryTalkChoice(key,amount){
+// terms : l'offre ({salary, share}) quand key vaut « offer ».
+function salaryTalkChoice(key,terms){
   const t=game.salaryTalk,m=salaryTalkMember();
   if(!t) return;
   if(key==="continue"){
@@ -113,12 +117,13 @@ function salaryTalkChoice(key,amount){
   const rules=salaryReviewRules(),c=game.campaign,scene=salaryCopy().scene||{},you=scene.you||{},merc=scene.merc||{};
   const seed=`${m.id}|${c.day}|${t.lines.length}`,say=(who,text,vars={})=>t.lines.push({who,text:salaryFill(text,m,vars)});
   if(key==="back"){ t.mode="choices"; renderSalaryTalk(); return; }
-  if(key==="negotiate"){ t.mode="negotiate"; renderSalaryTalk(); ($("salary-offer-salary")||$("sheet-offer-montant"))?.focus(); return; }
+  if(key==="negotiate"){ t.mode="negotiate"; renderSalaryTalk(); ($("salary-offer-salary")||$("sheet-offer-salary"))?.focus(); return; }
   if(key==="accept"){
-    const salary=rules.pendingOf(c,m.id)?.salary;
+    const asked=rules.pendingOf(c,m.id);
+    const terms=salaryTerms(asked);
     const result=rules.accept(c,m.id);
     if(!result.ok){ tavernLog(result.reason,"warn"); return; }
-    say("you",you.accept,{salaire:fmt(salary)});
+    say("you",you.accept,terms);
     say("merc",variantPhrase(result.affinityDelta>0?merc.granted:merc.accepted,seed));
     salaryEnded(t,m,result);
   }else if(key==="refuse"){
@@ -128,13 +133,13 @@ function salaryTalkChoice(key,amount){
     say("merc",variantPhrase(merc.vexed,seed));
     salaryEnded(t,m,result);
   }else if(key==="offer"){
-    say("you",you.offer,{salaire:fmt(amount)});
-    const result=rules.offer(c,m.id,amount);
+    say("you",you.offer,salaryTerms(terms));
+    const result=rules.offer(c,m.id,terms);
     t.mode="choices";
     if(result.outcome==="invalid"){
       const floor=result.reason==="below"?merc.floor_below:result.reason==="refused"?merc.floor_refused:null;
-      if(floor) say("merc",floor,{salaire:fmt(result.floor)}); else t.lines.push({who:"note",text:result.reason||""});
-    }else if(result.outcome==="counter") say("merc",variantPhrase(merc.counter,seed),{salaire:fmt(result.counter)});
+      if(floor) say("merc",floor,salaryTerms(result.floor)); else t.lines.push({who:"note",text:result.reason||""});
+    }else if(result.outcome==="counter") say("merc",variantPhrase(merc.counter,seed),salaryTerms(result.counter));
     else if(result.outcome==="broken"){
       say("merc",variantPhrase(merc.broken,seed));
       say("note",scene.outcome?.broken);
@@ -166,7 +171,7 @@ function initializeSalaryReview(){
   document.addEventListener("submit",event=>{
     if(event.target?.id!=="salary-offer") return;
     event.preventDefault();
-    salaryTalkChoice("offer",Number(document.getElementById("salary-offer-salary").value));
+    salaryTalkChoice("offer",contractOfferValue(event.target));
   });
 }
 

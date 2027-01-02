@@ -20,7 +20,7 @@ const R=file=>require(path.join(ROOT,"game-core",file));
 // Les données.
 const D=reference.oldSteward,M=D.mercenaire;
 assert.deepEqual([M.peuple,M.culture,M.origine,M.alignement],["Humain","Cités libres","Érudit","Loyal neutre"]);
-assert.deepEqual([M.part_des_valeurs,M.salaire,M.prime,M.part_du_butin,M.aptitudes],[0.5,10,0,1,["Immortel"]]);
+assert.deepEqual([M.part_des_valeurs,M.salaire,M.part_du_butin,M.aptitudes],[0.5,10,1,["Immortel"]]);
 // L'aptitude Immortel (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. On ajoute cette compétence chez
 // Cruxor et le tag qui va avec. Ca permettra de réutiliser ça pour des personnages spéciaux de campagne ») : jamais tirée.
 const skill=reference.skills.rows.find(r=>r.nom==="Immortel");
@@ -104,7 +104,7 @@ assert.equal(cruxor.pv,cruxor.pvMax);
 assert.ok(cruxor.reputation<drawn.reputation,"sa réputation suit ses valeurs");
 
 // 10 PO, jamais renégociés ; disponible tout de suite.
-assert.deepEqual(cruxor.contract,{dailySalary:10,missionBonus:0,missionShare:1,signedDay:1,joinDay:1,fixedSalary:true});
+assert.deepEqual(cruxor.contract,{dailySalary:10,missionShare:1,signedDay:1,joinDay:1,fixedSalary:true});
 assert.match(read("game-core/salary-review.js"),/\|\|m\.contract\?\.fixedSalary\) continue;/);
 
 // Il reste lui-même : sauvegarde, avatars et biographies complétés au chargement.

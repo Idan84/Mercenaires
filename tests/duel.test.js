@@ -88,7 +88,7 @@ assert.equal(fallen.cause.kind,"challenged");
 assert.ok(rules.memorialRules.describe(fallen).cause.includes(cap.name));
 assert.equal(fallen.profile.history.log.at(-1).kind,"duel");
 assert.deepEqual(cap.history.log.at(-1),{day:state.day,kind:"duel_fought",opponent:a.name,role:"captain",outcome:"killed"});
-assert.equal(report.bonusPaid,0,"pas de prime");
+assert.deepEqual(report.shares,[],"pas de part du butin");
 assert.ok(report.progression.every(p=>p.reputation===null),"pas de réputation");
 
 // b) Victoire, b épargné (Chaotique mauvais) : +5 × écart, les bons +10, b +50 ; jet de blessure seul.

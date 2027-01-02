@@ -178,7 +178,7 @@ function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
   return {...m,
     reputation:{...rep,metal_fr:metal,liste:Array.from({length:5},(_,i)=>({plein:i<rep.etoiles,metal}))},
     affinite:aff?{...aff,liste:Array.from({length:10},(_,i)=>({plein:i<aff.coeurs}))}:null,
-    salaire_txt:ficheNombre(m.salaire),prime_txt:ficheNombre(m.prime),etat,role:m.role||null,de_prenom:ficheDe(m.prenom),
+    salaire_txt:ficheNombre(m.salaire),etat,role:m.role||null,de_prenom:ficheDe(m.prenom),
     pictos:pictosDe(m,optiques),colonnes_tags,
     tags:plaquesDe(m.tags||[],{mesure:mesure?texte=>mesure(texte)*TAG_LIGNE/largeur:null}),
     au_camp:ficheAuCamp(etat),

@@ -110,12 +110,16 @@ assert.ok(!game.company.roster.includes(m5));
 assert.deepEqual(rules.debtRules.list(game).map(e=>[e.id,e.amount,e.present]),[[m3.id,78,true],[m5.id,26,false]],"parti : sa créance reste");
 assert.equal(rules.debtRules.repay(game,m5.id).ok,true,"vivant : on peut encore le rembourser");
 
-// Les primes de mission : au prorata, la part impayée est due.
-for(const [m,bonus] of [[m2,60],[m3,40]]) m.contract.missionBonus=bonus;
+// Les parts du butin (Idan, 2027-01-01 : elles remplacent les primes) : au prorata, la part impayée est due. La fin de
+// mission note la part de chaque survivant ; elle est versée au retour, sur ce que rapporte la mission (ici 2 000 PO).
+for(const [m,share] of [[m2,3],[m3,2]]) m.contract.missionShare=share;
 game.company.gold=50;
 let report=rules.applyMissionAftermath(game,{results:[{id:m2.id,dead:false,wounded:false,fatigueDays:0},{id:m3.id,dead:false,wounded:false,fatigueDays:0}]});
-assert.deepEqual([report.bonusPaid,report.bonusOwed,game.company.gold],[50,50,0]);
-assert.deepEqual(report.bonuses.map(b=>[b.mercenary.id,b.bonus,b.owed]),[[m2.id,60,30],[m3.id,40,20]]);
+assert.deepEqual(report.shares.map(s=>[s.id,s.share]),[[m2.id,3],[m3.id,2]]);
+assert.equal(game.company.gold,50,"rien n'est versé à la fin du combat");
+report=rules.payShares(game,report.shares,2000);
+assert.deepEqual([report.paid,report.owed,game.company.gold],[50,50,0]);
+assert.deepEqual(report.lines.map(b=>[b.mercenary.id,b.share,b.amount,b.owed]),[[m2.id,3,60,30],[m3.id,2,40,20]]);
 assert.deepEqual(["amount","salary","bonus"].map(k=>rules.debtRules.entryOf(game,m3.id)[k]),[98,78,20]);
 
 // 3. L'entretien des montures : celle d'un mercenaire, on la lui doit ; sans propriétaire, ou celle du capitaine (« On

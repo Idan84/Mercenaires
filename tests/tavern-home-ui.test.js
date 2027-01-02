@@ -11,6 +11,8 @@ const root=path.resolve(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"prototype-web/index.html"),"utf8");
 const js=fs.readFileSync(path.join(root,"prototype-web/tavern-ui.js"),"utf8");
 const css=fs.readFileSync(path.join(root,"prototype-web/styles.css"),"utf8");
+// La part du butin, au format du jeu (recruit-dialogue.js, shareText ; ui.js la reprend).
+const shareOf=v=>require("../game-core/recruit-dialogue.js").shareText(v);
 
 // Depuis le 2026-11-11 (Idan) : l'accueil de la taverne n'a plus de boutons ni de bulle ; ses zones cliquables
 // (tavern-scene-ui.js) mènent aux salles (La Cantine, 2026-11-08 ; La Cave, 2026-11-10) et au tavernier. Depuis le
@@ -155,11 +157,11 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
   const dialogue=createRecruitDialogue({reference:{tavernDialogue:dialogueCopy}});
   const merc={id:7,name:"Inga Longueforge",sex:"femme",stats:{Force:40},items:[{id:"a",name:"Gambison",category:"Légère"}],equipment:{slots:{armor:"a"}}};
   const candidate={mercenary:merc};
-  const negotiation={salary:12,bonus:30,agreed:null};
+  const negotiation={salary:12,share:1.5,agreed:null};
   const game={referenceData:{},recruitDialogue:dialogue};
   const cards=[];
   const api=new Function("game","$","tavernCandidate","tavernRules","profileRules","companyTagRules","mercenaryHoverData","captainAffinity",
-    "saveGame","renderMercenaryHoverCard","renderPicto","esc","fmt","MercenairesRecruitDialogue","requestAnimationFrame",
+    "saveGame","renderMercenaryHoverCard","renderPicto","esc","fmt","MercenairesRecruitDialogue","requestAnimationFrame","shareText",
     js.slice(js.indexOf("function recruitDialogue(){"),js.indexOf("function submitRecruitOffer(){"))+"return {openRecruitTalk,recruitChoices,recruitTalkChoice};")(
     game,$,id=>id===7?candidate:null,()=>({negotiationState:()=>negotiation}),
     // L'ancien titre calculé (sur sa Force vantée) ne sert plus : sans tags, pas de titre.
@@ -167,13 +169,13 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
     ()=>({candidateFactor:()=>2}),
     ()=>({sets:[["Épée longue","Écu"],[]],schools:["Eau","Vie"]}),()=>({total:0}),
     ()=>{},(m,o)=>{ cards.push(o); return ""; },()=>"",x=>String(x??""),n=>String(n),
-    {firstName:m=>m.name.split(" ")[0]},()=>{});
+    {firstName:m=>m.name.split(" ")[0]},()=>{},shareOf);
   api.openRecruitTalk(7);
   const t=game.recruitTalk,q=dialogueCopy.questions;
   const keys=()=>api.recruitChoices(t).map(c=>c.key);
   const lastSay=()=>t.lines.at(-1).text;
   assert.deepEqual(api.recruitChoices(t).map(c=>c.label),["Puis-je en savoir plus sur vous ?","Quelles sont vos prétentions salariales ?","Partir"],"trois choix");
-  assert.deepEqual([...cards.at(-1).unknown].sort(),["affinity","armor","bonus","magic","mount","salary","set1","set2","tags","title"]);
+  assert.deepEqual([...cards.at(-1).unknown].sort(),["affinity","armor","magic","mount","salary","set1","set2","share","tags","title"]);
   api.recruitTalkChoice("about");
   assert.deepEqual(api.recruitChoices(t).map(c=>c.label),["Et dans le métier, on vous appelle comment ?","Quels sont vos points forts ?","Quelle arme de corps à corps maniez-vous ?",
     "Quelle arme de tir avez-vous ?","Quelle armure portez-vous ?","Connaissez-vous des sorts ?","Retour"]);
@@ -202,12 +204,12 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
   assert.match(lastSay(),/des sorts d’Eau et de Vie\./,"il liste ses écoles");
   assert.equal(t.mode,"choices","plus rien à lui demander : retour au menu");
   assert.deepEqual(api.recruitChoices(t).map(c=>c.label),["Quelles sont vos prétentions salariales ?","Partir"]);
-  assert.deepEqual([...cards.at(-1).unknown].sort(),["affinity","bonus","mount","salary"],"ses tags sont connus (même aucun)");
+  assert.deepEqual([...cards.at(-1).unknown].sort(),["affinity","mount","salary","share"],"ses tags sont connus (même aucun)");
   api.recruitTalkChoice("salary");
   assert.equal(t.lines.at(-2).text,"Quelles sont vos prétentions salariales ?");
-  assert.match(lastSay(),/12 PO par jour et 30 PO par mission/);
+  assert.match(lastSay(),/12 PO par jour et 1,5\s%\sdu butin/);
   assert.deepEqual(keys(),["negotiate","sign","leave"]);
-  assert.deepEqual([cards.at(-1).salary,cards.at(-1).bonus,cards.at(-1).unknown.has("salary")],[12,30,false],"le salaire et la prime sur sa fiche");
+  assert.deepEqual([cards.at(-1).salary,cards.at(-1).share,cards.at(-1).unknown.has("salary")],[12,1.5,false],"le salaire et la part du butin sur sa fiche");
   // Le tavernier a parlé : son titre passe devant (Idan, 2026-11-22 : « priorité au tavernier »). Rouvrir la fenêtre : la
   // fiche garde ce qu'on a appris.
   dialogue.known(candidate).keeperTitle="Chair à canon";
@@ -225,12 +227,12 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
   const candidate={mercenary:merc},cards=[];
   const game={referenceData:{},recruitDialogue:dialogue};
   const api=new Function("game","$","tavernCandidate","tavernRules","profileRules","companyTagRules","mercenaryHoverData","captainAffinity",
-    "saveGame","renderMercenaryHoverCard","renderPicto","esc","fmt","MercenairesRecruitDialogue","requestAnimationFrame",
+    "saveGame","renderMercenaryHoverCard","renderPicto","esc","fmt","MercenairesRecruitDialogue","requestAnimationFrame","shareText",
     js.slice(js.indexOf("function recruitDialogue(){"),js.indexOf("function submitRecruitOffer(){"))+"return {openRecruitTalk,recruitChoices,recruitTalkChoice};")(
     game,()=>({innerHTML:"",textContent:"",scrollTop:0,scrollHeight:0,querySelector:()=>null,showModal(){},close(){},focus(){}}),
-    id=>id===8?candidate:null,()=>({negotiationState:()=>({salary:12,bonus:30,agreed:null})}),()=>null,()=>({candidateFactor:()=>1}),
+    id=>id===8?candidate:null,()=>({negotiationState:()=>({salary:12,share:1.5,agreed:null})}),()=>null,()=>({candidateFactor:()=>1}),
     ()=>({sets:[["Arc long"],[]],setRanged:[true,null],schools:[]}),()=>({total:0}),
-    ()=>{},(m,o)=>{ cards.push(o); return ""; },()=>"",x=>String(x??""),n=>String(n),{firstName:m=>m.name.split(" ")[0]},()=>{});
+    ()=>{},(m,o)=>{ cards.push(o); return ""; },()=>"",x=>String(x??""),n=>String(n),{firstName:m=>m.name.split(" ")[0]},()=>{},shareOf);
   api.openRecruitTalk(8);
   const t=game.recruitTalk,lastSay=()=>t.lines.at(-1).text,unknownSets=()=>["set1","set2"].filter(k=>cards.at(-1).unknown.has(k));
   api.recruitTalkChoice("about");
@@ -255,12 +257,12 @@ assert.ok(!/askTavernAdvice|t\.view==="stats"/.test(js),"plus de conseils sur le
     stewardCandidateTags:(cd,ctx)=>{ assert.equal(cd,candidate); assert.equal(ctx.steward.id,"cruxor"); return {affiches:[{nom:"Roc"}]}; }};
   const ctx={ok:true,steward:{id:"cruxor",name:"Cruxor Limortel"}}, cards=[];
   const api=new Function("game","$","tavernCandidate","tavernRules","profileRules","companyTagRules","companyTagContext","mercenaryHoverData",
-    "captainAffinity","saveGame","renderMercenaryHoverCard","renderPicto","esc","fmt","MercenairesRecruitDialogue","requestAnimationFrame",
+    "captainAffinity","saveGame","renderMercenaryHoverCard","renderPicto","esc","fmt","MercenairesRecruitDialogue","requestAnimationFrame","shareText",
     js.slice(js.indexOf("function recruitDialogue(){"),js.indexOf("function submitRecruitOffer(){"))+"return {openRecruitTalk,recruitChoices,recruitTalkChoice};")(
     game,()=>({innerHTML:"",textContent:"",scrollTop:0,scrollHeight:0,querySelector:()=>null,showModal(){},close(){},focus(){}}),
-    id=>id===7?candidate:null,()=>({negotiationState:()=>({salary:12,bonus:30,agreed:null})}),
+    id=>id===7?candidate:null,()=>({negotiationState:()=>({salary:12,share:1.5,agreed:null})}),
     ()=>({evaluate:c=>({force:c.stats.Force}),composeTitle:(c,r)=>({name:"Colosse "+r.force})}),()=>tagRules,()=>ctx,
-    ()=>({sets:[[],[]],schools:[]}),()=>({total:0}),()=>{},(m,o)=>{ cards.push(o); return ""; },()=>"",x=>String(x??""),n=>String(n),{firstName:m=>m.name.split(" ")[0]},()=>{});
+    ()=>({sets:[[],[]],schools:[]}),()=>({total:0}),()=>{},(m,o)=>{ cards.push(o); return ""; },()=>"",x=>String(x??""),n=>String(n),{firstName:m=>m.name.split(" ")[0]},()=>{},shareOf);
   api.openRecruitTalk(7);
   api.recruitTalkChoice("about"); api.recruitTalkChoice("title");
   assert.equal(dialogue.known(candidate).title,"Veinard","un seul tag annoncé : son titre");

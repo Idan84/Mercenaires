@@ -126,7 +126,7 @@ ouvre le dialogue : la **fiche du candidat**, sur le modèle de la fiche au surv
 | Origines | visibles | — | — | — | — |
 | Réputation | visible | — | — | — | — |
 | Affinité | vide | « Il m'apprécierait, à ton avis ? » | Aubergiste seul | un mot à la place des cœurs : Hostile, Neutre ou Amical | précision de l'aubergiste, comme pour le titre |
-| Salaire et prime | vides | « Quelles sont vos prétentions salariales ? » | Candidat | sa demande, puis ses contre-propositions | aucun |
+| Salaire et part du butin | vides | « Quelles sont vos prétentions salariales ? » | Candidat | sa demande, puis ses contre-propositions | aucun |
 | Set 1, set 2 | vides | « Quelle arme de corps à corps maniez-vous ? » | Candidat | ses armes de corps à corps portées (pas sa meilleure), dans le set où elles sont | aucun |
 | Set 1, set 2 | vides | « Quelle arme de tir avez-vous ? » | Candidat | ses armes de tir portées, dans le set où elles sont | aucun |
 | Armure | vide | « Quelle armure portez-vous ? » | Candidat | son armure | aucun |
@@ -157,9 +157,10 @@ se décrit, sont calculés par le jeu (doc 20 §12, `candidateTags`) ; ce que ch
 **Fait (2026-11-22, pas encore en ligne)** : « Aller lui parler » ouvre sa fiche (la fiche au survol, son portrait en pied
 compris) à côté de la discussion, sur un fond noir flou (Idan : « reprendre le contenu de la fiche au survol, d'ajouter son
 portrait, une boite de dialogue et de mettre un fond noir et flou pour cacher le reste »). Visibles : ses origines et sa
-réputation ; sa prime une fois ses prétentions dites (la dernière demande). Le reste est un « ? » (titre, affinité, tags,
-armes et armure, magie ; la monture n'est pas montrée). Les questions du tableau ci-dessus remplissent les cases (fait le
-même jour, ci-dessous). La mise en page de la boîte de dialogue viendra ensuite (Idan : « On fait simple »).
+réputation ; sa part du butin une fois ses prétentions dites (la dernière demande). Le reste est un « ? » (titre,
+affinité, tags, armes et armure, magie ; la monture n'est pas montrée). Les questions du tableau ci-dessus remplissent
+les cases (fait le même jour, ci-dessous). La mise en page de la boîte de dialogue viendra ensuite (Idan : « On fait
+simple »).
 
 **La boîte de dialogue, première mise en page (Idan, 2026-11-24, d'après une maquette de Chatty : « Commence une vraie
 mise en page », avec les éléments existants ; pas encore en ligne)** : la discussion à côté de la fiche, à la même hauteur,
@@ -181,7 +182,7 @@ en savoir plus sur vous ? (on aura donc 3 choix en menu 1) ».
   Deux armes identiques (Idan, 2026-11-24 : « On met les deux, ça rend les dialogues plus vivants ! ») : « deux
   nunchakus » ou « un nunchaku dans chaque main », une chance sur deux, toujours la même pour un candidat
   (`tavern-dialogue.json`, weapons : deux, chaque_main) ; sur la fiche au survol, « Nunchaku × 2 ».
-- **Sa fiche** : la ligne **Salaire** à côté de la prime (sur la fiche du candidat seulement) ; chaque case de
+- **Sa fiche** : la ligne **Salaire** à côté de la part du butin (sur la fiche du candidat seulement) ; chaque case de
   l'équipement se remplit à part ; les pictos de ses écoles une fois qu'il les a dites.
 - **Son titre** : recalculé sur ses capacités vantées, avec le même tirage que ses tags (×1,10 à ×3,00, une fois par
   candidat, doc 20 §12) ; s'il n'annonce qu'un tag, ce tag est son titre (Idan, 2026-11-24 ; doc 20 §11).
@@ -211,14 +212,14 @@ en savoir plus sur vous ? (on aura donc 3 choix en menu 1) ».
 
 Le titre (doc 19) se calcule sur les notes de ses rôles : avec un biais, on recalcule ces notes sur les valeurs annoncées
 ou estimées, d'où des titres justes et des titres faux (« Mage Légendaire Omnipotent »). La fiche montre le **salaire**
-à côté de la prime.
+à côté de la part du butin.
 
-**Le salaire et la prime** : « Pour devenir votre combattant, je demande X par jour et Y par mission. » Ensuite seulement
-apparaissent **Négocier** et **Signer** ; les cases suivent la dernière contre-proposition.
+**Le salaire et la part du butin** : « Pour devenir votre combattant, je demande X PO par jour et Y du butin. » Ensuite
+seulement apparaissent **Négocier** et **Signer** ; les cases suivent la dernière contre-proposition.
 
-- **Négocier** : le joueur saisit un salaire et une prime ; les règles du §9 s'appliquent, la réponse est dialoguée :
-  contre-proposition (« Disons X et Y, non ? »), refus d'une offre plus basse qu'une offre déjà refusée, ou départ (il
-  renverse la table, la fenêtre se ferme).
+- **Négocier** : le joueur saisit un salaire et une part (au 0,1 % près) ; les règles du §9 s'appliquent, la réponse
+  est dialoguée : contre-proposition (« Disons X et Y, non ? »), refus d'une offre plus basse qu'une offre déjà
+  refusée, ou départ (il renverse la table, la fenêtre se ferme).
 - **Signer** accepte les conditions sur la table (demande initiale ou dernière contre-proposition) : acceptation
   garantie (§9), il rejoint la compagnie (« Parfait. Ravi de faire partie de la compagnie… »). Dortoir plein : il
   accepte, mais la signature attend une place (§10).
@@ -244,7 +245,7 @@ dégradé sombre. La page porte des intertitres : Points forts, Magie, Monture. 
 prennent leur illustration, dans le même cadre de tier que l'onglet Équipement, sur le cuir de la culture. Une case
 encore inconnue reste un « ? » sans image. La monture montre son portrait dans un médaillon, ou son espèce s'il n'en a
 pas ; le survol ne tire jamais d'avatar. Sur les pop-ups, le portrait porte « Nouvelle recrue » ou « Départ », et le
-salaire quotidien et la prime de mission sont sur le même cuir.
+salaire quotidien et la part du butin sont sur le même cuir.
 
 ## 7 — La précision des réponses (Idan, 2026-11-19)
 
@@ -282,80 +283,76 @@ Les « 3 questions » par candidat (et leur estimation par l'Intendant) sont ret
 ça, c'est vieux »). L'intendant chiffre encore un candidat quand on lui parle à l'Intendance (doc 11 §16, « Évaluer les
 candidats de la Taverne »).
 
-## 8 — Salaire quotidien et prime de mission
+## 8 — Salaire quotidien et part du butin
 
-Le recrutement négocie **deux montants à la fois** : le salaire quotidien (formule du doc 09) et la prime de mission.
+Le recrutement négocie **deux montants à la fois** : le salaire quotidien (formule du doc 09) et la **part du butin**,
+qui remplace la prime de mission (Idan, 2027-01-01 ; doc 09 §6).
 
-### Prime de mission demandée — PLAYTEST V1
-
-Un mercenaire courageux exige moins de « prime de risque » : le Courage réduit directement la prime.
+### Part du butin demandée — PLAYTEST V1
 
 ```
-FacteurCouragePrime =
+FacteurCourage =
 Clamp(1.5 - Courage / 100, 0.5, 1.5)
 
-FacteurPretentionsPrime =
+FacteurPretentions =
 1 + (PretentionsSalariales - 35) / 200
 
-PrimeMissionDemandee =
-Arrondi(
-  1,5
-  × SalaireDemande
-  × FacteurCouragePrime
-  × FacteurPretentionsPrime
-)
+PartDemandee (%) =
+Max(0.1, Arrondi au 0.1 près(
+  Etoiles / 3
+  × FacteurCourage
+  × FacteurPretentions
+))
 ```
 
-Le salaire demandé porte déjà Réputation, Intelligence et Prétentions : le facteur de Prétentions n'est qu'une légère
-déformation en plus. Le `1,5` est un
-coefficient d'échelle de playtest (`tavern.mission_bonus.salary_multiplier` ; 3 auparavant, divisé par deux par Idan le
-2026-10-25 : « les temps sont durs »).
+Idan : « formule variable mais qui tourne autour de nombre d'étoiles /3 % . Mais ça peut etre plus ou moins en fonction
+de nos criteres habituels » ; « Il n'y a pas de limite fixe à 5%. Ca peut etre plus... ». Un mercenaire courageux exige
+moins (les facteurs de l'ancienne prime). Le diviseur : `tavern.mission_share.stars_divisor`.
 
-Exemple, salaire demandé 50 PO, prétentions 35 : Courage 20 → environ **98 PO** ; 50 → **75 PO** ; 100 → **38 PO**.
+Exemple, prétentions 35 : 3 étoiles, Courage 20 → **1,3 %** ; 50 → **1 %** ; 100 → **0,5 %** ; 6 étoiles, Courage 50 →
+**2 %**.
 
-- La prime est payée seulement si le mercenaire **revient** de mission (règles de fin de mission).
-- C'est un **montant fixe**, jamais recalculé selon le danger. Une éventuelle **prime de risque** de mission dangereuse
-  serait un mécanisme séparé, hors V1.
+- La part est payée seulement si le mercenaire **revient** de mission, sur la récompense, l'or du coffre et la valeur
+  du butin (doc 09 §6 ; règles de fin de mission). Pas de part sur une garde du corps ni sur une chasse.
+- Elle se négocie **au 0,1 % près, à partir de 0,1 %** (Idan : « Elles se négocient au 0.1% prêt à partir de 0.1 ») ;
+  sur la fiche et dans les dialogues : « 1,5 % » (`recruit-dialogue.js`, `shareText`).
 
 ## 9 — Négociation du contrat
 
-Le candidat part de sa demande : `SalaireCourant = SalaireDemande`, `PrimeCourante = PrimeMissionDemandee`. Le joueur
-accepte ce package ou propose un salaire et/ou une prime plus faibles. Une négociation interrompue reprend au package
-courant.
+Le candidat part de sa demande : `SalaireCourant = SalaireDemande`, `PartCourante = PartDemandee`. Le joueur accepte ce
+package ou propose un autre salaire et une autre part. Une négociation interrompue reprend au package courant.
 
-### Acceptation garantie
+### Valeur de l'offre
 
-```
-SalairePropose >= SalaireCourant
-ET
-PrimeProposee >= PrimeCourante
-```
-
-Si les deux sont vraies, il accepte. Un excès sur un montant **ne compense jamais** un manque sur l'autre. Le package
-demandé reste donc toujours recrutable si le joueur peut le payer et a une place au Dortoir.
-
-### Valeur relative de l'offre
-
-Pour une proposition inférieure :
+Une part plus grosse fait baisser le salaire, et réciproquement (Idan, 2027-01-01 : « Augmenter le montant de la
+prime permet de faire baisser le salaire quotidien dans la nego et reciproquement (un joueur intelligent pourrait
+promettre des grosses prime à quelqu'un qu'il voit cantonner à la forge... ou l'inverse...A lui de bien négocier !) ») :
 
 ```
 RatioSalaire =
 si SalaireCourant <= 0 : 1
-sinon Min(SalairePropose / SalaireCourant, 1)
+sinon Min(SalairePropose / SalaireCourant, 2)
 
-RatioPrime =
-si PrimeCourante <= 0 : 1
-sinon Min(PrimeProposee / PrimeCourante, 1)
+RatioPart =
+si PartCourante <= 0 : 1
+sinon Min(PartProposee / PartCourante, 2)
 
 RatioPackage =
 0.65 × RatioSalaire
-+ 0.35 × RatioPrime
++ 0.35 × RatioPart
 
 ConcessionDemandee =
 100 × (1 - RatioPackage)
 ```
 
-Le salaire pèse plus, car il se paie chaque jour.
+Le salaire pèse plus, car il se paie chaque jour. Chaque montant compte au plus **double** de ce qu'il demande
+(`tavern.negotiation.component_ratio_max`, choix de JC) : doubler sa part vaut au plus 35 % de plus.
+
+### Acceptation garantie
+
+`RatioPackage >= 1` : il accepte. Exemple, demande 50 PO et 1 % : 50 PO et 1 %, 25 PO et 2 %, 80 PO et 0,5 % passent ;
+20 PO et 5 % non (la part compte au plus double). Le package demandé reste donc toujours recrutable si le joueur peut le
+payer et a une place au Dortoir.
 
 ### Résistance à la négociation
 
@@ -437,29 +434,18 @@ Clamp(
   0.90
 )
 
-NouveauSalaireCourant =
-Max(
-  SalairePropose,
-  ArrondiSup(
-    SalairePropose
-    + FacteurContre × (SalaireCourant - SalairePropose)
-  )
-)
-
-NouvellePrimeCourante =
-Max(
-  PrimeProposee,
-  ArrondiSup(
-    PrimeProposee
-    + FacteurContre × (PrimeCourante - PrimeProposee)
-  )
-)
+ValeurVisee =
+RatioPackage + FacteurContre × (1 - RatioPackage)
 ```
 
+- Les deux montants sous sa demande : chacun remonte de `FacteurContre` de l'écart,
+  `Max(Propose, ArrondiSup(Propose + FacteurContre × (Courant - Propose)))` (la part au 0,1 % supérieur).
+- Un montant offert au-dessus de sa demande (« et reciproquement ») : il le **garde tel quel** et remonte l'autre juste
+  assez pour que l'offre vaille `ValeurVisee` ; ce montant reste sous sa demande.
+
 Un personnage difficile reste plus près de ses exigences. **Règle absolue : une contre-proposition n'est jamais
-inférieure à l'offre que le joueur vient de faire, sur aucun montant** (s'il a offert plus que la demande sur l'un, le
-candidat garde au moins ce montant). On recommence jusqu'à l'acceptation, l'acceptation d'une contre-proposition par le
-joueur, ou le départ du candidat.
+inférieure à l'offre que le joueur vient de faire, sur aucun montant.** On recommence jusqu'à l'acceptation,
+l'acceptation d'une contre-proposition par le joueur, ou le départ du candidat.
 
 ### Règle anti-spam
 
@@ -467,11 +453,11 @@ Après un refus, la nouvelle offre ne peut pas être inférieure à l'offre refu
 
 ```
 SalaireNouveau >= SalaireRefuse
-PrimeNouvelle >= PrimeRefusee
+PartNouvelle >= PartRefusee
 ```
 
-On ne martèle pas des offres de plus en plus insultantes en espérant un bon jet, et on ne compense pas une baisse de
-salaire par une hausse de prime (ni l'inverse). Une négociation du package global pourra venir si la V1 est trop rigide.
+On ne martèle pas des offres de plus en plus insultantes en espérant un bon jet ; la compensation entre salaire et part
+se fait dans la valeur de l'offre (ci-dessus), pas en redescendant sur un montant déjà refusé.
 
 ## 10 — Dortoir plein
 
@@ -508,11 +494,11 @@ les candidats ne restent pas plusieurs jours), la renommée, la capacité du Dor
 ## 13 — Points à arbitrer / playtester
 
 1. constantes du test « Engagé ailleurs » ;
-2. coefficients de la prime de mission ;
+2. coefficients de la part du butin ;
 3. coefficients de négociation ;
 4. qualité du mensonge du candidat (`Rand 1.10–3.00`) ;
 5. les questions sur les tags, avec leurs biais de niveau et de précision (§6 bis, refonte des tags du doc 20) ;
 6. licenciement / indemnités ;
-7. **prime de risque** éventuelle, séparée de la prime de mission fixe.
+7. **prime de risque** éventuelle, séparée de la part du butin.
 
 Ces points s'équilibrent sans remettre en cause la boucle.

@@ -7,7 +7,7 @@
 // - la caisse ne descend jamais sous 0 : ce qu'elle ne peut pas payer devient une dette envers le mercenaire concerné ;
 // - quand elle ne suffit pas, chacun est payé au prorata (« au prorata ») : la même part de ce qui lui est dû ; le reste
 //   est sa dette ;
-// - le salaire du matin, l'entretien des montures et la prime de mission (« oui ») ;
+// - le salaire du matin, l'entretien des montures et la part du butin (la prime de mission avant 2027 : « oui ») ;
 // - l'entretien (« le mercenaire subvient aux besoins de sa monture en attendant. On lui doit cet argent. Les autres, c'est
 //   le dresseur. Sinon, elles sont relâchées ») : la monture d'un mercenaire, on le lui doit ; une monture sans
 //   propriétaire, ou celle du capitaine (« On augmente la dette envers le dresseur. Sinon, on relâche la monture »), au

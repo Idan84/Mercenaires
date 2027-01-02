@@ -85,6 +85,10 @@
     if(m.id===company.captainId) return {reason:`Le capitaine ne peut pas ${as}.`};
     if(m.dungeon) return {reason:say("{Il|Elle} est au cachot.")};
     if(Number(m.contract?.joinDay)>state.day) return {reason:say("{Il|Elle} rejoint la compagnie demain matin."),arrival:true};
+    // Il a refusé ce poste pour de bon, la négociation de son salaire rompue (officer-pay.js).
+    // La phrase du lieutenant (lieutenants.js), pour tous : « Il a refusé de devenir intendant, pour de bon. »
+    if(except&&(m.postRefused?.[except]||(except==="lieutenant"&&m.lieutenantRefused)))
+      return {reason:say(`{Il|Elle} a refusé de devenir ${postName(except,m,"ligne")}, pour de bon.`)};
     // Un autre rôle, poste d'officier compris, ne l'en empêche plus : la nomination le remplace (Idan, 2026-12-30 :
     // « Les autres ont un poste. On peut leur retirer ce poste en les affectant » ; roles.js, vacate).
     return null;

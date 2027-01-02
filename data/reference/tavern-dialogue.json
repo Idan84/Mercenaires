@@ -167,18 +167,18 @@
   },
   "lines": {
     "salary": [
-      "Pour devenir {votre combattant|votre combattante}, je demande {salaire} PO par jour et {prime} PO par mission."
+      "Pour devenir {votre combattant|votre combattante}, je demande {salaire} PO par jour et {part} du butin."
     ],
     "offer": [
-      "Je vous propose {salaire} PO par jour et {prime} PO par mission."
+      "Je vous propose {salaire} PO par jour et {part} du butin."
     ],
     "sign": [
-      "Marché conclu : {salaire} PO par jour et {prime} PO par mission."
+      "Marché conclu : {salaire} PO par jour et {part} du butin."
     ],
     "counter": [
-      "Disons {salaire} et {prime}, non ?",
-      "{salaire} par jour et {prime} par mission. On se rapproche…",
-      "Pas si vite. {salaire} et {prime}, et on n’en parle plus."
+      "Disons {salaire} et {part}, non ?",
+      "{salaire} par jour et {part} du butin. On se rapproche…",
+      "Pas si vite. {salaire} et {part}, et on n’en parle plus."
     ],
     "left": [
       "{prenom} renverse la table et dit : « Je préfère partir que perdre mon temps ! »",
@@ -194,7 +194,7 @@
       "{prenom} a quitté la taverne"
     ],
     "floor": [
-      "Vous m’offriez déjà {salaire} et {prime} tout à l’heure. Vous me prenez pour {un idiot|une idiote} ?"
+      "Vous m’offriez déjà {salaire} et {part} tout à l’heure. Vous me prenez pour {un idiot|une idiote} ?"
     ],
     "dorm_full": [
       "Revenez quand vous aurez un lit pour moi."

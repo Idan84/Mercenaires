@@ -114,8 +114,8 @@ Sorties : **mort / blessé / fatigué / opérationnel** (après récupération).
 
 ## 8 — Retour et paiement
 
-La distance compte dans les deux sens : une équipe victorieuse n'est pas instantanément de retour. **La prime de mission
-individuelle n'est payée que si le mercenaire revient.**
+La distance compte dans les deux sens : une équipe victorieuse n'est pas instantanément de retour. **La part du butin
+(doc 09 §6) n'est payée que si le mercenaire revient**, à l'arrivée de l'escouade au camp.
 
 ## 9 — Données à conserver dans MissionResult
 
@@ -143,7 +143,7 @@ Décisions d'Idan du 2026-10-03 et du 2026-10-20 :
 - Un mort quitte la compagnie ; s'il était intendant, la compagnie n'en a plus.
 - Blessé ou fatigué : un compteur de jours, −1 chaque jour (avant la Taverne) ; un blessé ne part pas en mission avant
   la fin, un fatigué si (§5). Mission Test, sans trajet : le compteur part du jour du combat.
-- La prime de mission (§8) est payée à chaque survivant sous contrat ; si la caisse ne suffit pas, au prorata, et le
-  reste lui est dû (les dettes, doc 09 ; Idan, 2026-11-10). Le capitaine n'a pas de contrat, donc pas de prime.
+- La part du butin (§8) est payée à chaque survivant sous contrat ; si la caisse ne suffit pas, au prorata, et le
+  reste lui est dû (les dettes, doc 09 ; Idan, 2026-11-10). Le capitaine n'a pas de contrat, donc pas de part.
   L'escouade initiale est sous contrat ; les salaires sont versés chaque jour (doc 09 §6).
 - La mort du capitaine met fin à la partie : **la sauvegarde est effacée**.

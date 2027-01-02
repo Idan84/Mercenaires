@@ -54,11 +54,15 @@ assert.equal(tavern.engagedElsewhereChance(merc({reputation:300,salary:100})),22
 assert.equal(tavern.engagedElsewhereChance(merc({reputation:0,salary:200})),2,"plancher 2 %");
 assert.equal(tavern.engagedElsewhereChance(merc({reputation:900,salary:0})),35,"plafond 35 %");
 
-// §8 — Prime de mission demandée : exemples du document (salaire 50, prétentions 35), coefficient 1,5 depuis que
-// les primes ont été divisées par deux (Idan, 2026-10-25).
-assert.equal(tavern.missionBonusDemand(merc({stats:{Courage:20}})),98);
-assert.equal(tavern.missionBonusDemand(merc({stats:{Courage:50}})),75);
-assert.equal(tavern.missionBonusDemand(merc({stats:{Courage:100}})),38);
+// §8 — Part du butin demandée (Idan, 2027-01-01 : elle remplace la prime ; « autour de nombre d'étoiles /3 % ») : ses
+// étoiles ÷ 3 %, × Courage et prétentions, au 0,1 % près, jamais sous 0,1 %, sans plafond. Réputation 150 : 3 étoiles.
+const starred={...reference,reputationStars:JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference","reputation-stars.json"),"utf8"))};
+const priced=value=>createTavernRules({random:()=>value,reference:starred});
+assert.deepEqual([20,50,100].map(c=>priced(0.5).missionShareDemand(merc({stats:{Courage:c}}))),[1.3,1,0.5]);
+assert.deepEqual([40,150,300,600].map(r=>priced(0.5).missionShareDemand(merc({reputation:r}))),[0.3,1,1.3,2]);
+assert.equal(priced(0.5).missionShareDemand(merc({reputation:600,stats:{Courage:0},salaryPretension:95})),3.9,"pas de plafond");
+assert.equal(tavern.missionShareDemand(merc({stats:{Courage:100}})),0.2,"sans étoiles : 1 étoile");
+assert.deepEqual([0,0.04,0.06,1.04,1.06,2.449].map(x=>require("../game-core/tavern.js").roundShare(x)),[0.1,0.1,0.1,1,1.1,2.4]);
 
 // État de partie initial : jour 1, 10 000 PO et Dortoir 40 (décisions Idan), Taverne remplie (5 places).
 const captain=generator.createCaptain({id:1});
@@ -77,7 +81,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(state)).tavern.candidates.length,5,"�
 
 // §6 — Informations visibles.
 const shown=tavern.visibleProfile(state.tavern.candidates[0].mercenary);
-for(const key of ["people","culture","profile","predilection","reputation","salary","missionBonus"]) assert.ok(shown[key]!==undefined,key);
+for(const key of ["people","culture","profile","predilection","reputation","salary","missionShare"]) assert.ok(shown[key]!==undefined,key);
 assert.ok(["melee","ranged","magic"].includes(shown.profile));
 
 // AdvanceTime : jour par jour ; personne ne part si D100 = 100 (> 35 %).
@@ -111,43 +115,52 @@ assert.equal(tavern.QUESTIONS_PER_CANDIDATE,undefined);
 
 // §9 — Négociation.
 function fresh(){ return {mercenary:merc(),arrivedDay:1,negotiation:null}; }
-const nInit=tavern.negotiationState(fresh());
-assert.deepEqual([nInit.salary,nInit.bonus],[50,75]);
+const nInit=priced(0.5).negotiationState(fresh());
+assert.deepEqual([nInit.salary,nInit.share],[50,1]);
 
-// Acceptation automatique composante par composante : un excès de salaire ne compense pas une prime trop basse.
-assert.equal(always(0.999).makeOffer(fresh(),{salary:50,bonus:75}).automatic,true);
-const mixed=always(0.999).makeOffer(fresh(),{salary:80,bonus:50});
-assert.notEqual(mixed.automatic,true);
+// La valeur de l'offre : 0,65 × salaire offert / demandé + 0,35 × part offerte / demandée, chaque rapport plafonné à 2.
+// Elle vaut sa demande : accord d'office. Une part plus grosse fait baisser le salaire, et réciproquement (Idan,
+// 2027-01-01 : « Augmenter le montant de la prime permet de faire baisser le salaire quotidien dans la nego »).
+assert.equal(priced(0.999).makeOffer(fresh(),{salary:50,share:1}).automatic,true);
+assert.equal(priced(0.999).makeOffer(fresh(),{salary:25,share:2}).automatic,true,"0,65 × 0,5 + 0,35 × 2 = 1,025");
+assert.equal(priced(0.999).makeOffer(fresh(),{salary:80,share:0.5}).automatic,true,"0,65 × 1,6 + 0,35 × 0,5 = 1,215");
+assert.notEqual(priced(0.999).makeOffer(fresh(),{salary:20,share:5}).automatic,true,"la part compte au plus double");
+assert.deepEqual(priced(0.999).makeOffer(fresh(),{salary:50,share:1.04}).agreed,{salary:50,share:1},"au 0,1 % près");
 
 // Probabilité d'accepter : 95 − 2 × Concession − 0,4 × (Résistance − 50). Résistance = 0,5×35 + 0,25×50 + 0,25×50 = 42,5.
-// Offre 45 / 60 sur 50 / 75 : Concession = 100 × (1 − (0,65 × 0,9 + 0,35 × 0,8)) = 13,5.
-const r90=always(0.999).makeOffer(fresh(),{salary:45,bonus:60});
+// Offre 45 PO / 0,8 % sur 50 PO / 1 % : Concession = 100 × (1 − (0,65 × 0,9 + 0,35 × 0,8)) = 13,5.
+const r90=priced(0.999).makeOffer(fresh(),{salary:45,share:0.8});
 assert.ok(Math.abs(r90.concession-13.5)<1e-9);
 assert.ok(Math.abs(r90.pAccept-(95-27-0.4*(42.5-50)))<1e-9);
-assert.equal(always(0).makeOffer(fresh(),{salary:45,bonus:60}).outcome,"accepted");
+assert.equal(priced(0).makeOffer(fresh(),{salary:45,share:0.8}).outcome,"accepted");
 
-// Refus puis contre-proposition (D100 = 100 aux deux jets) : jamais sous l'offre du joueur.
+// Refus puis contre-proposition (D100 = 100 aux deux jets) : jamais sous l'offre du joueur ; la composante offerte
+// au-dessus de sa demande est gardée, l'autre remonte moins haut que sa demande.
 const cc=fresh();
-const counter=always(0.999).makeOffer(cc,{salary:80,bonus:30});
+const counter=priced(0.999).makeOffer(cc,{salary:60,share:0.2});
 assert.equal(counter.outcome,"counter");
-assert.ok(counter.counter.salary>=80,"composante déjà généreuse conservée");
-assert.ok(counter.counter.bonus>=30&&counter.counter.bonus<=75);
+assert.equal(counter.counter.salary,60,"composante déjà généreuse conservée");
+assert.ok(counter.counter.share>0.2&&counter.counter.share<1,"la part remonte, moins haut que sa demande");
+assert.ok(Math.abs(counter.counter.share*10-Math.round(counter.counter.share*10))<1e-9,"au 0,1 % près");
+const high=priced(0.999).makeOffer(fresh(),{salary:30,share:1.5});
+assert.equal(high.counter.share,1.5);
+assert.ok(high.counter.salary>30&&high.counter.salary<50,"une grosse part : un salaire plus bas que sa demande");
 // Règle anti-spam : pas d'offre inférieure à l'offre refusée, composante par composante.
-assert.equal(always(0.999).makeOffer(cc,{salary:79,bonus:200}).outcome,"invalid");
+assert.equal(priced(0.999).makeOffer(cc,{salary:59,share:5}).outcome,"invalid");
 // Accepter la contre-proposition courante.
-const deal=always(0.999).makeOffer(cc,{salary:cc.negotiation.salary,bonus:cc.negotiation.bonus});
+const deal=priced(0.999).makeOffer(cc,{salary:cc.negotiation.salary,share:cc.negotiation.share});
 assert.equal(deal.outcome,"accepted");
 
 // Départ après un refus : 5 + 1,5 × Concession + 0,10 × Prétentions + 0,10 × Volonté, borné à 5–95 (réglage Idan).
-const quitCheck=always(0.999).makeOffer(fresh(),{salary:45,bonus:60});
+const quitCheck=priced(0.999).makeOffer(fresh(),{salary:45,share:0.8});
 assert.ok(Math.abs(quitCheck.pQuit-(5+1.5*13.5+3.5+5))<1e-9);
-assert.equal(always(0.999).makeOffer(fresh(),{salary:1,bonus:1}).pQuit,95,"plafond 95 %");
+assert.equal(priced(0.999).makeOffer(fresh(),{salary:1,share:0.1}).pQuit,95,"plafond 95 %");
 
 // Départ après un refus : jet d'acceptation raté (100), puis jet de départ réussi (1).
 const quitter=createTavernRules({random:scripted([0.999,0]),reference});
 const s3=createCampaignRules({generator,tavern:quitter,reference}).createCampaign({captain,squad});
 const target=s3.tavern.candidates[0].mercenary.id;
-const gone=createCampaignRules({generator,tavern:quitter,reference}).offerToCandidate(s3,target,{salary:1,bonus:1});
+const gone=createCampaignRules({generator,tavern:quitter,reference}).offerToCandidate(s3,target,{salary:1,share:0.1});
 assert.equal(gone.outcome,"left");
 assert.equal(s3.tavern.candidates.length,4,"la place sera remplie le lendemain matin");
 
@@ -158,7 +171,7 @@ const s4=stable.createCampaign({captain,squad});
 const pick=s4.tavern.candidates[0];
 assert.equal(stable.signCandidate(s4,pick.mercenary.id).ok,false,"pas d'accord");
 const n=tavern.negotiationState(pick);
-stable.offerToCandidate(s4,pick.mercenary.id,{salary:n.salary,bonus:n.bonus});
+stable.offerToCandidate(s4,pick.mercenary.id,{salary:n.salary,share:n.share});
 // Dortoir (Idan, 2026-10-24) : le capitaine ne prend pas de place (l'intendant, si : Idan, 2026-12-01) ; un ogre en prend deux,
 // un halfling, un gobelin ou un gnome une demi, tout autre mercenaire une.
 const placesOf=people=>stable.dormitoryPlaces({people});
@@ -182,7 +195,7 @@ s4.company.intendantId=null;
 s4.company.camp.dormitoryCapacity=40;
 const signed=stable.signCandidate(s4,pick.mercenary.id);
 assert.equal(signed.ok,true);
-assert.deepEqual(signed.mercenary.contract,{dailySalary:n.salary,missionBonus:n.bonus,signedDay:1,joinDay:2},"il rejoint la compagnie le lendemain matin");
+assert.deepEqual(signed.mercenary.contract,{dailySalary:n.salary,missionShare:n.share,signedDay:1,joinDay:2},"il rejoint la compagnie le lendemain matin");
 assert.equal(s4.company.roster.length,4);
 assert.equal(s4.tavern.candidates.length,4);
 
@@ -191,7 +204,7 @@ const {serializeCampaign,restoreCampaign}=require("../game-core/campaign.js");
 const s6=stable.createCampaign({captain,squad});
 s6.company.intendantId=squad[1].id;
 const kept=s6.tavern.candidates[0];
-stable.offerToCandidate(s6,kept.mercenary.id,{salary:1,bonus:1});
+stable.offerToCandidate(s6,kept.mercenary.id,{salary:1,share:0.1});
 stable.advanceTime(s6,2);
 const saved=serializeCampaign(s6,{tavernLog:[{message:"test"}]});
 const loaded=restoreCampaign(saved);
@@ -205,7 +218,7 @@ assert.ok(saved.length<JSON.stringify(s6).length/3.5,"sauvegarde au moins 3,5 fo
 assert.deepEqual(loaded.extra,{tavernLog:[{message:"test"}]});
 assert.equal(stable.intendantOf(loaded.state).id,squad[1].id);
 const reloaded=tavern.findCandidate(loaded.state.tavern,kept.mercenary.id);
-assert.deepEqual(reloaded.negotiation.refused,{salary:1,bonus:1},"négociation conservée");
+assert.deepEqual(reloaded.negotiation.refused,{salary:1,share:0.1},"négociation conservée");
 stable.advanceTime(loaded.state,1);
 assert.equal(loaded.state.day,4);
 const loadedIds=new Set([...loaded.state.company.roster,...loaded.state.tavern.candidates.map(c=>c.mercenary)].map(m=>m.id));
@@ -218,8 +231,8 @@ assert.equal(restoreCampaign(JSON.stringify({format:"mercenaires-save",version:1
 // Fin de mission appliquée à la compagnie (10-mission-time §7 et §8, décisions Idan du 2026-10-03).
 const s7=stable.createCampaign({captain,squad});
 const [cap,vet,rookie]=s7.company.roster;
-rookie.contract={dailySalary:20,missionBonus:60,signedDay:1};
-vet.contract={dailySalary:30,missionBonus:90,signedDay:1};
+rookie.contract={dailySalary:20,missionShare:1.2,signedDay:1};
+vet.contract={dailySalary:30,missionShare:1.8,signedDay:1};
 s7.company.intendantId=vet.id;
 const goldBefore=s7.company.gold;
 const report=stable.applyMissionAftermath(s7,{captainDead:false,results:[
@@ -233,8 +246,8 @@ assert.equal(s7.company.intendantId,null,"un Intendant mort n'est plus Intendant
 assert.deepEqual(report.deaths.map(m=>m.id),[vet.id]);
 assert.deepEqual(cap.recovery,{kind:"wounded",daysLeft:20,sinceDay:1});
 assert.deepEqual(rookie.recovery,{kind:"fatigued",daysLeft:2,sinceDay:1});
-assert.equal(report.bonusPaid,60,"seul le survivant sous contrat touche sa prime");
-assert.equal(s7.company.gold,goldBefore-60);
+assert.deepEqual(report.shares.map(s=>[s.id,s.share]),[[rookie.id,1.2]],"seul le survivant sous contrat a sa part du butin");
+assert.equal(s7.company.gold,goldBefore,"versée au retour, sur ce que rapporte la mission");
 assert.equal(report.gameOver,false);
 // Partir fatigué (Idan, 2026-11-10) : un fatigué peut partir en mission, un blessé non.
 assert.equal(stable.isAvailable(rookie),true,"un fatigué peut partir");
@@ -251,15 +264,16 @@ assert.equal(stable.isAvailable(cap),true,"guéri après 20 jours");
 const restored=restoreCampaign(serializeCampaign(s7));
 assert.equal(restored.ok,true,"l'indisponibilité se sauvegarde");
 
-// La prime ne fait pas passer l'or sous 0 : la part impayée est une dette envers lui (Idan, 2026-11-10 ; tests/debts.test.js) ;
-// la mort du capitaine met fin à la partie.
+// La part du butin ne fait pas passer l'or sous 0 : l'impayé est une dette envers lui (Idan, 2026-11-10 ;
+// tests/debts.test.js) ; la mort du capitaine met fin à la partie.
 const s8=stable.createCampaign({captain,squad});
 const paid=s8.company.roster[1];
-paid.contract={dailySalary:10,missionBonus:s8.company.gold+50,signedDay:1};
+paid.contract={dailySalary:10,missionShare:2,signedDay:1};
 const end=stable.applyMissionAftermath(s8,{captainDead:true,results:[
   {id:s8.company.captainId,dead:true,wounded:false},
   {id:paid.id,dead:false,wounded:false,fatigueDays:5}
 ]});
+stable.payShares(s8,end.shares,(s8.company.gold+50)*50);
 assert.equal(s8.company.gold,0);
 assert.deepEqual(s8.company.debts.map(d=>[d.id,d.amount,d.bonus]),[[paid.id,50,50]]);
 assert.equal(end.gameOver,true);
@@ -270,7 +284,7 @@ const s9=stable.createCampaign({captain,squad:[5,6,7].map(id=>generator.createMe
 const [boss,...crew]=s9.company.roster;
 assert.equal(boss.contract,undefined,"le capitaine n'a pas de contrat");
 for(const m of crew){
-  assert.deepEqual(m.contract,{dailySalary:m.salary,missionBonus:tavern.missionBonusDemand(m),signedDay:1,initial:true},"contrat aux conditions demandées");
+  assert.deepEqual(m.contract,{dailySalary:m.salary,missionShare:tavern.missionShareDemand(m),signedDay:1,initial:true},"contrat aux conditions demandées");
 }
 const daily=crew.reduce((sum,m)=>sum+m.salary,0);
 assert.equal(stable.payroll(s9),daily);
@@ -376,10 +390,10 @@ assert.equal(tavern.negotiationResistance(merc()),42.5);
 assert.equal(tavern.negotiationResistance(merc(),100),17.5);
 assert.equal(tavern.negotiationResistance(merc(),-100),67.5);
 assert.equal(tavern.negotiationResistance(merc({salaryPretension:0,stats:{}}),100),0,"plancher 0");
-// Offre 45 / 60 : concession 13,5, pAccept = 95 − 27 − 0,4 × (résistance − 50).
-const warm=always(0.999).makeOffer(fresh(),{salary:45,bonus:60},{affinity:56});
-const cold=always(0.999).makeOffer(fresh(),{salary:45,bonus:60},{affinity:-71});
-const neutral=always(0.999).makeOffer(fresh(),{salary:45,bonus:60});
+// Offre 45 PO / 0,8 % : concession 13,5, pAccept = 95 − 27 − 0,4 × (résistance − 50).
+const warm=priced(0.999).makeOffer(fresh(),{salary:45,share:0.8},{affinity:56});
+const cold=priced(0.999).makeOffer(fresh(),{salary:45,share:0.8},{affinity:-71});
+const neutral=priced(0.999).makeOffer(fresh(),{salary:45,share:0.8});
 assert.ok(Math.abs(warm.pAccept-(68-0.4*(42.5-14-50)))<1e-9);
 assert.ok(warm.pAccept>neutral.pAccept&&neutral.pAccept>cold.pAccept,"une bonne affinité facilite l'accord");
 
@@ -391,7 +405,7 @@ const withBonds=createCampaignRules({generator,tavern:always(0.999),reference,af
 const sA=withBonds.createCampaign({captain,squad:[2,3].map(id=>generator.createMercenary({id:id+500,captain}))});
 const bondTarget=sA.tavern.candidates[0];
 const expected=bonds.memberAffinity(captain,bondTarget.mercenary).total;
-const offerA=withBonds.offerToCandidate(sA,bondTarget.mercenary.id,{salary:Math.ceil(bondTarget.mercenary.salary*0.9),bonus:Math.ceil(tavern.missionBonusDemand(bondTarget.mercenary)*0.9)});
+const offerA=withBonds.offerToCandidate(sA,bondTarget.mercenary.id,{salary:Math.ceil(bondTarget.mercenary.salary*0.9),share:tavern.missionShareDemand(bondTarget.mercenary)});
 const resistanceA=tavern.negotiationResistance(bondTarget.mercenary,expected);
 assert.ok(Math.abs(offerA.pAccept-Math.max(5,Math.min(95,95-2*offerA.concession-0.4*(resistanceA-50))))<1e-9,"pAccept calculé avec l'affinité");
 

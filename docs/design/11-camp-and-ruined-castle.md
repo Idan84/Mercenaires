@@ -237,7 +237,8 @@ d'où les candidats qui traînent longtemps à la taverne faute de succès.
   perdre**. Ni aura de capitaine ni de lieutenant. Un fatigué se bat à 80 % (doc 10 §5). Après 60 tours, le tavernier
   les sépare : le plus frais (PV restants) gagne.
 - **Après** : les deux gagnent **l'XP de combat** ; **le perdant fait un jet de blessure** (sans jet de mort ; évité, il
-  est fatigué) ; **le gagnant** n'est ni blessé ni fatigué et gagne **+50 XP d'Intimidation**. Ni prime ni réputation.
+  est fatigué) ; **le gagnant** n'est ni blessé ni fatigué et gagne **+50 XP d'Intimidation**. Ni part du butin ni
+  réputation.
 - **Pas regardée**, elle a lieu quand même avant le lendemain, en coulisses, sans pari.
 
 ### Renseignements sur les missions
@@ -358,10 +359,18 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   l'intendant ne comptent pas dans les 10, ni les prisonniers du Cachot (Idan, 2026-12-27) ; les lieutenants, oui. Si
   l'effectif baisse, il garde son grade, mais on n'en nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
   intendant (à confirmer).
-- **Promotion** : il accepte forcément, mais demande **salaire × (1 + Intelligence / 100)** ; **la prime de mission ne
-  bouge pas**. On négocie comme avec une recrue (doc 14 §9, salaire seul), sans offrir moins que son salaire actuel ; là
-  où une recrue partirait, il reste mais **refuse définitivement** le poste. Affinité : **+10** promu, **−10** s'il
-  refuse.
+- **Promotion** : il accepte forcément, mais demande **son salaire actuel × (1 + Intelligence / 100)** ; **sa part du
+  butin ne bouge pas**. On négocie comme avec une recrue (doc 14 §9, salaire seul), sans offrir moins que son salaire
+  actuel ; là où une recrue partirait, il reste mais **refuse définitivement** le poste. Affinité : **+10** promu,
+  **−10** s'il refuse.
+- **Tous les officiers** (Idan, 2027-01-01 : « Tous les officiers, quand ils sont nommés renegocient leur salaires ») :
+  l'intendant, le médecin, le directeur de l'École et les maîtres suivent la même règle à leur nomination (choix de JC :
+  celle du lieutenant) : demande **salaire actuel × (1 + Intelligence / 100)** (pas ce qu'il vaudrait dans l'absolu :
+  « sinon, le ga in sur la nego ne dure pas... »), négociation sur le salaire seul, plancher au salaire actuel, rupture
+  = **refus définitif de ce poste** et **−10** d'affinité (une ligne dans son Historique) ; la part du butin ne bouge
+  pas. Nommé, son salaire est le point de départ de ses prochaines augmentations (doc 09 §6). Un salaire fixe
+  (Cruxor) ne se renégocie pas : nommé tout de suite. Code : `game-core/officer-pay.js` ; textes :
+  `lieutenant-dialogue.json` (`post_pay`).
 - **Aura** : la moitié de celle du capitaine, sur ses propres valeurs : **17,5 % de son Courage + 12,5 % de son
   Charisme**, équipement compris, aux alliés à 10 cases ou moins. Les auras **ne s'additionnent pas** : un allié prend
   la plus forte à portée.
@@ -1307,7 +1316,7 @@ Idan, 2026-11-09 : « On va la faire gladiateur ! »
   celui du défié (grille 3 × 3, 0 à 4 cases) ; **+10** aux alignements mauvais s'il est mis à mort, **+10** aux bons
   s'il est épargné.
 - **Dans tous les cas** : **+150 XP d'Intimidation** et **+50 XP de Charisme** pour le capitaine, l'XP normale du combat
-  pour les deux ; ni prime, ni réputation ; puis fatigue ou blessure de fin de mission, pour les deux.
+  pour les deux ; ni part du butin, ni réputation ; puis fatigue ou blessure de fin de mission, pour les deux.
 - **Après un refus** (apprentissage, échange) : « Défier » est la troisième relance (grisée si l'un des
   deux ne peut pas se battre) et compte comme la relance du jour ; le duel compte comme depuis la fiche (verdict, XP,
   affinité de la compagnie). **Gagné et épargné, il cède** ; **perdu, le refus tient**, sans perte ni gain d'affinité en
@@ -1531,8 +1540,8 @@ Rendu : bible (`a-camp`, un seul bloc ; les anciennes cases `a-artisanat` et `a-
   - **« Une fiche de soldat très mauvais »** : une recrue de niveau 1 tirée normalement, puis **toutes ses valeurs
     divisées par 2** (caractéristiques, compétences, résistances ; « La moitié d'une recrue ») ; il garde **30
     d'Intendance**. PV, mana et réputation suivent ces valeurs.
-  - **10 PO de salaire**, fixe : jamais renégocié ; pas de prime de mission ; **1 % de part du butin**
-    (`part_du_butin`), pour les parts qui remplaceront la prime (doc 09 §6).
+  - **10 PO de salaire**, fixe : jamais renégocié, ni aux augmentations ni à une nomination ; **1 % de part du butin**
+    (`part_du_butin` ; doc 09 §6).
   - **L'aptitude Immortel** et son tag (Idan, 2026-12-24 : « On crée un tag lié à une compétence Immortel. On ajoute
     cette compétence chez Cruxor et le tag qui va avec ») ; doc 03, « Physiologie », et doc 20.
   - **Il réussit tous ses jets de mort en mission**, même relevé en zombie (« Il survit quand même ») : il rentre

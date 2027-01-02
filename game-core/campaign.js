@@ -438,23 +438,6 @@
       return changed;
     }
 
-    // Primes de mission divisées par deux (Idan, 2026-10-25 : « les temps sont durs ») : dans une partie commencée avant,
-    // les contrats signés et les négociations en cours à la Taverne, une seule fois.
-    function ensureHalvedMissionBonuses(state){
-      if(state.company.missionBonusHalved) return false;
-      const half=value=>Math.round((Number(value)||0)/2);
-      for(const m of rosterOf(state)) if(m.contract&&m.contract.missionBonus!=null) m.contract.missionBonus=half(m.contract.missionBonus);
-      for(const candidate of state.tavern?.candidates||[]){
-        const n=candidate.negotiation;
-        if(!n) continue;
-        n.bonus=half(n.bonus);
-        if(n.refused) n.refused.bonus=half(n.refused.bonus);
-        if(n.agreed) n.agreed.bonus=half(n.agreed.bonus);
-      }
-      state.company.missionBonusHalved=true;
-      return true;
-    }
-
     function ensureStartingStock(state){
       const company=state.company;
       const captain=rosterOf(state).find(m=>m.id===company.captainId);
@@ -570,10 +553,10 @@
     }
 
     // L'escouade initiale est sous contrat (décision Idan, 2026-10-04), aux conditions qu'elle demande :
-    // salaire demandé et prime de mission demandée (09-reputation §4 et §6). Le capitaine n'a pas de contrat.
+    // salaire demandé et part du butin demandée (09-reputation §4 et §6). Le capitaine n'a pas de contrat.
     function giveInitialContract(state,mercenary){
       if(mercenary.contract||mercenary.id===state.company.captainId) return false;
-      mercenary.contract={dailySalary:Number(mercenary.salary)||0,missionBonus:tavern.missionBonusDemand(mercenary),signedDay:state.day,initial:true};
+      mercenary.contract={dailySalary:Number(mercenary.salary)||0,missionShare:tavern.missionShareDemand(mercenary),signedDay:state.day,initial:true};
       return true;
     }
 
@@ -704,7 +687,6 @@
             ...generator.createStartingGlovesStock(captain),...generator.createStartingPantsStock(captain),
             ...generator.createStartingRingStock(captain),...generator.createStartingHelmetStock(captain),
             ...(generator.createStartingPotionStock?generator.createStartingPotionStock(captain):[])],
-          missionBonusHalved:true,
           startingArmors:true,
           startingBoots:true,
           startingBelts:true,
@@ -1974,25 +1956,37 @@
       return {ok:true,expedition};
     }
     // Fin du combat : les morts quittent l'expédition, les autres prennent le chemin du retour. La renommée perdue sur un
-    // échec compte tout de suite ; l'or, les objets et les primes attendent le retour. result : missions.outcome(...),
-    // bonuses : [{id, bonus}] dues aux survivants (applyMissionAftermath, deferBonuses).
-    function completeExpeditionCombat(state,expeditionId,{result,bonuses=[]}={}){
+    // échec compte tout de suite ; l'or, les objets et les parts du butin attendent le retour. result : missions.outcome(...),
+    // shares : [{id, share}] les parts des survivants (applyMissionAftermath, report.shares).
+    function completeExpeditionCombat(state,expeditionId,{result,shares=[]}={}){
       const expedition=expeditionsOf(state).find(e=>e.id===expeditionId);
       if(!expedition||!result) return null;
       const roster=new Set(rosterOf(state).map(m=>m.id));
       expedition.memberIds=expedition.memberIds.filter(id=>roster.has(id));
       if(result.renown) state.company.missionRenown=(Number(state.company.missionRenown)||0)+result.renown;
       expedition.pending={victory:result.victory,reward:result.reward,chestGold:result.chestGold,items:[...result.loot,...result.chestItems],
-        chestIds:result.chestItems.map(it=>it.id),bonuses:bonuses.map(b=>({id:b.id,bonus:b.bonus})),mounts:[...(result.mounts||[])]};
+        chestIds:result.chestItems.map(it=>it.id),shares:shares.map(b=>({id:b.id,share:b.share})),mounts:[...(result.mounts||[])]};
       expedition.status="returning";
       expedition.returnDay=state.day+expedition.offer.distance;
       return expedition.memberIds.length?{expedition}:finishExpedition(state,expedition);
     }
-    // Retour au camp : l'or (récompense et coffre) et les objets rejoignent la compagnie, les primes sont versées aux
-    // survivants encore dans la compagnie. Personne ne rentre : rien n'arrive.
+    // Les parts du butin (Idan, 2027-01-01 : elles remplacent la prime ; « Je dirais oui sur tout, y compris la valeur du
+    // butin. Ca peut obliger à le revendre pour avoir de la treso » ; versées aux survivants, « Evidemment ! ») : chacun sa
+    // part, en % de ce que la mission rapporte, sur une même note (au prorata si la caisse ne suffit pas ; debts.js).
+    // shares : [{id, share}] ; gains : les PO de la mission. La part de chacun est dans son livre (ledger.js, « bonus »).
+    function payShares(state,shares,gains){
+      const due=shares.map(s=>({creditor:rosterOf(state).find(m=>m.id===s.id),share:Number(s.share)||0}))
+        .filter(s=>s.creditor).map(s=>({creditor:s.creditor,share:s.share,amount:TavernModule.shareAmount(s.share,gains),kind:"bonus"}))
+        .filter(l=>l.amount>0);
+      const bill=settleBill(state,due);
+      if(ledgerRules) for(const l of bill.lines){ ledgerRules.addDue(l.creditor,"bonus",l.amount,state.day); ledgerRules.addPaid(l.creditor,l.amount-(Number(l.missing)||0),state.day); }
+      return {paid:bill.paid,owed:bill.owed,gains,lines:bill.lines.map(l=>({mercenary:l.creditor,share:l.share,amount:l.amount,owed:Number(l.missing)||0}))};
+    }
+    // Retour au camp : l'or (récompense et coffre) et les objets rejoignent la compagnie, les parts du butin sont versées
+    // aux survivants encore dans la compagnie. Personne ne rentre : rien n'arrive.
     function finishExpedition(state,expedition){
-      const pending=expedition.pending||{},back=expedition.memberIds.length>0,roster=new Set(rosterOf(state).map(m=>m.id));
-      const report={expedition,gold:0,items:0,bonusPaid:0};
+      const pending=expedition.pending||{},back=expedition.memberIds.length>0;
+      const report={expedition,gold:0,items:0,sharePaid:0};
       if(back){
         report.gold=(Number(pending.reward)||0)+(Number(pending.chestGold)||0);
         state.company.gold+=report.gold;
@@ -2001,18 +1995,13 @@
         report.detected=detectChestItems(state,(pending.items||[]).filter(it=>chest.has(it.id)));
         state.company.stock.push(...(pending.items||[]));
         report.items=(pending.items||[]).length;
-        // Les primes des survivants encore là, sur une même note (au prorata si la caisse ne suffit pas ; debts.js).
-        const due=(pending.bonuses||[]).filter(b=>roster.has(b.id)).map(b=>({creditor:rosterOf(state).find(m=>m.id===b.id),amount:b.bonus,kind:"bonus"}));
-        const bill=settleBill(state,due);
-        report.bonusPaid=bill.paid;
-        report.bonusOwed=bill.owed;
-        // Son livre : la récompense, l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; sa prime
-        // (due, et ce qui a été versé).
-        if(ledgerRules){
-          const loot=(pending.items||[]).reduce((s,it)=>s+(Number(itemValues?.value(it))||0),0);
-          ledgerRules.share(rosterOf(state).filter(m=>expedition.memberIds.includes(m.id)),"missions",report.gold+loot,state.day,expedition.sent||expedition.memberIds.length);
-          for(const l of bill.lines){ ledgerRules.addDue(l.creditor,"bonus",l.amount,state.day); ledgerRules.addPaid(l.creditor,l.amount-(Number(l.missing)||0),state.day); }
-        }
+        // Ce que la mission rapporte : la récompense, l'or du coffre et la valeur du butin (item-value.js), coffre compris
+        // après la Détection de l'intendant. Son livre : partagé entre les mercenaires envoyés.
+        const loot=(pending.items||[]).reduce((s,it)=>s+(Number(itemValues?.value(it))||0),0);
+        report.gains=report.gold+loot;
+        if(ledgerRules) ledgerRules.share(rosterOf(state).filter(m=>expedition.memberIds.includes(m.id)),"missions",report.gains,state.day,expedition.sent||expedition.memberIds.length);
+        const paid=payShares(state,pending.shares||[],report.gains);
+        Object.assign(report,{sharePaid:paid.paid,shareOwed:paid.owed,shares:paid.lines});
         // Les montures capturées rentrent avec l'escouade : une place aux Écuries chacune, sinon relâchées.
         if(stableRules&&pending.mounts?.length) report.mounts=stableRules.admit(state,pending.mounts);
       }
@@ -2107,10 +2096,11 @@
       takeBoardOffer(state,offer);
       return {ok:true,expedition,gold:offer.payment};
     }
-    // Retour : chacun tire son sort (rentré, fatigué, blessé), gagne un peu de réputation et touche sa prime ; la
-    // compagnie gagne un peu de renommée.
+    // Retour : chacun tire son sort (rentré, fatigué, blessé) et gagne un peu de réputation ; la compagnie gagne un peu de
+    // renommée. Pas de part du butin (Idan, 2027-01-01 : « pas de prime pour les nouvelles garde du corps... ») : le
+    // paiement du contrat reste à la compagnie.
     function finishBodyguard(state,expedition){
-      const results=[],bonuses=[];
+      const results=[];
       for(const id of expedition.memberIds){
         const m=rosterOf(state).find(x=>x.id===id);
         if(!m) continue;
@@ -2119,20 +2109,15 @@
         if(back.issue==="blesse") m.recovery={kind:"wounded",daysLeft:woundDaysFor(m,back.days,state),sinceDay:state.day};
         const reputation=bodyguard.reputationGain(back.issue);
         addCareerReputation(m,reputation);
-        const bonus=Number(m.contract?.missionBonus)||0;
-        if(bonus>0) bonuses.push({creditor:m,amount:bonus,kind:"bonus"});
         // Les jours de repos réels (dortoir, Bains, Dispensaire, médecin) ; 0 si le dortoir efface la fatigue.
         const days=back.issue==="blesse"?m.recovery.daysLeft:back.issue==="fatigue"?(m.recovery?.daysLeft||0):back.days;
         History.record(m,state.day,"bodyguard",{issue:back.issue,days,client:expedition.offer.client});
-        results.push({mercenary:m,issue:back.issue,days,reputation,bonus});
+        results.push({mercenary:m,issue:back.issue,days,reputation});
       }
-      // Les primes, sur une même note (au prorata si la caisse ne suffit pas ; debts.js).
-      const bill=settleBill(state,bonuses);
-      for(const l of bill.lines){ const r=results.find(x=>x.mercenary===l.creditor); if(r) r.owed=l.missing; }
       const renown=results.length?bodyguard.renownGain():0;
       if(renown) state.company.missionRenown=(Number(state.company.missionRenown)||0)+renown;
       state.expeditions=expeditionsOf(state).filter(e=>e!==expedition);
-      return {expedition,results,bonusPaid:bill.paid,bonusOwed:bill.owed,renown};
+      return {expedition,results,renown};
     }
 
     // AdvanceTime(5) = cinq résolutions successives d'une journée. Seul un nombre entier de jours ≥ 0 est accepté.
@@ -2157,7 +2142,7 @@
       // Au jour J, on organise J+1 (Idan, 2026-11-02 : « on recrute immédiatement, mais on paye le salaire à j+1 et elle
       // peut partir en mission ou faire des actions concrètes à j+1. Seul l'équipement est immédiat ») : il rejoint la
       // compagnie tout de suite (on l'équipe, on planifie sa journée de demain) ; un poste attend le lendemain matin.
-      mercenary.contract={dailySalary:agreed.salary,missionBonus:agreed.bonus,signedDay:state.day,joinDay:state.day+1};
+      mercenary.contract={dailySalary:agreed.salary,missionShare:agreed.share,signedDay:state.day,joinDay:state.day+1};
       rosterOf(state).push(mercenary);
       History.record(mercenary,state.day,"joined",{initial:false});
       // Ses progrès partent de sa signature (progress-history.js).
@@ -2212,9 +2197,8 @@
         const armor=m.items.find(item=>item.itemType==="armor");
         m.equipment={...m.equipment,slots,...(armor?{armorClass:armor.category}:{})};
       }
-      // Sa part du butin (Idan, 2027-01-01 : « Salaire à 10 PO et 1% ! ») : notée pour les parts, qui remplaceront la
-      // prime (doc 09 §6).
-      m.contract={dailySalary:Number(M.salaire)||0,missionBonus:Number(M.prime)||0,missionShare:Number(M.part_du_butin)||0,
+      // Sa part du butin (Idan, 2027-01-01 : « Salaire à 10 PO et 1% ! » ; doc 09 §6).
+      m.contract={dailySalary:Number(M.salaire)||0,missionShare:Number(M.part_du_butin)||0,
         signedDay:state.day,joinDay:state.day,fixedSalary:true};
       rosterOf(state).push(m);
       History.record(m,state.day,"joined",{initial,oldSteward:true});
@@ -2280,12 +2264,12 @@
 
     // Bilan de fin de mission appliqué à la compagnie (10-mission-time §7 et §8, décisions Idan du 2026-10-03) :
     // les morts quittent la compagnie, les blessés et les fatigués deviennent indisponibles,
-    // la prime de mission de chaque survivant sous contrat est payée, et la mort du capitaine met fin à la partie.
-    // aftermath : résultat de MercenairesMissionEnd.resolveMissionEnd. Les participants hors compagnie sont ignorés.
-    // Un bilan déjà appliqué ne crédite pas une seconde fois l'XP, la réputation ni les primes.
+    // la part du butin de chaque survivant sous contrat est notée (report.shares), et la mort du capitaine met fin à la
+    // partie. aftermath : résultat de MercenairesMissionEnd.resolveMissionEnd. Les participants hors compagnie sont ignorés.
+    // Un bilan déjà appliqué ne crédite pas une seconde fois l'XP ni la réputation.
+    // Les parts sont versées au retour de l'escouade, sur ce que la mission rapporte (completeExpeditionCombat, puis
+    // finishExpedition ; doc 17) ; une mission sans expédition ne rapporte rien.
     const appliedAftermaths=new WeakMap();
-    // options.deferBonuses : les primes ne sont pas versées tout de suite (report.bonusesDue) ; une expédition les verse au
-    // retour de l'escouade (doc 17).
     // Nos montures en fin de mission (Idan, 2026-11-07 : « elle a la même fiche qu'un mercenaire ») : results de
     // resolveMissionEnd ; leur repos se compte comme celui de nos mercenaires (Dispensaire, médecin, bains chauds).
     // Renommer un mercenaire librement (Idan, 2026-11-07 : « renommer un mercenaire ou un animal librement »).
@@ -2307,11 +2291,11 @@
         fatigueDays:days=>fatigueDaysFor(days,state,{dormitory:false}),
         learn:(sheet,progress)=>progression?progression.apply(sheet,progression.gains(progress,sheet,{stars})):[]}):null;
     }
-    // options.duel : le Défi du capitaine (applyDuel) — ni prime, ni réputation, ni « retour de mission » dans l'historique.
+    // options.duel : le Défi du capitaine (applyDuel) — ni part, ni réputation, ni « retour de mission » dans l'historique.
     function applyMissionAftermath(state,aftermath,options={}){
       if(appliedAftermaths.has(aftermath)) return appliedAftermaths.get(aftermath);
       const duel=Boolean(options.duel);
-      const report={deaths:[],wounded:[],fatigued:[],bonuses:[],bonusPaid:0,bonusesDue:[],gameOver:false,progression:[],heritage:[]};
+      const report={deaths:[],wounded:[],fatigued:[],shares:[],gameOver:false,progression:[],heritage:[]};
       // Classement du début de mission : les morts d'une même mission sont pondérés sur ce même classement,
       // quel que soit l'ordre des résultats (Idan, 2026-10-20).
       const renownBefore=companyRenown(state);
@@ -2382,18 +2366,10 @@
         // (un duel s'écrit à part).
         if(!duel) History.recordMission(mercenary,state.day,{progress:result.progress,wounded:result.wounded,days,
           nearDeath:result.death&&!result.dead?Number(result.death.p)||0:0});
-        // §8 — La prime de mission individuelle n'est payée que si le mercenaire revient ; pas à celui qui a fui hors de
-        // la carte (Idan, 2026-10-24, doc 17 §8).
-        const bonus=result.offMap||duel?0:Number(mercenary.contract?.missionBonus)||0;
-        if(bonus>0&&options.deferBonuses) report.bonusesDue.push({id:mercenary.id,mercenary,bonus});
-        else if(bonus>0) report.bonuses.push({mercenary,bonus});
-      }
-      // Les primes, sur une même note (au prorata si la caisse ne suffit pas ; debts.js) : la part impayée est due.
-      if(report.bonuses.length){
-        const bill=settleBill(state,report.bonuses.map(b=>({creditor:b.mercenary,amount:b.bonus,kind:"bonus"})));
-        report.bonusPaid=bill.paid;
-        report.bonusOwed=bill.owed;
-        report.bonuses=report.bonuses.map((b,i)=>({...b,owed:bill.lines[i]?.missing||0}));
+        // §8 — La part du butin n'est due qu'au survivant ; pas à celui qui a fui hors de la carte (Idan, 2026-10-24,
+        // doc 17 §8).
+        const share=result.offMap||duel?0:TavernModule.contractShare(mercenary);
+        if(share>0) report.shares.push({id:mercenary.id,mercenary,share});
       }
       if(aftermath.captainDead){
         state.gameOver={day:state.day,reason:"captain-dead"};
@@ -2435,7 +2411,7 @@
       departScheduled,
       canAdvanceDay,
       departExpedition,cancelExpedition,LEADER_REASON,canLead,needsLeader,
-      completeExpeditionCombat,
+      completeExpeditionCombat,payShares,
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,placesAt,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
@@ -2472,7 +2448,6 @@
       ensureAvatars,
       ensureRenamedNames,
       ensureStartingStock,
-      ensureHalvedMissionBonuses,
       ensureTwoHandedGrips,
       ensureOneHandedStyle,
       ensureArmorPorts,

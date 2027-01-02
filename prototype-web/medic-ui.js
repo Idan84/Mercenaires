@@ -80,8 +80,11 @@ function openMedicAnswer(m,result){
 function offerMedicPost(id){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(id));
   if(!m) return;
-  const result=medicRules().offer(game.campaign,m.id);
-  if(!result.ok) return;
+  // Il renégocie son salaire (lieutenant-ui.js, openPostTalk) ; un salaire fixe (Cruxor) : nommé tout de suite.
+  const talk=openPostTalk(m.id,"medic");
+  if(!talk.fixed) return;
+  const result=talk.result;
+  if(!result?.ok) return;
   saveGame();
   renderGame();
   openMedicAnswer(m,result);

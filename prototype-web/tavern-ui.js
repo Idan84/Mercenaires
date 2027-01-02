@@ -68,7 +68,7 @@ function renderCompanyMeta(){
 }
 
 // Écran Recruter (Idan, 2026-10-21) : portrait en pied, nom, peuple, culture, réputation et jours de présence ;
-// le reste (salaire, prime, affinité) se découvre en parlant au candidat.
+// le reste (salaire, part du butin, affinité) se découvre en parlant au candidat.
 function presenceText(candidate){
   const days=Math.max(0,(Number(game.campaign?.day)||0)-(Number(candidate.arrivedDay)||0));
   const female=isFemale(candidate.mercenary);
@@ -366,14 +366,14 @@ function recruitWeapons(m,ranged){
 }
 // Sa fiche (Idan, 2026-11-22 : « reprendre le contenu de la fiche au survol, d'ajouter son portrait, une boite de
 // dialogue ») : ce qu'on ne sait pas encore est un « ? » ; on connaît ses origines et sa réputation, le reste vient des
-// réponses (doc 14 §6 bis). Le salaire et la prime suivent la négociation (sa demande, puis ses contre-propositions).
+// réponses (doc 14 §6 bis). Le salaire et la part du butin suivent la négociation (sa demande, puis ses contre-propositions).
 function recruitCardOptions(candidate){
   const d=recruitDialogue(),k=d.known(candidate),n=tavernRules().negotiationState(candidate),terms=n.agreed||n;
   const unknown=new Set(["mount"]),title=d.shownTitle(k),shown=d.shownTags?.(k)||null;
   if(!shown) unknown.add("tags");
   if(title==null) unknown.add("title");
   if(k.affinity==null) unknown.add("affinity");
-  if(!k.salary){ unknown.add("salary"); unknown.add("bonus"); }
+  if(!k.salary){ unknown.add("salary"); unknown.add("share"); }
   for(const key of ["armor","magic"]) if(!k.asked[key]) unknown.add(key);
   // Les cases Set 1 et Set 2 : chacune se dévoile à la question sur la sorte de son arme (recruitWeapons) ; un set vide, dès
   // qu'il a répondu n'avoir rien de l'une des deux sortes.
@@ -381,7 +381,7 @@ function recruitCardOptions(candidate){
   const askedKind=ranged=>Boolean(k.asked[ranged?"set2":"set1"]);
   const none=[false,true].some(ranged=>askedKind(ranged)&&!recruitWeapons(candidate.mercenary,ranged).length);
   gear.sets.forEach((names,i)=>{ if(names.length?!askedKind(kinds[i]):!none) unknown.add("set"+(i+1)); });
-  return {unknown,salary:terms.salary,bonus:terms.bonus,title,affinityWord:k.affinity!=null?d.affinityWord(k.affinity):null,
+  return {unknown,salary:terms.salary,share:terms.share,title,affinityWord:k.affinity!=null?d.affinityWord(k.affinity):null,
     knownTags:shown?shown.names:null,tagSource:shown?d.tagSourceLabel(shown.source,candidate.mercenary):null};
 }
 
@@ -527,13 +527,13 @@ function recruitTalkChoice(key){
     if(!d.aboutLeft(k).length) t.mode="choices";
     saveGame();
   }else if(key==="salary"){
-    t.lines.push({who:"you",text:d.questions.salary},{who:"merc",text:d.line("salary",m,{salaire:fmt(n.salary),prime:fmt(n.bonus)})});
+    t.lines.push({who:"you",text:d.questions.salary},{who:"merc",text:d.line("salary",m,{salaire:fmt(n.salary),part:shareText(n.share)})});
     k.salary=true;
     saveGame();
   }else if(key==="sign"){
     // Signer, c'est accepter les conditions sur la table : acceptation garantie (doc 14 §9).
-    const terms=n.agreed||{salary:n.salary,bonus:n.bonus};
-    t.lines.push({who:"you",text:d.line("sign",m,{salaire:fmt(terms.salary),prime:fmt(terms.bonus)})});
+    const terms=n.agreed||{salary:n.salary,share:n.share};
+    t.lines.push({who:"you",text:d.line("sign",m,{salaire:fmt(terms.salary),part:shareText(terms.share)})});
     if(!n.agreed) campaignRules().offerToCandidate(game.campaign,t.id,terms);
     finishRecruitment();
     return;
@@ -543,36 +543,44 @@ function recruitTalkChoice(key){
 
 // La négociation dans le plateau des boutons (Idan, 2026-11-26 : « La partie négociation du salaire. Tu me fais une première
 // version », puis « On garde seulement les flèches simples. On aligne la pointe des flèches simples entre les deux boutons à
-// droite. On vire tout ce qui est sous chaque montant ») : le salaire journalier et la prime de mission côte à côte, chacun
+// droite. On vire tout ce qui est sous chaque montant ») : le salaire journalier et la part du butin côte à côte, chacun
 // dans un champ au cadre doré sur le velours brun (le cadre doré de la charte), entre les flèches dorées du kit dans les
-// ronds de la croix de la boîte (1 PO) ; à droite, Proposer et Retour, les boutons des réponses. Après un refus, l'offre
-// refusée est le plancher (doc 14 §9, règle anti-spam) : la flèche vers le bas s'éteint là. Les règles restent celles de
-// tavern.js (makeOffer) ; une offre acceptée signe aussitôt (finishRecruitment).
+// ronds de la croix de la boîte (1 PO ; 0,1 % pour la part, Idan, 2027-01-01 : « Elles se négocient au 0.1% prêt à partir
+// de 0.1 ») ; à droite, Proposer et Retour, les boutons des réponses. Après un refus, l'offre refusée est le plancher
+// (doc 14 §9, règle anti-spam) : la flèche vers le bas s'éteint là. Les règles restent celles de tavern.js (makeOffer) ;
+// une offre acceptée signe aussitôt (finishRecruitment).
 function renderRecruitOffer(n){
-  const step=(dir,label)=>`<button type="button" class="offer-step offer-step--${dir}" data-offer-step="${dir==="down"?-1:1}" aria-label="1 PO ${label}"></button>`;
-  const amount=(key,label,value,floor)=>`<div class="offer-amount" data-offer="${key}" data-floor="${floor}">
+  const {SHARE_STEP,SHARE_MIN}=MercenairesTavern;
+  const step=(dir,label,unit)=>`<button type="button" class="offer-step offer-step--${dir}" data-offer-step="${dir==="down"?-1:1}" aria-label="${unit} ${label}"></button>`;
+  const amount=(key,label,value,floor,{size=1,unit="PO",picto=true}={})=>`<div class="offer-amount" data-offer="${key}" data-floor="${floor}" data-step-size="${size}">
       <span class="offer-label">${label}</span>
-      <div class="offer-stepper">${step("down","de moins")}<label class="offer-field"><img src="assets/hud/picto-or.webp" alt=""><input id="recruit-offer-${key}" type="number" inputmode="numeric" min="${floor}" step="1" value="${value}" aria-label="${label}"><span>PO</span></label>${step("up","de plus")}</div>
+      <div class="offer-stepper">${step("down","de moins",size===1?"1 "+unit:MercenairesRecruitDialogue.shareText(size))}<label class="offer-field">${picto?'<img src="assets/hud/picto-or.webp" alt="">':""}${size===1?`<input id="recruit-offer-${key}" type="number" inputmode="numeric" min="${floor}" step="1" value="${value}" aria-label="${label}">`:`<input id="recruit-offer-${key}" type="text" inputmode="decimal" value="${MercenairesRecruitDialogue.shareNumber(value)}" aria-label="${label}">`}<span>${unit}</span></label>${step("up","de plus",size===1?"1 "+unit:MercenairesRecruitDialogue.shareText(size))}</div>
     </div>`;
   return `<form id="recruit-offer" class="offer-contract">
     ${amount("salary",MercenairesRecruitDialogue.dailySalary,n.salary,n.refused?.salary||0)}
-    ${amount("bonus","Prime de mission",n.bonus,n.refused?.bonus||0)}
+    ${amount("share",MercenairesRecruitDialogue.lootShare,n.share,n.refused?.share||SHARE_MIN,{size:SHARE_STEP,unit:"%",picto:false})}
     <ol class="talk-options offer-actions">
       <li><button type="submit"><span class="talk-choice">Proposer</span></button></li>
       <li><button type="button" data-offer-back><span class="talk-choice">Retour</span></button></li>
     </ol>
   </form>`;
 }
+// La valeur d'un champ, à son pas (1 PO, ou 0,1 % ; tavern.js, roundShare). La part s'écrit à la française (« 0,7 ») :
+// un champ texte, parce qu'un champ nombre l'affiche « 0.7 » selon le navigateur ; le point reste accepté à la saisie.
+function offerBoxValue(box,value=box.querySelector("input").value){
+  const size=Number(box.dataset.stepSize)||1;
+  return size===1?Math.max(0,Math.round(Number(value)||0)):MercenairesTavern.roundShare(String(value).replace(",","."));
+}
 // La flèche vers le bas éteinte au plancher.
 function syncRecruitOffer(){
-  for(const box of document.querySelectorAll("#recruit-offer .offer-amount")){
-    const value=Math.max(0,Math.round(Number(box.querySelector("input").value)||0));
-    box.querySelector(".offer-step--down").disabled=value<=(Number(box.dataset.floor)||0);
-  }
+  for(const box of document.querySelectorAll("#recruit-offer .offer-amount"))
+    box.querySelector(".offer-step--down").disabled=offerBoxValue(box)<=(Number(box.dataset.floor)||0)+1e-9;
 }
 function stepRecruitOffer(button){
   const box=button.closest(".offer-amount"),input=box.querySelector("input"),floor=Number(box.dataset.floor)||0;
-  input.value=Math.max(floor,Math.round(Number(input.value)||0)+Number(button.dataset.offerStep));
+  const size=Number(box.dataset.stepSize)||1;
+  const value=Math.max(floor,offerBoxValue(box,offerBoxValue(box)+size*Number(button.dataset.offerStep)));
+  input.value=size===1?value:MercenairesRecruitDialogue.shareNumber(value);
   syncRecruitOffer();
 }
 
@@ -580,8 +588,8 @@ function submitRecruitOffer(){
   const t=game.recruitTalk;
   if(!t) return;
   const d=recruitDialogue(),m=t.mercenary;
-  const offer={salary:Number($("recruit-offer-salary").value),bonus:Number($("recruit-offer-bonus").value)};
-  t.lines.push({who:"you",text:d.line("offer",m,{salaire:fmt(offer.salary),prime:fmt(offer.bonus)})});
+  const offer={salary:Number($("recruit-offer-salary").value),share:offerBoxValue(document.querySelector('#recruit-offer [data-offer="share"]'))};
+  t.lines.push({who:"you",text:d.line("offer",m,{salaire:fmt(offer.salary),part:shareText(offer.share)})});
   const result=campaignRules().offerToCandidate(game.campaign,t.id,offer);
   t.round+=1;
   t.mode="choices";
@@ -591,10 +599,10 @@ function submitRecruitOffer(){
   }
   if(result.outcome==="invalid"){
     t.lines.push(result.floor
-      ?{who:"merc",text:d.line("floor",m,{salaire:fmt(result.floor.salary),prime:fmt(result.floor.bonus)})}
+      ?{who:"merc",text:d.line("floor",m,{salaire:fmt(result.floor.salary),part:shareText(result.floor.share)})}
       :{who:"note",text:result.reason});
   }else if(result.outcome==="counter"){
-    t.lines.push({who:"merc",text:d.line("counter",m,{salaire:fmt(result.counter.salary),prime:fmt(result.counter.bonus)},t.round)});
+    t.lines.push({who:"merc",text:d.line("counter",m,{salaire:fmt(result.counter.salary),part:shareText(result.counter.share)},t.round)});
   }else if(result.outcome==="left"){
     // Il renverse la table (Idan, 2026-10-21) : le pop-up du départ, qui ferme la discussion (Idan, 2026-11-26).
     const said=d.line("left",m);
@@ -643,7 +651,7 @@ function openRecruitWelcome(m,said){
   const contract=m.contract||{};
   const host=$("recruit-welcome-card");
   host.innerHTML=renderWelcomeCard(m,{line:said,join:recruitDialogue().line("welcome",m),
-    salary:Number(contract.dailySalary)||0,bonus:Number(contract.missionBonus)||0});
+    salary:Number(contract.dailySalary)||0,share:Number(contract.missionShare)||0});
   const card=host.querySelector(".hover-card");
   if(card&&typeof fitHoverCard==="function") requestAnimationFrame(()=>fitHoverCard(card));
   $("recruit-talk-dialog").close();

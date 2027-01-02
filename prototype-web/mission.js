@@ -898,11 +898,11 @@ function missionFatiguePercent(){
 // puis « comme premier tag, celui de la mission ! », les rôles, « Autres rôles » ; depuis le 2026-11-22 : les tags les
 // plus portés, doc 20 —, la galerie et ses flèches : « la
 // scroll bar : je ferais bien un bouton js pour descendre ») ; à droite, l'escouade (le compte, la croix pour retirer, les
-// fatigués, les primes, « Partir demain »). Seuls ceux qui peuvent partir sont dans la galerie : « tous ceux qui peuvent
+// fatigués, les parts du butin, « Partir demain »). Seuls ceux qui peuvent partir sont dans la galerie : « tous ceux qui peuvent
 // pas partir en mission sont déjà filtrés (blessés, autres missions…). Les fatigués sont là bien entendu » ; pas de picto
 // de combat (« on va le virer / refaire »). Un clic sur le portrait l'ajoute, sur le nom ouvre la fiche complète.
 // Mission Test : exactement 3 personnages. Contrat de la Taverne (doc 17) : de 1 à 20 mercenaires, au choix du joueur,
-// avec le coût des primes s'ils reviennent tous.
+// avec les parts du butin promises s'ils reviennent tous.
 function openMissionSelection(contract=null){
   // Garde du corps (Idan, 2026-10-25) : exactement le nombre demandé, du niveau de réputation demandé.
   if(contract&&contract.kind==="bodyguard") return openBodyguardSelection(contract);
@@ -1339,11 +1339,11 @@ function updateMissionSelectionCount(event){
       +`<small>${[still?still+" encore fatigué"+(still>1?"s":"")+" au combat (−"+missionFatiguePercent()+" %)":"",rested?rested+" reposé"+(rested>1?"s":"")+" à l’arrivée":""].filter(Boolean).join(", ")}</small></span>`;
     fatigue.hidden=false;
   }else fatigue.hidden=true;
-  // Primes de mission versées au retour (doc 09 §6) : le joueur pèse ce que coûte une grosse escouade.
-  const bonus=chosen.reduce((sum,c)=>sum+(Number(c?.contract?.missionBonus)||0),0);
-  const amount=typeof goldAmount==="function"?goldAmount(bonus):fmt(bonus);
+  // Les parts du butin versées au retour (doc 09 §6 ; Idan, 2027-01-01 : elles remplacent les primes) : le joueur pèse ce
+  // que coûte une grosse escouade.
+  const share=chosen.reduce((sum,c)=>sum+(Number(c?.contract?.missionShare)||0),0);
   $("mission-select-cost").innerHTML=(contract||bodyguard)&&ids.length
-    ?`<img src="assets/hud/picto-or.webp" alt=""><span><b>${bonus?amount+" PO":"Aucune prime"}</b><small>${bonus?"Primes au retour":"au retour"}</small></span>`
+    ?`<img src="assets/hud/picto-or.webp" alt=""><span><b>${shareText(share)}</b><small>Parts du butin</small></span>`
     :"";
 }
 
@@ -1637,7 +1637,7 @@ function retreatMissionExpedition(){
   const m=game.mission;
   if(!["deploy","scout"].includes(m?.phase)||!m.expeditionId||!game.campaign) return;
   const result={...missionRules().outcome(m.contract,{victory:false}),retreat:true,mounts:[]};
-  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,bonuses:[]});
+  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,shares:[]});
   m.over=true;m.winner="retreat";m.phase="player";m.deploySelected=null;
   const days=m.contract.distance;
   const text="L’escouade rebrousse chemin : le contrat est perdu, sans combat ni mort, et la renommée de la compagnie baisse ("
@@ -2417,7 +2417,7 @@ function checkMissionEnd(){
 
 // Fin de mission V1 (10-mission-time-and-unavailability.md §7) : seule votre équipe passe la chaîne
 // mort → blessure → fatigue. Le bilan est appliqué à la compagnie (morts définitives, indisponibilités,
-// primes de mission, Game Over si le capitaine meurt), puis la partie est sauvegardée ou effacée.
+// parts du butin notées, Game Over si le capitaine meurt), puis la partie est sauvegardée ou effacée.
 function resolveMissionAftermath(){
   const m=game.mission;
   const captainId=game.campaign?game.campaign.company.captainId:game.captain?.id;
@@ -2452,19 +2452,15 @@ function resolveMissionAftermath(){
     campaignRules().applyMountAftermath(game.campaign,lostAnimals.map(a=>({id:a.itemId,name:a.name,dead:true})),{stars:m.contract?.level||1});
     for(const a of lostAnimals) missionLog(a.name+" — perdu avec son maître, prisonnier de l’ennemi.","death");
   }
-  // Expédition : les primes sont versées au retour de l'escouade (doc 17).
+  // Les parts du butin des survivants sont versées au retour de l'escouade (doc 17 ; campaign.js, finishExpedition).
   // Multiplicateur d'étoiles (Idan, 2026-11-08) : toute l'XP de la mission selon son niveau.
-  const report=m.companyReport=campaignRules().applyMissionAftermath(game.campaign,m.aftermath,{deferBonuses:Boolean(m.expeditionId),stars:m.contract?.level||1});
+  const report=m.companyReport=campaignRules().applyMissionAftermath(game.campaign,m.aftermath,{stars:m.contract?.level||1});
   if(m.expeditionId!=null&&!report.gameOver&&typeof CampJournal!=="undefined")
     CampJournal.combat(m,victory);
   for(const h of report.heritage||[]) missionLog(h.name+" entre dans la mémoire de la compagnie.","death");
   // Réputation et renommée en étoiles : une ligne seulement quand le niveau change.
   const renownStars=report.renown&&starChange(starRules().company(report.renown.before),starRules().company(report.renown.after));
   if(renownStars) missionLog("Renommée de la compagnie : "+renownStars.text+".",renownStars.up?"gear":"bad");
-  if(report.bonusPaid) missionLog("Primes de mission versées : "+report.bonusPaid+" PO ("+report.bonuses.map(b=>b.mercenary.name+" "+(b.bonus-(b.owed||0))).join(", ")+").","gear");
-  // Les dettes (Idan, 2026-11-10 ; debts-ui.js) : la part des primes que la caisse n'a pas pu payer.
-  if(report.bonusOwed&&typeof bonusDebtLine==="function")
-    missionLog(bonusDebtLine(report.bonusOwed,report.bonuses.filter(b=>b.owed>0).map(b=>({name:b.mercenary.name,amount:b.owed}))),"bad");
   for(const {mercenary,changes,reputation} of report.progression||[]){
     for(const c of visibleProgressionChanges(changes)) missionLog(mercenary.name+" : "+c.name+" "+c.shownBefore+" → "+c.shownAfter+".",c.shownAfter>c.shownBefore?"gear":"bad");
     const repStars=reputation&&starChange(starRules().personal(reputation.before),starRules().personal(reputation.after));
@@ -2565,7 +2561,7 @@ function admitMissionMounts(captured){
 
 // Contrat (doc 17 §8) : victoire, la récompense, le coffre et l'équipement des morts des deux camps ; défaite, rien et la
 // renommée baisse. Les survivants rentrent en autant de jours qu'à l'aller (le trajet compte comme du repos, doc 10 §9) ;
-// l'or, les objets et les primes arrivent avec eux.
+// l'or, les objets et les parts du butin arrivent avec eux.
 function resolveContractOutcome(m,report,victory){
   const offer=m.contract,rules=missionRules(),company=game.campaign.company;
   const captain=company.roster.find(x=>x.id===company.captainId);
@@ -2584,12 +2580,13 @@ function resolveContractOutcome(m,report,victory){
     const text=c.name+" capturé"+c.detail+" : il rentre avec l’escouade, s’il reste une place "+at+".";
     missionLog(text,"gear"); tavernLog(text,"gear");
   }
-  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,bonuses:report.bonusesDue});
-  m.contractReturn=back?.expedition?{days:offer.distance,bonuses:report.bonusesDue.reduce((sum,b)=>sum+b.bonus,0)}:null;
+  const shares=report.shares||[];
+  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,shares});
+  m.contractReturn=back?.expedition?{days:offer.distance,share:shares.reduce((sum,b)=>sum+(Number(b.share)||0),0)}:null;
   for(const line of contractResultLines(result,m.contractReturn)){ missionLog(line.text,line.kind); tavernLog(line.text,line.kind); }
 }
 function contractResultLines(result,trip=null){
-  const home=trip?{text:"Retour au camp dans "+trip.days+" jour"+(trip.days>1?"s":"")+(trip.bonuses?" ; primes dues à l’arrivée : "+fmt(trip.bonuses)+" PO.":"."),kind:"turn"}:null;
+  const home=trip?{text:"Retour au camp dans "+trip.days+" jour"+(trip.days>1?"s":"")+(trip.share?" ; parts du butin à l’arrivée : "+shareText(trip.share)+".":"."),kind:"turn"}:null;
   if(!result.victory) return [{text:"Contrat échoué : rien n’est payé et la renommée de la compagnie baisse ("+result.renown+").",kind:"bad"},home].filter(Boolean);
   // Une chasse (Idan, 2026-11-07) : la récompense seule (ni coffre ni butin), et l'équipement de nos morts s'il y en a.
   if(result.hunt){
@@ -2647,11 +2644,11 @@ function renderMissionAftermath(m){
     ?"Ces personnages ne font pas partie d’une compagnie : bilan non appliqué."
     :report.gameOver
       ?""
-      :m.duel?"Bilan du duel appliqué à la compagnie (ni prime ni réputation)."
-      :m.cellar?"Bilan de la bagarre appliqué à la compagnie (ni prime ni réputation)."
-      :m.mutiny?"Bilan de la mutinerie appliqué à la compagnie (ni prime ni réputation ; les dettes restent dues)."
-      :m.usurer?"Bilan du combat appliqué à la compagnie (ni prime ni réputation)."
-      :"Bilan appliqué à la compagnie. "+(m.expeditionId?"Primes versées au retour de l’escouade.":"Primes de mission versées : "+report.bonusPaid+" PO."+(report.bonusOwed?" "+fmt(report.bonusOwed)+" PO restent dues.":""))+missionRenownNote(report);
+      :m.duel?"Bilan du duel appliqué à la compagnie (ni part du butin ni réputation)."
+      :m.cellar?"Bilan de la bagarre appliqué à la compagnie (ni part du butin ni réputation)."
+      :m.mutiny?"Bilan de la mutinerie appliqué à la compagnie (ni part du butin ni réputation ; les dettes restent dues)."
+      :m.usurer?"Bilan du combat appliqué à la compagnie (ni part du butin ni réputation)."
+      :"Bilan appliqué à la compagnie. "+(m.expeditionId?"Parts du butin versées au retour de l’escouade.":"")+missionRenownNote(report);
   const contract=m.contractResult?`<ul class="mission-contract-result">${contractResultLines(m.contractResult,m.contractReturn).map(l=>`<li class="is-${l.kind}">${esc(l.text)}</li>`).join("")}</ul>`:"";
   return `${contract}<ul class="mission-aftermath">${rows}</ul>
     ${report?.gameOver?`<p class="aftermath-gameover">Le capitaine est mort : la partie est terminée et la sauvegarde est effacée.</p>`:""}

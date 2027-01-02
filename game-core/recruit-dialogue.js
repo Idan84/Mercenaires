@@ -50,6 +50,15 @@
   const availableTomorrow="Disponible demain";
   // Le nom du salaire, le même partout (Idan, 2026-12-27 : « Salaire quotidien ») : fiches, Taverne, galerie, facettes.
   const dailySalary="Salaire quotidien";
+  // La part du butin (Idan, 2027-01-01 : elle remplace la prime de mission), son nom et son chiffre, les mêmes partout :
+  // au 0,1 % près (« 1,5 % », « 2 % »).
+  const lootShare="Part du butin";
+  // Le nombre seul (« 1,5 »), pour un champ de saisie ; shareText y ajoute « % ».
+  function shareNumber(value){
+    const n=Math.round((Number(value)||0)*10)/10;
+    return n.toLocaleString("fr-FR",{maximumFractionDigits:1});
+  }
+  function shareText(value){ return shareNumber(value)+"\u00a0%"; }
   // Absent du camp, la même phrase partout (audit, Idan, 2026-12-27 : quatorze copies, « Il » jamais accordé) : parti en
   // mission, ou sa mission programmée part demain matin. "" sans mission.
   function missionReason(m,expedition){
@@ -232,5 +241,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,fillFor,firstName,isFemale,de,notEnoughGold,notManual,noWeapon,availableTomorrow,dailySalary,missionReason};
+  return {createRecruitDialogue,fill,fillFor,firstName,isFemale,de,notEnoughGold,notManual,noWeapon,availableTomorrow,dailySalary,lootShare,shareNumber,shareText,missionReason};
 });

@@ -26,9 +26,9 @@
       metrics:{
         renown:"Réputation compagnie",renownCaptain:"Part capitaine",renownOthers:"Part mercenaires",renownLegacy:"Part héritage",
         renownMissions:"Part missions",renownCamp:"Part dortoir",renownMedic:"Part médecin",
-        bonus:"Prime de mission (PO)",resistance:"Résistance à la négociation",departure:"Départ de la taverne (%)",
+        bonus:"Part du butin (%)",resistance:"Résistance à la négociation",departure:"Départ de la taverne (%)",
         pAccept:"Acceptation de l'offre (%)",pQuit:"Risque de départ après refus (%)",
-        offerSalary:"Salaire proposé (PO)",offerBonus:"Prime proposée (PO)"
+        offerSalary:"Salaire proposé (PO)",offerBonus:"Part proposée (%)"
       }
     },
     combat:{

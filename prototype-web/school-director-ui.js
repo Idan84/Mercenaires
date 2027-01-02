@@ -118,8 +118,11 @@ function openSchoolDirectorAnswer(m,result,post="director"){
 function offerSchoolDirectorPost(id,post="director"){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(id));
   if(!m) return;
-  const result=schoolDirectorRules(post).offer(game.campaign,m.id);
-  if(!result.ok) return;
+  // Il renégocie son salaire (lieutenant-ui.js, openPostTalk) ; un salaire fixe (Cruxor) : nommé tout de suite.
+  const talk=openPostTalk(m.id,post);
+  if(!talk.fixed) return;
+  const result=talk.result;
+  if(!result?.ok) return;
   saveGame();
   renderGame();
   openSchoolDirectorAnswer(m,result,post);

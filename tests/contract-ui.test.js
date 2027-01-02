@@ -450,10 +450,10 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   const stubs = {
     game: {referenceData: {spells: {rows: [{code: "boule", nom: "Boule de feu", ecole: "Feu"}, {code: "soin", nom: "Soin", ecole: "Vie"}]}, mounts: {rows: [{code: "loup", nom: "Loup de combat"}]}}},
     mercenaryTagList: () => tagList,
-    profileRules: () => null, captainAffinity: () => null, tavernRules: () => ({missionBonusDemand: () => 40}), HUD_BARS
+    profileRules: () => null, captainAffinity: () => null, tavernRules: () => ({missionShareDemand: () => 1.2}), HUD_BARS
   };
   const api = new Function(...Object.keys(stubs), hoverSrc + "\nreturn {mercenaryHoverData, hoverCultureFrame, originPhrase};")(...Object.values(stubs));
-  const merc = {name: "Yazga", people: "Orc", culture: "Orcs des steppes", contract: {missionBonus: 81},
+  const merc = {name: "Yazga", people: "Orc", culture: "Orcs des steppes", contract: {missionShare: 2.5},
     spells: [{code: "boule"}, {code: "soin"}, {code: "boule"}],
     items: [{id: 1, name: "Épée longue", category: "Lames longues"}, {id: 2, name: "Épée courte", category: "Lames courtes"},
       {id: 3, name: "Arc", category: "Armes de tir"}, {id: 4, name: "Armure de cuir", category: "Légère"},
@@ -493,8 +493,8 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
   assert.deepEqual(d.mount, {name: "Croc-Noir", kind: "Loup de combat", code: "loup"}, "« Ah oui » : sa monture");
   assert.deepEqual(api.mercenaryHoverData({...merc, items: [...merc.items.slice(0, 4), {id: 5, itemType: "mount", name: "Loup de combat", petName: "Croc-Noir", mountCode: "loup"}]}).mount,
     {name: "Croc-Noir", kind: "Loup de combat", code: "loup"}, "le nom qu'on lui a donné, puis son espèce");
-  assert.equal(d.bonus, 81);
-  assert.equal(api.mercenaryHoverData({...merc, contract: null}).bonus, 40, "sans contrat : la prime qu'il demanderait");
+  assert.equal(d.share, 2.5);
+  assert.equal(api.mercenaryHoverData({...merc, contract: null}).share, 1.2, "sans contrat : la part qu'il demanderait");
   // Les écoles : les 9 pictos d'Idan (assets/pictos/ecole-<slug>.webp), un par école de magie.
   assert.match(hoverSrc, /renderPicto\("school",name,/);
   const {pictoPath} = require(path.join(root, "prototype-web/picto-ui.js"));
@@ -633,23 +633,23 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     const full = render(merc);
     assert.doesNotMatch(full, /hc-unknown|hc-tag--unknown/, "sans masque : tout est montré");
     assert.match(full, /Épée longue et épée courte/);
-    const masked = render(merc, {unknown: new Set(["title", "affinity", "bonus", "tags", "kit", "magic"]), bonus: 99});
-    assert.equal((masked.match(/class="hc-unknown"/g) || []).length, 3, "affinité, prime, magie");
+    const masked = render(merc, {unknown: new Set(["title", "affinity", "share", "tags", "kit", "magic"]), share: 9.9});
+    assert.equal((masked.match(/class="hc-unknown"/g) || []).length, 3, "affinité, part, magie");
     assert.match(masked, /<li class="hc-tag hc-tag--autre is-more hc-tag--unknown" style="grid-column:4\/span 2"><i class="hc-tag-barre" aria-hidden="true"><\/i><span class="hc-tag-nom"><span>\?<\/span><\/span><\/li>/, "un seul tag « ? »");
     assert.equal((masked.match(/class="hc-mystery"/g) || []).length,3,"les deux sets et l’armure");
     assert.match(masked, /<p class="hc-title">[\s\S]*?<span>\?<\/span>/, "le titre");
     assert.doesNotMatch(masked, /Épée longue|Archer|hc-steed-portrait|hc-school"/, "rien de ce qu'on ne sait pas, ni la monture");
     assert.match(masked, /class="avatar"/, "son portrait");
     assert.match(masked, /class="hc-origin">Orc des steppes</, "ses origines, visibles");
-    assert.match(render(merc, {unknown: new Set(["title"]), bonus: 99}), /<b>99 PO<\/b>/, "la prime qu'il demande");
+    assert.match(render(merc, {unknown: new Set(["title"]), share: 9.9}), /<b>9,9\u00a0%<\/b>/, "la part qu'il demande");
     // Ce qu'on apprend en lui parlant (doc 14 §6 bis ; Idan, 2026-11-22 : « il faut ajouter absolument le salaire dans cette
     // fiche ») : le salaire à côté de la prime (fiche du candidat seulement), chaque case de l'équipement à part, le titre
     // entendu, l'affinité en un mot ; ses écoles quand il les a dites.
     assert.doesNotMatch(full, /hc-stat--salary/, "pas de salaire sur la fiche au survol de nos mercenaires");
-    assert.match(render(merc, {unknown: new Set(["salary", "bonus"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" data-bulle="Salaire quotidien">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
-    const learnt = render(merc, {unknown: new Set(["tags", "mount", "set2", "armor"]), salary: 12, bonus: 30, title: "Mage Légendaire Omnipotent",
+    assert.match(render(merc, {unknown: new Set(["salary", "share"])}), /<div class="hc-stat hc-stat--salary"><span class="hc-label" data-bulle="Salaire quotidien">Salaire<\/span><span class="hc-unknown">\?<\/span><\/div>/);
+    const learnt = render(merc, {unknown: new Set(["tags", "mount", "set2", "armor"]), salary: 12, share: 3, title: "Mage Légendaire Omnipotent",
       affinityWord: "Amical"});
-    assert.match(learnt, /Salaire<\/span><span class="hc-bonus"><img src="assets\/hud\/picto-or\.webp" alt=""><b>12 PO<\/b><\/span><\/div>\s*<div class="hc-stat hc-stat--bonus">[\s\S]*?<b>30 PO<\/b>/, "le salaire, puis la prime");
+    assert.match(learnt, /Salaire<\/span><span class="hc-bonus"><img src="assets\/hud\/picto-or\.webp" alt=""><b>12 PO<\/b><\/span><\/div>\s*<div class="hc-stat hc-stat--bonus">[\s\S]*?<b>3\u00a0%<\/b>/, "le salaire, puis la prime");
     assert.match(learnt,/Épée longue et épée courte[\s\S]*hc-mystery[\s\S]*Arme II[\s\S]*hc-mystery[\s\S]*Armure/);
     assert.match(learnt, /<span>Mage Légendaire Omnipotent<\/span>/, "le titre entendu (vanté)");
     assert.match(learnt, /<span class="hc-label">Affinité<\/span><b class="hc-affinity-word">Amical<\/b>/, "un mot à la place des cœurs");
@@ -683,18 +683,18 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     const {createRecruitDialogue} = require(path.join(root, "game-core/recruit-dialogue.js"));
     const dialogue = createRecruitDialogue({reference: {tavernDialogue: JSON.parse(fs.readFileSync(path.join(root, "data/reference/tavern-dialogue.json"), "utf8"))}});
     const candidate = {mercenary: merc};
-    const negotiation = {salary: 12, bonus: 30, agreed: null};
+    const negotiation = {salary: 12, share: 3, agreed: null};
     const optionsOf = cardOptions(() => dialogue, () => ({negotiationState: () => negotiation}), () => ({sets: [["Épée longue"], []], setRanged: [false, null]}));
     const fresh = optionsOf(candidate);
-    assert.deepEqual([...fresh.unknown].sort(), ["affinity", "armor", "bonus", "magic", "mount", "salary", "set1", "set2", "tags", "title"]);
+    assert.deepEqual([...fresh.unknown].sort(), ["affinity", "armor", "magic", "mount", "salary", "set1", "set2", "share", "tags", "title"]);
     const k = dialogue.known(candidate);
     Object.assign(k, {salary: true, title: "Mage Légendaire Omnipotent", affinity: -40});
     k.asked.set1 = true;
     k.asked.magic = true;
-    negotiation.agreed = {salary: 10, bonus: 25};
+    negotiation.agreed = {salary: 10, share: 2.5};
     const later = optionsOf(candidate);
     assert.deepEqual([...later.unknown].sort(), ["armor", "mount", "set2", "tags"]);
-    assert.deepEqual([later.salary, later.bonus, later.title, later.affinityWord], [10, 25, "Mage Légendaire Omnipotent", "Hostile"]);
+    assert.deepEqual([later.salary, later.share, later.title, later.affinityWord], [10, 2.5, "Mage Légendaire Omnipotent", "Hostile"]);
     k.keeperTitle = "Chair à canon";
     assert.equal(optionsOf(candidate).title, "Chair à canon", "priorité au tavernier");
     assert.match(css, /\.talk-dialog--fiche::backdrop\{background:rgba\(0,0,0,\.82\);backdrop-filter:blur\(8px\);/);
@@ -720,7 +720,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     assert.doesNotMatch(partial,/gear-[124]|mount-5|hc-steed-portrait|hc-school"|Épée longue|Armure de cuir|Archer/);
     const all=paint(merc);
     assert.match(paint({...merc,ascendance:"Sang divin"}),/Orc des steppes <em>au sang divin<\/em>/);
-    assert.match(paint(merc,{affinityWord:"Amical"}),/Réputation[\s\S]+Affinité[\s\S]+Prime de mission/);
+    assert.match(paint(merc,{affinityWord:"Amical"}),/Réputation[\s\S]+Affinité[\s\S]+Part du butin/);
     assert.match(css,/\.hc-item-frame\{mix-blend-mode:screen/);
     assert.match(all,/hc-portrait[\s\S]+hc-origins[\s\S]+hc-banner[\s\S]+hc-stats[\s\S]+Points forts[\s\S]+hc-kit hc-leather[\s\S]+hc-foot is-2/);
     assert.match(all,/mount-5\.webp/);
@@ -735,7 +735,7 @@ assert.match(missionJs, /\$\("mission-select-list"\)\.addEventListener\("click",
     const mage=paint({...merc,spells:nine.map(school=>({school}))});
     assert.equal((mage.match(/class="hc-school"/g)||[]).length,9);
     assert.match(mage,/--n:9/);
-    assert.match(welcome(merc,{salary:24,bonus:74,join:"Bienvenue"}),/Nouvelle recrue[\s\S]+Bienvenue[\s\S]+Salaire quotidien[\s\S]+24 PO[\s\S]+74 PO/);
+    assert.match(welcome(merc,{salary:24,share:7.4,join:"Bienvenue"}),/Nouvelle recrue[\s\S]+Bienvenue[\s\S]+Salaire quotidien[\s\S]+24 PO[\s\S]+Part du butin[\s\S]+7,4\u00a0%/);
     assert.match(left(merc,{gone:"Parti"}),/hc-croix[\s\S]+Départ[\s\S]+Parti/);
   }
   assert.match(css, /\.hc-steed-portrait\{[^}]*width:72px;height:72px;/, "réduire un peu l'avatar monture");

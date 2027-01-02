@@ -319,6 +319,9 @@ function fmt(n) {
   return Math.round(n).toLocaleString("fr-FR");
 }
 
+// La part du butin, au 0,1 % près (recruit-dialogue.js, shareText) : « 1,5 % ».
+function shareText(value) { return MercenairesRecruitDialogue.shareText(value); }
+
 function fmtDecimal(n, digits = 1) {
   if (!Number.isFinite(n)) return "—";
   const factor = 10 ** digits;
@@ -892,7 +895,7 @@ function renderSituation(c) {
   ];
   if (c.contract) {
     rows.push(`<div class="metric"><small>Salaire du contrat</small><strong>${fmt(c.contract.dailySalary)} PO/j</strong></div>`);
-    rows.push(`<div class="metric"><small>Prime de mission</small><strong>${fmt(c.contract.missionBonus)} PO</strong></div>`);
+    rows.push(`<div class="metric"><small>${MercenairesRecruitDialogue.lootShare}</small><strong>${shareText(c.contract.missionShare)}</strong></div>`);
   } else if (inCompany) {
     rows.push(`<div class="metric"><small>Contrat</small><strong>Aucun</strong></div>`);
   }
@@ -912,7 +915,7 @@ function captainAuraBox(c){
 
 // Onglet Profil (Idan, 2026-10-21) : portrait et état ; pictos et phrases d'origine et d'ascendance ;
 // puis trois colonnes de largeurs différentes : la roue d'alignement sur toute la hauteur, et à côté
-// réputation et affinité, la biographie, le salaire journalier et la prime de mission (l'aura pour le capitaine).
+// réputation et affinité, la biographie, le salaire journalier et la part du butin (l'aura pour le capitaine).
 // Textes : data/reference/character-sheet-copy.json et reputation-stars.json (phrases de réputation).
 function sheetCopy(section,name){
   return (game.referenceData?.characterSheetCopy?.[section]||[]).find(r=>r.nom===name)||null;
@@ -985,7 +988,7 @@ function renderProfileTab(c){
   const alignments=typeof alignmentNames==="function"?alignmentNames():[];
   const affinity=renderCaptainAffinity(c);
   const salary=MercenairesTavern.dailySalaryOf(c);
-  const bonus=c.contract?.missionBonus??tavernRules().missionBonusDemand(c);
+  const share=c.contract?.missionShare??tavernRules().missionShareDemand(c);
   return `<section class="sheet-profile">
     <aside class="sheet-portrait">
       ${renderEvaluation(c)}${renderAvatar(c,{variant:"detail",kind:"full"})}
@@ -1006,7 +1009,7 @@ function renderProfileTab(c){
       <div class="sheet-bio">${renderBiography(c)}</div>
       ${captain
         ?captainAuraBox(c)
-        :`<div class="sheet-pay sheet-pay--salary"><small>${MercenairesRecruitDialogue.dailySalary}</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>Prime de mission</small><strong>${fmt(bonus)} PO</strong></div>`}
+        :`<div class="sheet-pay sheet-pay--salary"><small>${MercenairesRecruitDialogue.dailySalary}</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>${MercenairesRecruitDialogue.lootShare}</small><strong>${shareText(share)}</strong></div>`}
     </div>
   </section>`;
 }

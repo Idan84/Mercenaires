@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 579,
+  "row_count": 580,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -653,7 +653,7 @@
     {
       "nom": "Lieutenant — salaire demandé selon l’Intelligence",
       "code": "lieutenant.salary.intelligence_ratio",
-      "description": "Promu, il demande salaire × (1 + ratio × Intelligence / 100) : à 100 d’Intelligence, le double. La prime de mission ne bouge pas (Idan, 2026-10-25).",
+      "description": "Nommé officier (lieutenant, intendant, médecin, directeur, maître : Idan, 2027-01-01), il demande son salaire actuel × (1 + ratio × Intelligence / 100) : à 100 d’Intelligence, le double. Sa part du butin ne bouge pas (Idan, 2026-10-25).",
       "formule": "Lieutenant",
       "valeur": 1,
       "version": "V1"
@@ -669,7 +669,7 @@
     {
       "nom": "Lieutenant — affinité s’il refuse",
       "code": "lieutenant.affinity.refused",
-      "description": "Affinité acquise avec le capitaine quand il refuse, pour de bon, de devenir lieutenant (Idan, 2026-10-25).",
+      "description": "Affinité acquise avec le capitaine quand il refuse, pour de bon, un poste d’officier (lieutenant : Idan, 2026-10-25 ; tous les officiers : 2027-01-01).",
       "formule": "Lieutenant",
       "valeur": -10,
       "version": "V1"
@@ -763,11 +763,19 @@
       "version": "V1"
     },
     {
-      "nom": "Prime de mission — multiple du salaire",
-      "code": "tavern.mission_bonus.salary_multiplier",
-      "description": "Prime de mission demandée = multiple × salaire × facteur de Courage × facteur de prétentions (doc 09 §6). 3 au départ, divisé par deux par Idan le 2026-10-25 (« les temps sont durs »).",
-      "formule": "Prime de mission demandée",
-      "valeur": 1.5,
+      "nom": "Part du butin — étoiles par %",
+      "code": "tavern.mission_share.stars_divisor",
+      "description": "Part du butin demandée = étoiles ÷ cette valeur % × facteur de Courage × facteur de prétentions, au 0,1 % près, au moins 0,1 % (doc 09 §6 ; Idan, 2027-01-01 : « formule variable mais qui tourne autour de nombre d'étoiles /3 % »). Elle remplace la prime de mission.",
+      "formule": "Part du butin demandée",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Négociation — compensation salaire / part",
+      "code": "tavern.negotiation.component_ratio_max",
+      "description": "Dans une offre, le salaire et la part pèsent 65 % et 35 % ; chacun compte au plus ce multiple de ce qu’il demande, l’excédent compensant l’autre (Idan, 2027-01-01 : « Augmenter le montant de la prime permet de faire baisser le salaire quotidien dans la nego et reciproquement »). Valeur de JC.",
+      "formule": "Taverne — recrutement V1",
+      "valeur": 2,
       "version": "V1"
     },
     {
@@ -3741,7 +3749,7 @@
     {
       "nom": "Renégociation — poids de l'écart",
       "code": "salary_review.chance.gap_weight",
-      "description": "Renégociation salariale (Idan, 2026-11-04 : « Quand un mercenaire gagne une étoile de réputation, il fait un test (entre salaire perçu et salaire théorique). En fonction de son intelligence, il vient demander un meilleur salaire au capitaine » ; « oui ») : chance de venir réclamer = 100 / (1 + e^(−Δ / échelle)), Δ = poids × écart + poids de l'Intelligence × (Intelligence − médiane) + décalage ; écart = salaire théorique ÷ salaire − 1 (rien s'il est assez payé).",
+      "description": "Renégociation salariale (Idan, 2026-11-04 : « Quand un mercenaire gagne une étoile de réputation, il fait un test (entre salaire perçu et salaire théorique). En fonction de son intelligence, il vient demander un meilleur salaire au capitaine » ; « oui ») : chance de venir réclamer = 100 / (1 + e^(−Δ / échelle)), Δ = poids × écart + poids de l'Intelligence × (Intelligence − médiane) + décalage ; écart = salaire théorique du jour ÷ ce qu'il valait quand son salaire a été fixé − 1 (Idan, 2027-01-01 : « le mercenaire ne doit pas se baser sur ce qu'il devrait avoir dans l'absolu ») ; rien s'il est déjà payé autant que son salaire théorique.",
       "formule": "Renégociation salariale",
       "valeur": 100,
       "version": "V1"

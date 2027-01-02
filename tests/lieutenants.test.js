@@ -75,10 +75,10 @@ assert.deepEqual(rules.canPromote(state,squad[3]),{ok:true});
 state.expeditions=[];
 assert.ok(rules.candidates(state).every(m=>m!==captain));
 
-// Ce qu'il demande : salaire × (1 + Intelligence / 100) ; la prime ne bouge pas.
+// Ce qu'il demande : salaire × (1 + Intelligence / 100) ; la part du butin ne bouge pas.
 const m=squad[4];
-m.stats.Intelligence=50;m.contract.dailySalary=40;m.contract.missionBonus=90;
-assert.deepEqual(rules.demand(m),{salary:60,bonus:90,current:40});
+m.stats.Intelligence=50;m.contract.dailySalary=40;m.contract.missionShare=1.5;
+assert.deepEqual(rules.demand(m),{salary:60,current:40});
 m.stats.Intelligence=100;
 assert.equal(rules.demand(m).salary,80,"à 100 d'Intelligence : le double");
 m.stats.Intelligence=50;
@@ -98,7 +98,7 @@ assert.equal(accepted.outcome,"accepted");
 assert.equal(accepted.automatic,true,"ses conditions : accord d'office");
 assert.deepEqual(state.company.lieutenantIds,[m.id]);
 assert.equal(m.contract.dailySalary,counter.counter);
-assert.equal(m.contract.missionBonus,90,"la prime de mission ne bouge pas");
+assert.equal(m.contract.missionShare,1.5,"la part du butin ne bouge pas");
 assert.equal(m.affinityAcquired,affinityBefore+10,"promu : +10");
 assert.equal(m.lieutenantTalk,undefined);
 assert.equal(m.history.log.at(-1).kind,"lieutenant");

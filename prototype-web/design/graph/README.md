@@ -18,7 +18,7 @@
 
 | Domaine | Fonctions |
 | --- | --- |
-| Économie | `MercenairesCampaign.createCampaignRules(...).companyRenown`, `MercenairesTavern.createTavernRules(...).missionBonusDemand`, `negotiationResistance`, `engagedElsewhereChance`, `makeOffer` |
+| Économie | `MercenairesCampaign.createCampaignRules(...).companyRenown`, `MercenairesTavern.createTavernRules(...).missionShareDemand`, `negotiationResistance`, `engagedElsewhereChance`, `makeOffer` |
 | Combat | `MercenairesCombat.createCombatEngine(...).hitProbability`, `woundProbability`, `damageMatchups`, `criticalChance`, `initiative`, `movementBase`, `chainChance` |
 | Progression | `MercenairesProgression.createProgressionRules(...).gains`, `apply`, `reputationGains` |
 | Affinité | `MercenairesAffinity.createAffinityRules(...).affinity` |

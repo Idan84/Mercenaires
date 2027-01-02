@@ -34,12 +34,12 @@ state.company.camp.dormitoryCapacity=40;
 
 // Signature au jour J : il est dans la compagnie, rien n'est encore payé.
 const candidate=state.tavern.candidates[0];
-candidate.negotiation={...(candidate.negotiation||{}),agreed:{salary:30,bonus:90}};
+candidate.negotiation={...(candidate.negotiation||{}),agreed:{salary:30,share:1.5}};
 const gold=state.company.gold,signDay=state.day;
 const signed=rules.signCandidate(state,candidate.mercenary.id);
 const recruit=signed.mercenary;
 assert.equal(signed.ok,true);
-assert.deepEqual(recruit.contract,{dailySalary:30,missionBonus:90,signedDay:signDay,joinDay:signDay+1});
+assert.deepEqual(recruit.contract,{dailySalary:30,missionShare:1.5,signedDay:signDay,joinDay:signDay+1});
 assert.ok(state.company.roster.includes(recruit),"recruté immédiatement");
 assert.equal(state.company.gold,gold,"le salaire est payé à J+1, pas à la signature");
 

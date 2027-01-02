@@ -1882,10 +1882,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .is-folded .conv .talk-options{gap:24px 17px}
 .is-folded .conv .talk-options button{font-size:17px}
 .talk-nobr{white-space:nowrap}
-.conv .talk-offer{padding:4px 6px 2px}
 /* La négociation du contrat (Idan, 2026-11-26 : « La partie négociation du salaire. Tu me fais une première version », puis
    « On garde seulement les flèches simples. On aligne la pointe des flèches simples entre les deux boutons à droite. On vire
-   tout ce qui est sous chaque montant ») : dans le plateau des boutons, le salaire journalier et la prime de mission côte à
+   tout ce qui est sous chaque montant ») : dans le plateau des boutons, le salaire journalier et la part du butin côte à
    côte, puis Proposer et Retour (les boutons des réponses, l'un sous l'autre). Chaque montant : le champ au cadre doré de la
    charte sur le velours brun, la pièce d'or et la somme, entre les flèches dorées du kit (1 PO) dans les ronds de la croix
    de la boîte (brun, rouge au survol) ; son étiquette (Cinzel, or) au-dessus, hors du centrage : la ligne des flèches tombe
@@ -1910,14 +1909,11 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .offer-field input{width:5.6ch;min-width:0;padding:0;border:0;background:transparent;color:#f0d395;font:700 22px/1 "EB Garamond",Georgia,serif;text-align:right;text-shadow:0 1px 2px rgba(0,0,0,.85);-moz-appearance:textfield;appearance:textfield;font-variant-numeric:tabular-nums}
 .camp-quantity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .camp-quantity>label{color:#eadcbc;font:600 18px/1.1 "EB Garamond",Georgia,serif}
-.talk-offer .camp-quantity{display:grid;gap:6px}
 .offer-field input::-webkit-inner-spin-button,.offer-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .offer-field input:focus{outline:none}
 .offer-field:focus-within{filter:drop-shadow(0 0 5px rgba(240,211,149,.45)) drop-shadow(1px 3px 3px rgba(30,16,4,.5))}
 .offer-field span{color:#c9a461;font:700 15px/1 "EB Garamond",Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.85)}
 .conv .offer-actions{grid-template-columns:1fr;grid-auto-rows:52px;gap:22px;padding:8px 0 12px}
-/* L'offre d'un seul montant (le salaire, dans la bulle de la fiche complète) : le montant, puis Proposer et Retour. */
-.conv .offer-contract--une{grid-template-columns:minmax(0,1fr) 172px}
 .conv .offer-actions button{padding:2px 24px 4px}
 .hc-unknown{font:700 22px/1 var(--police-texte);color:var(--encre);opacity:.7}
 .hc-magic>.hc-unknown{display:block;text-align:center}
@@ -1938,14 +1934,9 @@ body[data-screen="camp"][data-camp-scene="tavern"][data-tavern-view="home"] .tav
 .talk-say--you{justify-items:end;text-align:right}
 .talk-say--you span{color:#d8c6a4}
 .talk-note{margin:0;color:#e9b98a;font:italic 16px/1.45 Georgia,serif;text-align:center}
-.talk-offer{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:8px 22px 18px}
-.talk-offer label{display:grid;gap:4px;color:#bb9a6e;font:700 11px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
-.talk-offer label span{display:flex;align-items:center;gap:6px;color:#eadcbc;font:15px Georgia,serif;letter-spacing:0;text-transform:none}
 
-.talk-offer-btn,.talk-offer-back{padding:9px 14px;border:1px solid #c9a461;border-radius:9px;font:700 14px Georgia,serif;cursor:pointer}
-.talk-offer-btn{background:linear-gradient(180deg,#64492e,#3b2a1b);color:#ffe1ac}
-.talk-offer-back{border-color:#7a5c3c;background:transparent;color:#cdb38c}
-.talk-offer-btn:hover,.talk-offer-btn:focus-visible,.talk-offer-back:hover,.talk-offer-back:focus-visible{border-color:#ffe1ac;outline:none}
+.talk-offer-btn{padding:9px 14px;border:1px solid #c9a461;border-radius:9px;background:linear-gradient(180deg,#64492e,#3b2a1b);color:#ffe1ac;font:700 14px Georgia,serif;cursor:pointer}
+.talk-offer-btn:hover,.talk-offer-btn:focus-visible{border-color:#ffe1ac;outline:none}
 /* Tout proportionnel (Idan, 2026-11-19 : « A, on part sur tout proportionnel ») : l'écran est réglé pour 1920 × 1080
    (--board-w du panneau des missions à cette taille, barres à 81,6 px de bande), puis les cartes et les flèches suivent la
    taille de l'écran d'un bloc (.recruit-carousel : zoom par --ui-scale, screen-ui.js). */

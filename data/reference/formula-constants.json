@@ -653,7 +653,7 @@
     {
       "nom": "Lieutenant — salaire demandé selon l’Intelligence",
       "code": "lieutenant.salary.intelligence_ratio",
-      "description": "Nommé officier (lieutenant, intendant, médecin, directeur, maître : Idan, 2027-01-01), il demande son salaire actuel × (1 + ratio × Intelligence / 100) : à 100 d’Intelligence, le double. Sa part du butin ne bouge pas (Idan, 2026-10-25).",
+      "description": "Nommé officier (lieutenant, intendant, médecin, directeur, maître : Idan, 2027-01-01), il demande son contrat actuel × (1 + ratio × Intelligence / 100) : le salaire et la part du butin (Idan, 2027-01-02), au double à 100 d’Intelligence.",
       "formule": "Lieutenant",
       "valeur": 1,
       "version": "V1"
@@ -1997,7 +1997,7 @@
     {
       "nom": "Intendant — détection des objets",
       "code": "steward.detection.divisor",
-      "description": "Au retour d’une mission, chaque objet du coffre a Intendance ÷ cette valeur % de chance de gagner un tier, s’il en existe un au-dessus (Idan, 2027-01-01).",
+      "description": "Au retour d’une mission dont l’intendant fait partie, chaque objet du coffre a Intendance ÷ cette valeur % de chance de gagner un tier, s’il en existe un au-dessus (Idan, 2027-01-01 et 2027-01-02).",
       "formule": "Intendant",
       "valeur": 10,
       "version": "V1"

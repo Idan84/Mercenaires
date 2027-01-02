@@ -201,16 +201,19 @@
     const onDuty=m=>m&&m.recovery?.kind!=="wounded"?m:null;
     // L'intendant (Idan, 2027-01-01 : « Celui qui a le poste d'intendant gagne une compétence : Détection des objets :
     // Chaque objet du coffre a son niveau d'intendance / 10 % de chance de gagner un tier (sauf s'il n'existe pas de tier
-    // supérieur pour cet objet). Il gagne 5xp d'intendance par jour ») : en poste et pas blessé.
+    // supérieur pour cet objet). Il gagne 5xp d'intendance par jour ») ; la Détection, seulement s'il est de la mission
+    // (Idan, 2027-01-02 : « la compétence de l'intendance, c'est seulement s'il fait partie de la mission »).
     const STEWARD={detectionDivisor:Tables.constant(reference,"steward.detection.divisor",10),
       xpPerDay:Tables.constant(reference,"steward.xp.per_day",5)};
+    // Son XP du jour : en poste et pas blessé.
     const stewardOnDuty=state=>onDuty(intendantOf(state));
-    // Au retour de l'escouade, les objets du coffre arrivent à l'Intendance (pas le butin des morts) : ceux qu'il repère
-    // gagnent un tier (item-value.js, hasTierAbove). Rien ne l'annonce : le joueur ne voit jamais le tier.
-    function detectChestItems(state,items){
-      const steward=stewardOnDuty(state);
+    // Au retour de l'escouade, les objets du coffre arrivent à l'Intendance (pas le butin des morts) : si l'intendant en
+    // revient (memberIds : ceux qui rentrent), ceux qu'il repère gagnent un tier (item-value.js, hasTierAbove). Rien ne
+    // l'annonce : le joueur ne voit jamais le tier.
+    function detectChestItems(state,items,memberIds=[]){
+      const steward=intendantOf(state);
       const chance=Math.max(0,Number(steward?.skills?.camp?.Intendance)||0)/STEWARD.detectionDivisor;
-      if(!steward||!itemValues||!(chance>0)) return [];
+      if(!steward||!memberIds.includes(steward.id)||!itemValues||!(chance>0)) return [];
       const found=[];
       for(const item of items){
         if(!itemValues.hasTierAbove(item)||!(random()*100<chance)) continue;
@@ -1346,7 +1349,7 @@
       inMutiny:(state,m)=>Boolean(mutinyRules?.inMutiny(state,m)),
       remove:leaveCompany}}):null;
     // Renégociation salariale (Idan, 2026-11-04 ; règles : salary-review.js) : son salaire théorique (la formule du
-    // recrutement, generator.salaryDemand), sa résistance à la négociation (tavern.js).
+    // recrutement, generator.salaryDemand), sa part théorique et sa résistance à la négociation (tavern.js).
     const salaryReviewRules=SalaryReview&&affinity&&generator?.salaryDemand?SalaryReview.createSalaryReviewRules({reference,random,camp:{awayOf,
       affinityOf:(state,m)=>{
         const captain=captainOf(state);
@@ -1354,6 +1357,7 @@
         return bond?.ok?bond.total:0;
       },
       salaryDemand:(m,affinityTotal)=>generator.salaryDemand(m,affinityTotal),
+      shareDemand:m=>tavern?.missionShareDemand?tavern.missionShareDemand(m):0,
       resistance:(m,affinityTotal)=>tavern?.negotiationResistance?tavern.negotiationResistance(m,affinityTotal):50}}):null;
     // Contrats de garde du corps (Idan, 2026-12-30 ; règles : guard-contracts.js) : le client du matin, au Cercle des Fines
     // Lames ; l'offre ne vaut que ce jour-là. Le mercenaire affecté reste au camp (« c'est juste un boulot dans le
@@ -1992,7 +1996,7 @@
         state.company.gold+=report.gold;
         if(!Array.isArray(state.company.stock)) state.company.stock=[];
         const chest=new Set(pending.chestIds||[]);
-        report.detected=detectChestItems(state,(pending.items||[]).filter(it=>chest.has(it.id)));
+        report.detected=detectChestItems(state,(pending.items||[]).filter(it=>chest.has(it.id)),expedition.memberIds);
         state.company.stock.push(...(pending.items||[]));
         report.items=(pending.items||[]).length;
         // Ce que la mission rapporte : la récompense, l'or du coffre et la valeur du butin (item-value.js), coffre compris

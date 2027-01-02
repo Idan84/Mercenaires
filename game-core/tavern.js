@@ -250,6 +250,31 @@
       return {outcome:"counter",counter:{salary:n.salary,share:n.share},...rolls,concession};
     }
 
+    // Une renégociation (une augmentation, la nomination d'un officier ; Idan, 2027-01-02 : « La renégociation doit aussi
+    // concerné la part en mission, aussi bien les mercenaires que les officiers. Dans les deux cas, on garde ce qu'on a
+    // réussi à négocier avant ») : comme le contrat de la Taverne, sur le salaire et la part ensemble, mais en partant de
+    // son contrat, qui est le plancher de chacun. talk : {salary, share (sa demande en cours), current: {salary, share},
+    // refused, rounds} ; offer : {salary, share} ; concession(valeur de l'offre) : sa concession (0 à 100), 100 × (1 −
+    // valeur) par défaut. invalid | accepted | counter | quit ; le contrat ne change pas : l'appelant applique l'issue.
+    function renegotiate(m,talk,offer,{resistance=50,concession=value=>100*(1-value)}={}){
+      const salary=Math.max(0,Math.round(Number(offer?.salary)||0)),share=roundShare(offer?.share);
+      const current={salary:Number(talk.current?.salary)||0,share:Number(talk.current?.share)||0};
+      if(salary<current.salary||share<current.share-1e-9) return {outcome:"invalid",reason:"below",floor:current};
+      if(talk.refused&&(salary<talk.refused.salary||share<talk.refused.share-1e-9)){
+        return {outcome:"invalid",reason:"refused",floor:{...talk.refused}};
+      }
+      talk.rounds=(Number(talk.rounds)||0)+1;
+      const value=offerValue(salary,share,talk);
+      if(value>=1-1e-9) return {outcome:"accepted",salary,share,automatic:true};
+      const given=clamp(concession(value),0,100);
+      const {accepted,quit,...rolls}=negotiationRound(m,given,resistance,{reference:options.reference,random});
+      if(accepted) return {outcome:"accepted",salary,share,...rolls,concession:given};
+      talk.refused={salary,share};
+      if(quit) return {outcome:"quit",offer:{salary,share},...rolls,concession:given};
+      Object.assign(talk,counterOffer({salary,share},talk,rolls.factor));
+      return {outcome:"counter",counter:{salary:talk.salary,share:talk.share},...rolls,concession:given};
+    }
+
     function removeCandidate(tavern,candidate){
       tavern.candidates=tavern.candidates.filter(c=>c!==candidate);
     }
@@ -271,6 +296,7 @@
       negotiationState,
       negotiationResistance,
       makeOffer,
+      renegotiate,
       removeCandidate
     };
   }

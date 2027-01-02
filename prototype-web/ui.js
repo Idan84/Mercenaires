@@ -1488,7 +1488,7 @@ function historyEntryText(c,entry){
   if(entry.kind==="perfect") return fill(copy.perfect,{sort:entry.spell||"",avant:fmt(entry.before||0),apres:fmt(entry.after||0)});
   if(entry.kind==="teach") return fill(copy.teach?.[entry.accepted?"accord":"refus"],{sort:entry.spell||"",eleve:entry.student||""});
   if(entry.kind==="teach_done") return fill(copy.teach_done,{sort:entry.spell||"",eleve:entry.student||""});
-  if(entry.kind==="lieutenant") return fill(copy.lieutenant?.[entry.accepted?"accord":"refus"],{salaire:fmt(entry.salary||0)});
+  if(entry.kind==="lieutenant") return fill(copy.lieutenant?.[entry.accepted?"accord":"refus"],{salaire:fmt(entry.salary||0),part:shareText(entry.share)});
   // Le Cachot (Idan, 2026-11-04).
   if(entry.kind==="dungeon") return fill(copy.dungeon);
   if(entry.kind==="dungeon_release") return fill(copy.dungeon_release,{jours:historyPlural(entry.days||0,"jour","jours")});
@@ -1497,7 +1497,8 @@ function historyEntryText(c,entry){
   // L'usurier (Idan, 2026-11-11) : la victoire contre ses voleurs.
   if(entry.kind==="usurer_fight") return fill(copy.usurer_fight?.[entry.outcome]||"");
   // Renégociation salariale (Idan, 2026-11-04).
-  if(entry.kind==="salary_raise") return fill(copy.salary_raise,{avant:fmt(entry.from||0),apres:fmt(entry.to||0)});
+  if(entry.kind==="salary_raise") return fill(copy.salary_raise,{avant:fmt(entry.from||0),apres:fmt(entry.to||0),
+    part_avant:shareText(entry.shareFrom),part_apres:shareText(entry.shareTo)});
   if(entry.kind==="salary_refused") return fill(copy.salary_refused);
   if(entry.kind==="bodyguard") return fill(copy.bodyguard?.[entry.issue],{client:String(entry.client||"").toLocaleLowerCase("fr")});
   // La demande ratée (Idan, 2026-12-29 : « Une phrase pour tout ») : une seule phrase, courage ou respect.

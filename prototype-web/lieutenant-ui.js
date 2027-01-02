@@ -1,8 +1,8 @@
 "use strict";
 
 // Lieutenants, interface (Idan, 2026-10-25) : un encart au Dortoir (Idan, 2026-12-23 ; les lieutenants, leur aura, les postes
-// libres) ; on propose le poste à un mercenaire, qui accepte mais renégocie son salaire, dans une boîte de dialogue
-// comme à la Taverne. Le lieutenant reste dans Mes mercenaires, avec un cadre doré (characterRow, ui.js). Au camp, on
+// libres) ; on propose le poste à un mercenaire, qui accepte mais renégocie son contrat (salaire et part du butin), dans
+// une boîte de dialogue comme à la Taverne. Le lieutenant reste dans Mes mercenaires, avec un cadre doré (characterRow, ui.js). Au camp, on
 // lui parle : une demande par jour (courage ou respect) ; le lendemain matin, il donne le résultat dans une pop-up.
 // Règles : game-core/lieutenants.js ; textes : data/reference/lieutenant-dialogue.json.
 let lieutenantRulesCache=null;
@@ -16,8 +16,8 @@ function lieutenantRules(){
 }
 function lieutenantCopy(){ return game.referenceData?.lieutenantDialogue||{}; }
 
-// La renégociation du salaire à la nomination, pour tous les officiers (Idan, 2027-01-01 : « Tous les officiers, quand ils
-// sont nommés renegocient leur salaires » ; officer-pay.js) : la scène de la promotion du lieutenant, pour chaque poste
+// La renégociation du contrat à la nomination, pour tous les officiers (Idan, 2027-01-01 : « Tous les officiers, quand ils
+// sont nommés renegocient leur salaires » ; 2027-01-02 : la part du butin aussi ; officer-pay.js) : la scène de la promotion du lieutenant, pour chaque poste
 // (intendant, médecin, directeur de l'École, maîtres). La règle de chaque poste (steward.js, medic.js, school-director.js)
 // dit s'il peut le prendre et le nomme ; ses textes donnent la proposition et l'accord ; le reste est commun (post_pay).
 let officerPayRulesCache=null;
@@ -43,7 +43,14 @@ function officerPayRules(){
 function postTalkCopy(t){ return (t?.post?lieutenantCopy().post_pay:lieutenantCopy().promote)||{}; }
 // La négociation en cours : m.lieutenantTalk (lieutenants.js), ou m.postTalk (officer-pay.js).
 function postTalkState(t,m){ return t?.post?officerPayRules().talkOf(m,t.post):m?.lieutenantTalk; }
-// Proposer le poste key (lieutenant, steward, medic, director, maîtres) : il accepte, puis on parle salaire. Rend
+// Les montants d'un contrat dans un texte : {salaire} et {part}.
+const postTerms=terms=>({salaire:fmt(terms?.salary),part:shareText(terms?.share)});
+// Le plancher de l'offre : l'offre qu'il a déjà refusée, sinon son contrat.
+const postFloor=n=>n.refused||n.current;
+// La note du contrat qu'il a aujourd'hui, sous sa demande (copy : les textes de la scène).
+const postContractNote=(m,copy)=>({who:"note",text:lieutenantFill(copy.contract_note,m,
+  postTerms({salary:m.contract?.dailySalary,share:m.contract?.missionShare}))});
+// Proposer le poste key (lieutenant, steward, medic, director, maîtres) : il accepte, puis on parle contrat. Rend
 // {fixed, result} quand son salaire est fixe (Cruxor) : il est nommé tout de suite, l'appelant montre sa réponse.
 function openPostTalk(id,key){
   if(key==="lieutenant"){ openLieutenantTalk(id); return {ok:true}; }
@@ -56,8 +63,8 @@ function openPostTalk(id,key){
   game.lieutenantTalk={id:m.id,post:key,mode:"choices",lines:[
     {who:"you",text:lieutenantFill(officerPostCopy(key).offer?.proposal,m)},
     {who:"merc",text:lieutenantFill(variantPhrase(started.resumed?pay.resume:pay.demand,seed),m,
-      {salaire:fmt(n.salary),poste:MercenairesCampPosts.postName(key,m,"nom")})},
-    {who:"note",text:lieutenantFill(pay.share_note,m,{part:shareText(m.contract?.missionShare)})}]};
+      {...postTerms(n),poste:MercenairesCampPosts.postName(key,m,"nom")})},
+    postContractNote(m,pay)]};
   saveGame();
   if(typeof ficheScene==="function"&&ficheScene(m,"lieutenant")) return {ok:true};
   renderLieutenantTalk();
@@ -139,7 +146,7 @@ function renderLieutenants(){
   if(lieutenantsDialog()?.open) renderLieutenantsWindow();
 }
 
-// La promotion : il accepte le poste, puis on parle salaire.
+// La promotion : il accepte le poste, puis on parle contrat.
 function openLieutenantTalk(id){
   const c=game.campaign,rules=lieutenantRules();
   const m=c?.company.roster.find(x=>String(x.id)===String(id));
@@ -150,8 +157,8 @@ function openLieutenantTalk(id){
   const copy=lieutenantCopy().promote||{},n=started.talk,seed=`${m.id}|${c.day}|lieutenant`;
   game.lieutenantTalk={id:m.id,mode:"choices",lines:[
     {who:"you",text:lieutenantFill(copy.proposal,m)},
-    {who:"merc",text:lieutenantFill(variantPhrase(resumed?copy.resume:copy.demand,seed),m,{salaire:fmt(n.salary)})},
-    {who:"note",text:lieutenantFill(copy.bonus_note,m,{part:shareText(m.contract?.missionShare)})}]};
+    {who:"merc",text:lieutenantFill(variantPhrase(resumed?copy.resume:copy.demand,seed),m,postTerms(n))},
+    postContractNote(m,copy)]};
   saveGame();
   // Sur sa fiche complète, dans la bulle (Discuter, « Proposer un poste ») ; sinon sa fenêtre.
   if(typeof ficheScene==="function"&&ficheScene(m,"lieutenant")) return;
@@ -159,15 +166,15 @@ function openLieutenantTalk(id){
   $("lieutenant-talk-dialog").showModal();
 }
 // Dans la bulle de la fiche complète (full-sheet-ui.js, ficheScene) : ses répliques, les choix, ou l'offre quand on négocie
-// (le champ au cadre doré entre les flèches, comme à la Taverne).
+// (le contrat commun : contract-offer-ui.js).
 function lieutenantBubble(){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t||!m) return null;
   const copy=postTalkCopy(t),n=postTalkState(t,m);
-  if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{libelle:MercenairesRecruitDialogue.dailySalary,valeur:n.salary,plancher:n.current,
+  if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{contrat:{salary:n.salary,share:n.share},plancher:postFloor(n),
     proposer:copy.submit,retour:copy.back,cle:"offer",cleRetour:"back"}};
   const choix=t.mode==="ended"||!n?[{cle:"leave",libelle:copy.leave}]
-    :[{cle:"accept",libelle:lieutenantFill(copy.accept_terms,m,{salaire:fmt(n.salary)})},{cle:"negotiate",libelle:copy.negotiate},{cle:"leave",libelle:copy.leave}];
+    :[{cle:"accept",libelle:lieutenantFill(copy.accept_terms,m,postTerms(n))},{cle:"negotiate",libelle:copy.negotiate},{cle:"leave",libelle:copy.leave}];
   return {m,lignes:t.lines,choix:choix.map(q=>({cle:q.cle,libelle:q.libelle||""}))};
 }
 function lieutenantTalkMember(){ return game.campaign?.company.roster.find(x=>x.id===game.lieutenantTalk?.id)||null; }
@@ -186,37 +193,35 @@ function renderLieutenantTalk(){
   log.scrollTop=log.scrollHeight;
   const n=postTalkState(t,m);
   if(t.mode==="negotiate"&&n){
-    $("lieutenant-talk-choices").innerHTML=`<form id="lieutenant-offer" class="talk-offer">
-      ${campQuantity(MercenairesRecruitDialogue.dailySalary,{id:"lieutenant-offer-salary",min:n.current,value:n.salary})}
-      <button type="submit" class="talk-offer-btn">${esc(copy.submit||"")}</button>
-      <button type="button" class="talk-offer-back" data-lieutenant-talk="back">${esc(copy.back||"")}</button>
-    </form>`;
+    $("lieutenant-talk-choices").innerHTML=contractOfferHtml({id:"lieutenant-offer",terms:{salary:n.salary,share:n.share},
+      floor:postFloor(n),submit:copy.submit,back:copy.back,backAttr:'data-lieutenant-talk="back"'});
     return;
   }
   const choices=t.mode==="ended"||!n?[{key:"leave",label:copy.leave}]
-    :[{key:"accept",label:lieutenantFill(copy.accept_terms,m,{salaire:fmt(n.salary)})},{key:"negotiate",label:copy.negotiate},{key:"leave",label:copy.leave}];
+    :[{key:"accept",label:lieutenantFill(copy.accept_terms,m,postTerms(n))},{key:"negotiate",label:copy.negotiate},{key:"leave",label:copy.leave}];
   $("lieutenant-talk-choices").innerHTML=`<ol class="talk-options">${choices.map(o=>
     `<li><button type="button" data-lieutenant-talk="${o.key}">${esc(o.label)}</button></li>`).join("")}</ol>`;
 }
-function lieutenantOffer(salary){
+// terms : l'offre ({salary, share}).
+function lieutenantOffer(terms){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
-  if(!t||!m) return;
+  if(!t||!m||!terms) return;
   const copy=postTalkCopy(t),seed=`${m.id}|${game.campaign.day}|${t.lines.length}`;
-  t.lines.push({who:"you",text:lieutenantFill(copy.offer,m,{salaire:fmt(salary)})});
-  const result=t.post?officerPayRules().offer(game.campaign,m.id,t.post,salary):lieutenantRules().offer(game.campaign,m.id,salary);
+  t.lines.push({who:"you",text:lieutenantFill(copy.offer,m,postTerms(terms))});
+  const result=t.post?officerPayRules().offer(game.campaign,m.id,t.post,terms):lieutenantRules().offer(game.campaign,m.id,terms);
   t.mode="choices";
   if(result.outcome==="invalid"){
     const floor=result.reason==="below"?copy.floor_below:result.reason==="refused"?copy.floor_refused:null;
-    t.lines.push(floor?{who:"merc",text:lieutenantFill(floor,m,{salaire:fmt(result.floor)})}:{who:"note",text:result.reason||""});
+    t.lines.push(floor?{who:"merc",text:lieutenantFill(floor,m,postTerms(result.floor))}:{who:"note",text:result.reason||""});
   }else if(result.outcome==="counter"){
-    t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(copy.counter,seed),m,{salaire:fmt(result.counter)})});
+    t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(copy.counter,seed),m,postTerms(result.counter))});
   }else if(result.outcome==="accepted"&&t.post){
     postTalkAccepted(t,m,result,seed);
   }else if(result.outcome==="accepted"){
     t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(copy.accepted,seed),m)},
-      {who:"note",text:lieutenantFill(copy.outcome_accepted,m,{salaire:fmt(result.salary),affinite:fmt(result.affinityDelta)})});
+      {who:"note",text:lieutenantFill(copy.outcome_accepted,m,{...postTerms(result),affinite:fmt(result.affinityDelta)})});
     t.mode="ended";
-    tavernLog(lieutenantFill(copy.outcome_accepted,m,{salaire:fmt(result.salary),affinite:fmt(result.affinityDelta)}),"gear");
+    tavernLog(lieutenantFill(copy.outcome_accepted,m,{...postTerms(result),affinite:fmt(result.affinityDelta)}),"gear");
   }else if(result.outcome==="refused"){
     const issue=lieutenantFill(copy.outcome_refused,m,{affinite:"−"+fmt(Math.abs(result.affinityDelta)),
       poste:t.post?MercenairesCampPosts.postName(t.post,m,"ligne"):""});
@@ -228,14 +233,14 @@ function lieutenantOffer(salary){
   renderGame();
   renderLieutenantTalk();
 }
-// Un poste accepté (officer-pay.js) : sa réponse et l'issue, tirées des textes du poste, puis son nouveau salaire.
+// Un poste accepté (officer-pay.js) : sa réponse et l'issue, tirées des textes du poste, puis son nouveau contrat.
 function postTalkAccepted(t,m,result,seed){
   const offer=officerPostCopy(t.post).offer||{},pay=postTalkCopy(t),appointed=result.appointed||{};
   // Cruxor, l'ancien intendant non combattant, reste comme mercenaire (campaign.js, enlistOldSteward).
   if(appointed.oldRetired&&typeof campaignRules==="function") campaignRules().enlistOldSteward?.(game.campaign);
   const issue=lieutenantFill(offer.outcome_accepted,m,{affinite:postAffinityText(appointed.affinityDelta)});
   t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(offer.accepted||[],seed),m)},{who:"note",text:issue},
-    {who:"note",text:lieutenantFill(pay.salary_note,m,{salaire:fmt(result.salary)})});
+    {who:"note",text:lieutenantFill(pay.salary_note,m,postTerms(result))});
   t.mode="ended";
   tavernLog(issue,"gear");
 }
@@ -248,9 +253,9 @@ function lieutenantTalkChoice(key){
     $("lieutenant-talk-dialog").close(); game.lieutenantTalk=null; return;
   }
   if(key==="back"){ t.mode="choices"; renderLieutenantTalk(); return; }
-  if(key==="negotiate"){ t.mode="negotiate"; renderLieutenantTalk(); ($("lieutenant-offer-salary")||$("sheet-offer-montant"))?.focus(); return; }
+  if(key==="negotiate"){ t.mode="negotiate"; renderLieutenantTalk(); ($("lieutenant-offer-salary")||$("sheet-offer-salary"))?.focus(); return; }
   const n=postTalkState(t,m);
-  if(key==="accept"&&n) lieutenantOffer(n.salary);
+  if(key==="accept"&&n) lieutenantOffer({salary:n.salary,share:n.share});
 }
 
 // Parler au lieutenant (étape 3) : « rends quelqu'un un peu plus courageux / respectueux », puis qui ; une demande par
@@ -367,7 +372,7 @@ function initializeLieutenantUi(){
   document.addEventListener("submit",event=>{
     if(event.target?.id!=="lieutenant-offer") return;
     event.preventDefault();
-    lieutenantOffer(Number($("lieutenant-offer-salary").value));
+    lieutenantOffer(contractOfferValue(event.target));
   });
 }
 

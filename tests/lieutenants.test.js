@@ -75,30 +75,35 @@ assert.deepEqual(rules.canPromote(state,squad[3]),{ok:true});
 state.expeditions=[];
 assert.ok(rules.candidates(state).every(m=>m!==captain));
 
-// Ce qu'il demande : salaire × (1 + Intelligence / 100) ; la part du butin ne bouge pas.
+// Ce qu'il demande : son salaire et sa part × (1 + Intelligence / 100) (Idan, 2027-01-02 : « La renégociation doit aussi
+// concerné la part en mission »).
 const m=squad[4];
 m.stats.Intelligence=50;m.contract.dailySalary=40;m.contract.missionShare=1.5;
-assert.deepEqual(rules.demand(m),{salary:60,current:40});
+const current={salary:40,share:1.5};
+assert.deepEqual(rules.demand(m),{salary:60,share:2.3,current});
 m.stats.Intelligence=100;
-assert.equal(rules.demand(m).salary,80,"à 100 d'Intelligence : le double");
+assert.deepEqual([rules.demand(m).salary,rules.demand(m).share],[80,3],"à 100 d'Intelligence : le double");
 m.stats.Intelligence=50;
 
-// La négociation : plancher au salaire actuel ; accepter ses conditions = promotion assurée.
-assert.equal(rules.startPromotion(state,m.id).talk.salary,60);
-assert.deepEqual(rules.offer(state,m.id,39),{outcome:"invalid",reason:"below",floor:40});
+// La négociation : plancher à son contrat ; accepter ses conditions = promotion assurée.
+assert.deepEqual([rules.startPromotion(state,m.id).talk.salary,m.lieutenantTalk.share],[60,2.3]);
+assert.deepEqual(rules.offer(state,m.id,{salary:39,share:2.3}),{outcome:"invalid",reason:"below",floor:current});
+assert.deepEqual(rules.offer(state,m.id,{salary:60,share:1.4}),{outcome:"invalid",reason:"below",floor:current});
 const affinityBefore=Number(m.affinityAcquired)||0;
 // Contre-proposition : refus (jet 100), il ne part pas (jet 100), il redescend sans passer sous l'offre.
 rolls=[100,100];
-const counter=rules.offer(state,m.id,45);
+const counter=rules.offer(state,m.id,{salary:45,share:1.5});
 assert.equal(counter.outcome,"counter");
-assert.ok(counter.counter>=45&&counter.counter<60,`contre-proposition ${counter.counter}`);
-assert.deepEqual(rules.offer(state,m.id,44),{outcome:"invalid",reason:"refused",floor:45},"jamais sous l'offre refusée");
+assert.ok(counter.counter.salary>=45&&counter.counter.salary<60,`contre-proposition ${counter.counter.salary}`);
+assert.ok(counter.counter.share>=1.5&&counter.counter.share<=2.3,`contre-proposition ${counter.counter.share}`);
+assert.deepEqual(rules.offer(state,m.id,{salary:44,share:2.3}),{outcome:"invalid",reason:"refused",floor:{salary:45,share:1.5}},
+  "jamais sous l'offre refusée");
 const accepted=rules.offer(state,m.id,counter.counter);
 assert.equal(accepted.outcome,"accepted");
 assert.equal(accepted.automatic,true,"ses conditions : accord d'office");
 assert.deepEqual(state.company.lieutenantIds,[m.id]);
-assert.equal(m.contract.dailySalary,counter.counter);
-assert.equal(m.contract.missionShare,1.5,"la part du butin ne bouge pas");
+assert.deepEqual([m.contract.dailySalary,m.contract.missionShare],[counter.counter.salary,counter.counter.share],
+  "son salaire et sa part renégociés");
 assert.equal(m.affinityAcquired,affinityBefore+10,"promu : +10");
 assert.equal(m.lieutenantTalk,undefined);
 assert.equal(m.history.log.at(-1).kind,"lieutenant");
@@ -114,7 +119,7 @@ n.stats.Intelligence=30;n.contract.dailySalary=50;
 rules.startPromotion(state,n.id);
 const before=Number(n.affinityAcquired)||0;
 rolls=[100,1];
-const refused=rules.offer(state,n.id,50);
+const refused=rules.offer(state,n.id,{salary:50,share:n.contract.missionShare});
 assert.equal(refused.outcome,"refused");
 assert.equal(n.lieutenantRefused,true);
 assert.equal(n.affinityAcquired,before-10);
@@ -125,7 +130,7 @@ const o=squad[6];
 o.stats.Intelligence=60;o.contract.dailySalary=50;
 rules.startPromotion(state,o.id);
 rolls=[1];
-assert.equal(rules.offer(state,o.id,60).outcome,"accepted");
+assert.equal(rules.offer(state,o.id,{salary:60,share:o.contract.missionShare}).outcome,"accepted");
 assert.equal(o.contract.dailySalary,60);
 assert.equal(rules.lieutenantsOf(state).length,2);
 

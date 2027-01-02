@@ -1,13 +1,15 @@
 "use strict";
 
-// La renégociation du salaire d'un officier à sa nomination (Idan, 2027-01-01 : « Tous les officiers, quand ils sont
-// nommés renegocient leur salaires »). La règle du lieutenant (lieutenants.js, doc 11 §4), pour tous les postes
-// d'officier : lieutenant, intendant, médecin, directeur de l'École et maîtres (camp-posts.js) :
-// - il accepte le poste, mais demande salaire × (1 + Intelligence / 100) ; son salaire de départ est celui de son
-//   contrat (Idan, 2027-01-01 : « le mercenaire ne doit pas se baser sur ce qu'il devrait avoir dans l'absolu... sinon,
-//   le gain sur la nego ne dure pas ») ; sa part du butin ne bouge pas ;
-// - on négocie comme avec une recrue (tavern.js, negotiationRound : Résistance, chance d'accepter, chance de partir,
-//   contre-proposition), sur le salaire seul, sans pouvoir offrir moins que son salaire actuel ;
+// La renégociation du contrat d'un officier à sa nomination (Idan, 2027-01-01 : « Tous les officiers, quand ils sont
+// nommés renegocient leur salaires » ; 2027-01-02 : « La renégociation doit aussi concerné la part en mission, aussi bien
+// les mercenaires que les officiers. Dans les deux cas, on garde ce qu'on a réussi à négocier avant »). La règle du
+// lieutenant (lieutenants.js, doc 11 §4), pour tous les postes d'officier : lieutenant, intendant, médecin, directeur de
+// l'École et maîtres (camp-posts.js) :
+// - il accepte le poste, mais demande son salaire et sa part × (1 + Intelligence / 100), au départ de son contrat
+//   (Idan, 2027-01-01 : « le mercenaire ne doit pas se baser sur ce qu'il devrait avoir dans l'absolu... sinon, le gain
+//   sur la nego ne dure pas ») ;
+// - on négocie comme le contrat d'une recrue (tavern.js, renegotiate : le salaire et la part ensemble, la Résistance, la
+//   chance d'accepter, de partir, la contre-proposition), sans pouvoir offrir moins que son contrat ;
 // - là où une recrue partirait, il refuse ce poste pour de bon (camp-posts.js, blocker) ;
 // - un salaire fixe (Cruxor) ne se renégocie pas : il est nommé tout de suite.
 // La négociation en cours est gardée sur le mercenaire (m.postTalk ; le lieutenant : m.lieutenantTalk, lieutenants.js) :
@@ -37,39 +39,34 @@
     const no=reason=>({ok:false,reason});
     const rosterOf=state=>state?.company?.roster||[];
     const salaryOf=m=>Math.round(Tavern.contractSalary(m));
+    const shareOf=m=>Tavern.contractShare(m);
+    // Le contrat de la Taverne (tavern.js, renegotiate).
+    const rules=Tavern.createTavernRules({reference,random});
 
     // Un salaire fixe, ou pas de contrat : rien à renégocier.
     const fixed=m=>Boolean(m?.contract?.fixedSalary)||!(salaryOf(m)>0);
-    // Ce qu'il demande : son salaire × (1 + Intelligence / 100) ; current : son salaire actuel, le plancher.
+    // Ce qu'il demande : son salaire et sa part × (1 + Intelligence / 100) (le même rapport pour la part : choix de JC) ;
+    // current : son contrat, le plancher.
     function demand(m){
-      const current=salaryOf(m);
-      return {salary:Math.round(current*(1+C.salaryIntelligence*stat(m,"Intelligence")/100)),current};
+      const factor=1+C.salaryIntelligence*stat(m,"Intelligence")/100;
+      const current={salary:salaryOf(m),share:shareOf(m)};
+      return {salary:Math.round(current.salary*factor),share:current.share>0?Tavern.roundShare(current.share*factor):0,current};
     }
-    function newTalk(m){ const d=demand(m); return {salary:d.salary,current:d.current,refused:null,rounds:0}; }
+    function newTalk(m){ const d=demand(m); return {salary:d.salary,share:d.share,current:d.current,refused:null,rounds:0}; }
 
-    // Un tour, sur la négociation n ({salary, current, refused, rounds}) : invalid | accepted | counter | quit.
-    // Elle ne nomme personne : l'appelant applique l'issue.
-    function negotiate(state,m,n,salaryOffer){
-      const salary=Math.max(0,Math.round(Number(salaryOffer)||0));
-      if(salary<n.current) return {outcome:"invalid",reason:"below",floor:n.current};
-      if(n.refused!=null&&salary<n.refused) return {outcome:"invalid",reason:"refused",floor:n.refused};
-      n.rounds+=1;
-      if(salary>=n.salary) return {outcome:"accepted",salary,automatic:true};
-      const concession=100*(1-salary/n.salary);
+    // Un tour, sur la négociation n ({salary, share, current, refused, rounds}) ; offer : {salary, share}.
+    // invalid | accepted | counter | quit. Elle ne nomme personne : l'appelant applique l'issue.
+    function negotiate(state,m,n,offer){
       const affinity=Number(affinityOf(state,m))||0;
       const resistance=tavern?.negotiationResistance?tavern.negotiationResistance(m,affinity):50;
-      const {accepted,quit,...rolls}=Tavern.negotiationRound(m,concession,resistance,{reference,random});
-      if(accepted) return {outcome:"accepted",salary,...rolls,concession};
-      n.refused=salary;
-      if(quit) return {outcome:"quit",...rolls,concession};
-      // Contre-proposition, comme à la Taverne : jamais sous l'offre du joueur.
-      n.salary=Math.max(salary,Math.ceil(salary+rolls.factor*(n.salary-salary)));
-      return {outcome:"counter",counter:n.salary,...rolls,concession};
+      return rules.renegotiate(m,n,offer,{resistance});
     }
-    // Son nouveau salaire : ses prochaines demandes partent de là (salary-review.js, m.salaryWorth, remis au matin suivant).
-    function setSalary(m,salary){
-      m.contract={...(m.contract||{}),dailySalary:salary};
+    // Son nouveau contrat : ses prochaines demandes partent de là (salary-review.js, m.salaryWorth et m.shareWorth,
+    // remis au matin suivant).
+    function setContract(m,{salary,share}){
+      m.contract={...(m.contract||{}),dailySalary:salary,missionShare:share};
       delete m.salaryWorth;
+      delete m.shareWorth;
     }
     // Il refuse ce poste pour de bon (camp-posts.js, blocker) ; son affinité baisse.
     function refusePost(state,m,key){
@@ -92,20 +89,20 @@
       if(!resumed) m.postTalk={key,...newTalk(m)};
       return {ok:true,mercenary:m,talk:m.postTalk,resumed};
     }
-    // Une offre de salaire : accepted (il est nommé) | invalid | refused (pour de bon) | counter.
-    function offer(state,mercenaryId,key,salaryOffer){
+    // Une offre ({salary, share}) : accepted (il est nommé) | invalid | refused (pour de bon) | counter.
+    function offer(state,mercenaryId,key,terms){
       const m=rosterOf(state).find(x=>x.id===mercenaryId);
       const n=talkOf(m,key);
       if(!n) return {outcome:"invalid",...no("Aucune négociation en cours.")};
       const allowed=canAppoint?canAppoint(state,m,key):{ok:true};
       if(!allowed.ok) return {outcome:"invalid",...allowed};
-      const result=negotiate(state,m,n,salaryOffer);
+      const result=negotiate(state,m,n,terms);
       if(result.outcome==="accepted"){
         delete m.postTalk;
         const appointed=appoint(state,m,key);
         if(!appointed?.ok) return {outcome:"invalid",...(appointed||no("Nomination impossible."))};
-        const from=salaryOf(m);
-        setSalary(m,result.salary);
+        const from={salary:salaryOf(m),share:shareOf(m)};
+        setContract(m,result);
         return {...result,from,appointed,mercenary:m};
       }
       if(result.outcome==="quit"){
@@ -116,7 +113,7 @@
       return {...result,mercenary:m};
     }
 
-    return {demand,fixed,newTalk,negotiate,setSalary,refusePost,talkOf,start,offer};
+    return {demand,fixed,newTalk,negotiate,setContract,refusePost,talkOf,start,offer};
   }
 
   return {createOfficerPayRules};

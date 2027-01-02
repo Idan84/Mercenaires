@@ -4,6 +4,8 @@
 // - Son étal : chaque matin, 10 objets différents (village.stock.size), d'une famille d'équipement tirée au hasard puis
 //   d'un objet de cette famille (ni manuel, ni monture, ni fiole) ; le tier selon le niveau d'étoiles de la renommée
 //   (1 à 15) : T1 sous 5, T2 de 5 à 9, T3 à partir de 10 (village.stock.t2_from, t3_from). Chaque objet se vend une fois.
+// - Ses potions (Idan, 2027-01-02 : « Mets lui les potions T1 ») : en plus, chaque matin, une de chaque potion de sa
+//   liste (village-merchant.json, potions), toujours au même tier (T1), quelle que soit la renommée.
 // - Ses prix : il vend à la valeur cachée (item-value.js) × 1,5 et rachète à × 0,3 (village.price.*), sans affinité,
 //   donc sans intendant (chez les itinérants, l'intendant négocie grâce à son affinité avec le marchand).
 // - Le bois et la pierre : par lots de 100 (village.resources.lot), sans limite, au cours du jour ; il rachète 5 % sous
@@ -158,6 +160,10 @@
         if(!item||values.value(item)===null) continue;
         seen.add(key);
         stock.push({id:stock.length,item});
+      }
+      for(const name of rows(copy.potions?.objets)){
+        const item=generator.createItemByName("potion",name,Number(copy.potions.tier)||1);
+        if(item&&values.value(item)!==null) stock.push({id:stock.length,item});
       }
       return {day:null,tier,stock};
     }

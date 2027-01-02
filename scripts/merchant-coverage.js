@@ -29,6 +29,10 @@ const TARGET=2;
 // pas de minimum tant qu'aucun ne la vend ; dès qu'un marchand la vend, deux comme les autres.
 const targetOf=item=>item.type==="mount"?1:item.type==="potion"&&!item.sellers?.length?0:TARGET;
 
+// Les seuls tiers d'une ligne (Idan, 2027-01-02, les potions) : « (T2) », « (T2–T3) », « (T2–T4) ».
+const tiersOf=v=>Array.isArray(v.tiers)&&v.tiers.length
+  ?` (T${Math.min(...v.tiers)}${v.tiers.length>1?"–T"+Math.max(...v.tiers):""})`:"";
+
 function coverage(){
   const merchants=rows(read("merchants.json"));
   const firstName=m=>String(m.nom||m.id).split(/\s+/)[0];
@@ -45,7 +49,7 @@ function coverage(){
   const count=n=>items.filter(i=>n(i.sellers.length,targetOf(i))).length;
   return {
     merchants:merchants.map(m=>({name:m.nom,culture:m.culture,sex:m.sexe,count:(m.vend||[]).length,
-      sells:(m.vend||[]).map(v=>v.type==="manual"?"Manuels "+of(v.ecole):v.objet)})),
+      sells:(m.vend||[]).map(v=>v.type==="manual"?"Manuels "+of(v.ecole):v.objet+tiersOf(v))})),
     items,unknown,
     summary:{total:items.length,covered:count((n,t)=>n>=t),once:count((n,t)=>n===1&&t>1),none:count(n=>n===0)}
   };

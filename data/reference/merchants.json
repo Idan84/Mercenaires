@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "merchants",
-  "description": "Marchands qui passent au camp (doc 18 ; Idan, 2026-10-30 et 2026-10-31). Qui vend quoi : doc 18, « Couverture » (scripts/merchant-coverage.js). Chaque marchand a un nom fixe, un portrait fait pour lui seul (portrait : chemin de l’image, vide en attendant), une culture (peuple et alignement par défaut de sa culture, pour l’affinité avec le capitaine) et la liste des objets qu’il vend (vend : type d’objet et nom) : on ne trouve jamais autre chose chez lui. À chaque passage, 10 articles tirés au hasard dans cette liste, le tier selon la renommée (constantes merchants.*). poids : fréquence de passage relative. repliques.rien_que_pour_toi : ce qu’il dit quand il propose, à +100 d’affinité, un objet hors de sa liste à moitié prix ({objet}, {prix}) ; une phrase est tirée au hasard, on peut en ajouter.",
+  "description": "Marchands qui passent au camp (doc 18 ; Idan, 2026-10-30 et 2026-10-31). Qui vend quoi : doc 18, « Couverture » (scripts/merchant-coverage.js). Chaque marchand a un nom fixe, un portrait fait pour lui seul (portrait : chemin de l’image, vide en attendant), une culture (peuple et alignement par défaut de sa culture, pour l’affinité avec le capitaine) et la liste des objets qu’il vend (vend : type d’objet et nom) : on ne trouve jamais autre chose chez lui. À chaque passage, 10 articles tirés au hasard dans cette liste, le tier selon la renommée (constantes merchants.*) ; tiers : les seuls tiers d’une ligne (Idan, 2027-01-02, potions : un spécialiste jusqu’au T4 par potion, T2–T3 ou T2 chez les autres), les chances de la renommée ramenées à ces tiers. poids : fréquence de passage relative. repliques.rien_que_pour_toi : ce qu’il dit quand il propose, à +100 d’affinité, un objet hors de sa liste à moitié prix ({objet}, {prix}) ; une phrase est tirée au hasard, on peut en ajouter.",
   "columns": [
     {
       "source": "Id",
@@ -83,6 +83,23 @@
         {
           "type": "manual",
           "ecole": "Foudre"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance au feu",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance à la foudre",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         }
       ],
       "repliques": {
@@ -124,6 +141,23 @@
         {
           "type": "weapon",
           "objet": "Hache de guerre"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de force",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de peau de pierre",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         }
       ],
       "repliques": {
@@ -165,6 +199,21 @@
         {
           "type": "ring",
           "objet": "Bague de la chance"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de force",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -210,6 +259,23 @@
         {
           "type": "manual",
           "ecole": "Vie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de dextérité",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         }
       ],
       "repliques": {
@@ -255,6 +321,23 @@
         {
           "type": "manual",
           "ecole": "Vie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de perception",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         },
         {
           "type": "mount",
@@ -306,6 +389,21 @@
           "ecole": "Eau"
         },
         {
+          "type": "potion",
+          "objet": "Potion de force",
+          "tiers": [
+            2
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance au froid",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
           "type": "mount",
           "objet": "Mammouth de guerre"
         }
@@ -353,6 +451,21 @@
         {
           "type": "manual",
           "ecole": "Feu"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de vitesse",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance au feu",
+          "tiers": [
+            2
+          ]
         }
       ],
       "repliques": {
@@ -393,7 +506,19 @@
         },
         {
           "type": "potion",
-          "objet": "Potion de soins"
+          "objet": "Potion de soins",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de force",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -439,6 +564,23 @@
         {
           "type": "manual",
           "ecole": "Télékinésie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de mana",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de téléportation",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         }
       ],
       "repliques": {
@@ -484,6 +626,23 @@
         {
           "type": "manual",
           "ecole": "Nécromancie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de force",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance au froid",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         }
       ],
       "repliques": {
@@ -515,28 +674,43 @@
           "objet": "Armure d'écailles"
         },
         {
-          "type": "potion",
-          "objet": "Fiole paralysante"
-        },
-        {
-          "type": "potion",
-          "objet": "Fiole démanaïsante"
-        },
-        {
-          "type": "potion",
-          "objet": "Fiole affaiblissante"
-        },
-        {
           "type": "ring",
           "objet": "Bague de l’Eau"
         },
         {
-          "type": "potion",
-          "objet": "Potion de soins"
-        },
-        {
           "type": "manual",
           "ecole": "Eau"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole paralysante",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole démanaïsante",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole affaiblissante",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -572,24 +746,47 @@
           "objet": "Cape de discrétion"
         },
         {
-          "type": "potion",
-          "objet": "Fiole paralysante"
-        },
-        {
-          "type": "potion",
-          "objet": "Fiole démanaïsante"
-        },
-        {
-          "type": "potion",
-          "objet": "Fiole affaiblissante"
-        },
-        {
           "type": "ring",
           "objet": "Bague de la Foudre"
         },
         {
           "type": "manual",
           "ecole": "Foudre"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance à la foudre",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole paralysante",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole démanaïsante",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole affaiblissante",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         }
       ],
       "repliques": {
@@ -637,6 +834,22 @@
           "ecole": "Télékinésie"
         },
         {
+          "type": "potion",
+          "objet": "Potion de dextérité",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de téléportation",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
           "type": "mount",
           "objet": "Papillon vénéneux"
         }
@@ -674,24 +887,36 @@
           "objet": "Armure de cuir"
         },
         {
-          "type": "potion",
-          "objet": "Fiole paralysante"
-        },
-        {
-          "type": "potion",
-          "objet": "Fiole démanaïsante"
-        },
-        {
-          "type": "potion",
-          "objet": "Fiole affaiblissante"
-        },
-        {
           "type": "ring",
           "objet": "Bague de la transmutation"
         },
         {
           "type": "manual",
           "ecole": "Transmutation"
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole paralysante",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole démanaïsante",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Fiole affaiblissante",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -737,6 +962,23 @@
         {
           "type": "manual",
           "ecole": "Vie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de peau de pierre",
+          "tiers": [
+            2,
+            3
+          ]
         },
         {
           "type": "mount",
@@ -786,6 +1028,21 @@
         {
           "type": "manual",
           "ecole": "Télékinésie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance à la foudre",
+          "tiers": [
+            2
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de téléportation",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -831,6 +1088,21 @@
         {
           "type": "manual",
           "ecole": "Illusion"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de dextérité",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de perception",
+          "tiers": [
+            2
+          ]
         }
       ],
       "repliques": {
@@ -876,6 +1148,21 @@
         {
           "type": "manual",
           "ecole": "Invocation"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de perception",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de téléportation",
+          "tiers": [
+            2
+          ]
         },
         {
           "type": "mount",
@@ -927,6 +1214,23 @@
           "ecole": "Feu"
         },
         {
+          "type": "potion",
+          "objet": "Potion de vitesse",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance au feu",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
           "type": "mount",
           "objet": "Destrier"
         }
@@ -974,6 +1278,23 @@
         {
           "type": "manual",
           "ecole": "Transmutation"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de force",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de peau de pierre",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -1019,6 +1340,23 @@
         {
           "type": "manual",
           "ecole": "Eau"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de mana",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de puissance magique",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
         }
       ],
       "repliques": {
@@ -1064,6 +1402,21 @@
         {
           "type": "manual",
           "ecole": "Invocation"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de dextérité",
+          "tiers": [
+            2
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de perception",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -1087,14 +1440,6 @@
           "objet": "Bâton court"
         },
         {
-          "type": "potion",
-          "objet": "Potion de soins"
-        },
-        {
-          "type": "potion",
-          "objet": "Potion de mana"
-        },
-        {
           "type": "pants",
           "objet": "Slip d’Affinité"
         },
@@ -1109,6 +1454,22 @@
         {
           "type": "manual",
           "ecole": "Illusion"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de mana",
+          "tiers": [
+            2,
+            3
+          ]
         },
         {
           "type": "mount",
@@ -1158,6 +1519,22 @@
         {
           "type": "manual",
           "ecole": "Transmutation"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de force",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -1203,6 +1580,21 @@
         {
           "type": "manual",
           "ecole": "Nécromancie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de perception",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -1248,6 +1640,21 @@
         {
           "type": "manual",
           "ecole": "Illusion"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de dextérité",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de téléportation",
+          "tiers": [
+            2
+          ]
         },
         {
           "type": "mount",
@@ -1299,6 +1706,22 @@
           "ecole": "Transmutation"
         },
         {
+          "type": "potion",
+          "objet": "Potion de soins",
+          "tiers": [
+            2
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de vitesse",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
           "type": "mount",
           "objet": "Sanglier de combat"
         }
@@ -1344,6 +1767,22 @@
           "objet": "Ceinture d’endurance"
         },
         {
+          "type": "potion",
+          "objet": "Potion de résistance au froid",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de peau de pierre",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
           "type": "mount",
           "objet": "Cerbère"
         }
@@ -1381,16 +1820,28 @@
           "objet": "Chapeau d’intelligence"
         },
         {
-          "type": "potion",
-          "objet": "Potion de mana"
-        },
-        {
           "type": "ring",
           "objet": "Bague du nécromancien"
         },
         {
           "type": "manual",
           "ecole": "Nécromancie"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de mana",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de perception",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {
@@ -1438,6 +1889,22 @@
           "ecole": "Invocation"
         },
         {
+          "type": "potion",
+          "objet": "Potion de mana",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de puissance magique",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
           "type": "mount",
           "objet": "Tricératops"
         }
@@ -1475,16 +1942,28 @@
           "objet": "Chapeau d’intelligence"
         },
         {
-          "type": "potion",
-          "objet": "Potion de mana"
-        },
-        {
           "type": "ring",
           "objet": "Bague de l’illusionniste"
         },
         {
           "type": "manual",
           "ecole": "Illusion"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de mana",
+          "tiers": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de puissance magique",
+          "tiers": [
+            2
+          ]
         },
         {
           "type": "mount",
@@ -1534,6 +2013,22 @@
         {
           "type": "manual",
           "ecole": "Feu"
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de vitesse",
+          "tiers": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "potion",
+          "objet": "Potion de résistance au feu",
+          "tiers": [
+            2,
+            3
+          ]
         }
       ],
       "repliques": {

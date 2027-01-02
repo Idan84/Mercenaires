@@ -50,8 +50,13 @@ assert.equal(thorval.peuple,"Nain");
 assert.equal(thorval.culture,"Nains du chaos");
 assert.equal(thorval.alignement,reference.alignmentGeneration.culture_overrides["Nains du chaos"]);
 assert.equal(thorval.portrait,"","le portrait viendra : son image, faite pour lui seul");
-assert.deepEqual(thorval.vend,[...FIREARMS.map(objet=>({type:"weapon",objet})),{type:"weapon",objet:"Arbalète"},{type:"ring",objet:"Bague de la Foudre"},{type:"manual",ecole:"Foudre"}],
+assert.deepEqual(thorval.vend.filter(v=>v.type!=="potion"),[...FIREARMS.map(objet=>({type:"weapon",objet})),{type:"weapon",objet:"Arbalète"},{type:"ring",objet:"Bague de la Foudre"},{type:"manual",ecole:"Foudre"}],
   "ses armes à feu, puis l'arbalète, la bague de la Foudre et les manuels de Foudre (JC3, 2026-10-31)");
+// Ses potions (Idan, 2027-01-02) : le spécialiste de la résistance à la foudre, jusqu'au T4 ; la résistance au feu
+// jusqu'au T3.
+assert.deepEqual(thorval.vend.filter(v=>v.type==="potion"),[
+  {type:"potion",objet:"Potion de résistance au feu",tiers:[2,3]},
+  {type:"potion",objet:"Potion de résistance à la foudre",tiers:[2,3,4]}]);
 for(const name of FIREARMS) for(const tier of [2,3,4]){
   const item=generator.createItemByName("weapon",name,tier);
   assert.equal(item?.name,name);
@@ -322,7 +327,10 @@ assert.equal(durgan.culture,"Nains des montagnes");
 assert.equal(durgan.alignement,reference.peoples.rows.find(p=>p.nom==="Nain").alignement_principal);
 assert.ok(!(durgan.culture in reference.alignmentGeneration.culture_overrides));
 const DURGAN=[["armor","Armure de plates"],["helmet","Casque de constitution"],["amulet","Amulette de volonté"],["ring","Bague du courage"],["weapon","Marteau de guerre"],["weapon","Hache de guerre"]];
-assert.deepEqual(durgan.vend.map(v=>[v.type,v.objet]),DURGAN);
+assert.deepEqual(durgan.vend.filter(v=>v.type!=="potion").map(v=>[v.type,v.objet]),DURGAN);
+// Ses potions (Idan, 2027-01-02) : la peau de pierre jusqu'au T4 (le spécialiste), la force jusqu'au T3.
+assert.deepEqual(durgan.vend.filter(v=>v.type==="potion").map(v=>[v.objet,v.tiers]),[["Potion de force",[2,3]],
+  ["Potion de peau de pierre",[2,3,4]]]);
 for(const [type,name] of DURGAN) for(const tier of [2,3,4]){
   const it=generator.createItemByName(type,name,tier);
   assert.equal(it?.name,name,name);
@@ -344,9 +352,13 @@ for(const m of merchantRows){
   assert.equal(m.alignement,defaultAlignment(m),m.nom+" : alignement par défaut de sa culture");
   // Les montures (Idan, 2026-11-07 : Amar le destrier, Ysolwen la licorne) viennent en plus ; les trois fioles de poison
   // (paralysante, démanaïsante, affaiblissante ; 2027-01-01) comptent pour une, comme l'ancienne Fiole de poison.
-  const vials=m.vend.filter(v=>v.type==="potion"&&/^Fiole /.test(v.objet));
-  const gear=m.vend.filter(v=>v.type!=="mount"&&!vials.slice(1).includes(v));
-  assert.ok(gear.length>=6&&gear.length<=7,m.nom+" : autant d'objets que les autres");
+  // Les potions (Idan, 2027-01-02) viennent en plus aussi : une à trois lignes chacun, avec leurs tiers.
+  const gear=m.vend.filter(v=>v.type!=="mount"&&v.type!=="potion");
+  assert.ok(gear.length>=4&&gear.length<=7,m.nom+" : autant d'objets que les autres");
+  const potions=m.vend.filter(v=>v.type==="potion");
+  assert.ok(potions.length>=1&&potions.length<=4,m.nom+" : une à quatre potions");
+  const TIER_SETS=["[2]","[2,3]","[2,3,4]"];
+  for(const v of potions) assert.ok(TIER_SETS.includes(JSON.stringify(v.tiers)),m.nom+" : "+v.objet);
   for(const v of m.vend){
     // Une ligne de manuels : tous les sorts de l'école de sa culture (Idan, 2026-10-31).
     if(v.type==="manual"){
@@ -356,7 +368,7 @@ for(const m of merchantRows){
       for(const spell of school) assert.ok(values.value(generator.createItemByName("manual",spell.nom))>0,spell.nom);
       continue;
     }
-    for(const tier of [2,3,4]){
+    for(const tier of v.tiers||[2,3,4]){
       const it=generator.createItemByName(v.type,v.objet,tier);
       // Une potion prend le nom de son tier (Idan, 2027-01-01 : Petite, normale, Grande, Énorme) ; son modèle reste.
       if(v.type==="potion") assert.equal(it?.templateId,"potion:"+reference.potions.rows.find(p=>p.nom===v.objet)?.code,m.nom+" : "+v.objet);
@@ -370,7 +382,7 @@ assert.equal(merchantRows.find(m=>m.id==="ysolwen-chanteseve").sexe,"Femme");
 // Chacun passe à son tour (même poids), avec son étal à lui seul.
 const both=createMerchantRules({reference,generator,affinity,random});
 const twoProbe={day:1,company:{roster:[captain],captainId:captain.id,stock:[]}};
-const seen={};
+const seen={},potionTiers={};
 for(let i=0;i<2500;i++){
   twoProbe.day+=1;
   const m=both.morning(twoProbe,{renown:renownAt(2)});
@@ -379,7 +391,23 @@ for(let i=0;i<2500;i++){
   const sells=new Set(merchantRows.find(r=>r.id===m.arrived.id).vend.map(v=>v.type==="manual"?"manual|"+v.ecole:v.type+"|"+v.objet));
   const listed=item=>item.itemType==="potion"?potionRules.row(item).nom:item.name;
   for(const a of twoProbe.market.visit.stock) assert.ok(sells.has(a.item.itemType==="manual"?"manual|"+a.item.school:a.item.itemType+"|"+listed(a.item)),m.arrived.id+" : "+a.item.name);
+  // Une potion, seulement dans les tiers de sa ligne (Idan, 2027-01-02).
+  for(const a of twoProbe.market.visit.stock.filter(s=>s.item.itemType==="potion")){
+    const line=merchantRows.find(r=>r.id===m.arrived.id).vend.find(v=>v.type==="potion"&&v.objet===listed(a.item));
+    assert.ok(line.tiers.includes(Number(a.item.tier)),m.arrived.id+" : "+a.item.name+" T"+a.item.tier);
+    potionTiers[Number(a.item.tier)]=(potionTiers[Number(a.item.tier)]||0)+1;
+  }
 }
+// Les chances d'une ligne : celles de l'étal ramenées à ses tiers ; une ligne sans tiers garde celles de l'étal.
+const stall=both.tierChances(renownAt(2));
+assert.deepEqual(both.lineChances({type:"weapon",objet:"Pistolet"},stall),stall);
+assert.deepEqual(both.lineChances({tiers:[2]},stall).map(t=>t.tier),[2]);
+const upTo3=both.lineChances({tiers:[2,3]},stall);
+assert.deepEqual(upTo3.map(t=>t.tier),[2,3]);
+assert.ok(near(upTo3[0].chance,stall.find(t=>t.tier===2).chance),"les poids de l'étal, ramenés par le tirage");
+assert.deepEqual(both.lineChances({tiers:[7]},stall),[{tier:7,chance:1}],"sans chance : le plus bas de ses tiers");
+assert.ok(potionTiers[2]>0&&potionTiers[3]>0&&potionTiers[4]>0,
+  "des potions T2, T3 et T4 : "+JSON.stringify(potionTiers));
 const passes=Object.values(seen).reduce((a,b)=>a+b,0);
 for(const m of merchantRows) assert.ok(Math.abs((seen[m.id]||0)/passes-1/merchantRows.length)<0.02,"autant de passages : "+JSON.stringify(seen));
 // Qui vend quoi (Idan, 2026-10-31) : chaque objet et chaque école de manuels chez au moins deux marchands.

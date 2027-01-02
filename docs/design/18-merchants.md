@@ -38,6 +38,10 @@ prix dépendent de l'affinité et de **l'intendant**, les tiers de la **renommé
   ne se vend qu'une fois.
 - **Tier** (pour l'instant T2 à T4) selon le niveau d'étoiles de la renommée (1 à 15) :
   T2 = 70 − 4 × niveau, T3 = 25 + 2 × niveau, T4 = 5 + 2 × niveau (en %, la somme fait 100).
+- **Les potions** (Idan, 2027-01-02) : chaque ligne de potion a ses seuls tiers, `tiers` dans `merchants.json`. Un
+  seul marchand par potion la vend **jusqu'au T4** (le spécialiste), les autres **T2–T3** ou **T2** seulement. Le
+  tier se tire avec les chances de la renommée ramenées à ces tiers : T2–T3 à 2 étoiles de bronze, 62 contre 29,
+  soit 68 % et 32 %. Le tableau du §12 les donne ; la répartition vient du tableau « Potions chez les marchands ».
 
 | Renommée | T2 | T3 | T4 |
 |---|---|---|---|
@@ -122,44 +126,44 @@ marchands. ⚠ : moins de deux marchands.
 
 <!-- couverture:debut (généré par node scripts/merchant-coverage.js : ne pas modifier à la main) -->
 
-**Bilan** : 115 objets ; **115** vendus par au moins 2 marchands (les montures : un marchand chacune), **0** par un seul, **10** par aucun.
+**Bilan** : 115 objets ; **115** vendus par au moins 2 marchands (les montures : un marchand chacune), **0** par un seul, **0** par aucun.
 
 **32 marchands**, dont 16 marchandes.
 
 | Marchand | Culture | Vend | Lignes |
 |---|---|---|---|
-| Thorval Poudredefeu | Nains du chaos | Pistolet, Tromblon, Canon à main, Arquebuse, Arbalète, Bague de la Foudre, Manuels de Foudre | 7 |
-| Durgan Battefer | Nains des montagnes | Armure de plates, Casque de constitution, Amulette de volonté, Bague du courage, Marteau de guerre, Hache de guerre | 6 |
-| Orvald Sans-Collier | Nains esclaves | Pic de guerre, Hachette, Fouet, Ceinture de courage, Amulette de volonté, Bague de la chance | 6 |
-| Jiraya Senin | Royaumes du Soleil Levant | Katana, Nunchaku, Sai, Bottes d’esquive, Cape de discrétion, String du Charisme, Manuels de Vie | 7 |
-| Ysolwen Chantesève | Elfes sylvains | Arc, Bâton court, Bâton long, Slip d’Affinité, Cape d’esquive, Bottes de perception, Manuels de Vie, Licorne | 8 |
-| Hroska Crocs-de-Neige | Tribus nordiques | Hache double, Écu, Trident, Cape de résistance physique, Ceinture d’endurance, Bague de l’Eau, Manuels d’Eau, Mammouth de guerre | 8 |
-| Drusk Sabot-de-Poussière | Clans des grandes steppes | Arc, Lance, Sabre, Bottes de vitesse, Bague du courage, Ceinture de courage, Manuels de Feu | 7 |
-| Gorma Porte-Tonneau | Ogres des cités humaines | Hallebarde, Masse d’armes, Brigandine, Gants de force, Culotte d’Intimidation, Potion de soins | 6 |
-| Rasz Tzel'Varr | Reptiliens des villes | Estoc, Sarbacane, Bague de mana, Chapeau d’intelligence, Bague de la télékinésie, Amulette de puissance magique, Manuels de Télékinésie | 7 |
-| Gudrun Isfjell | Empire de la nuit blanche | Hache double, Épée à deux mains, Hache de guerre, Cotte de mailles, Cape de résistance physique, Bague du nécromancien, Manuels de Nécromancie | 7 |
-| Isska Ssul'Varek | Reptiliens des marécages | Trident, Sarbacane, Armure d'écailles, Fiole paralysante, Fiole démanaïsante, Fiole affaiblissante, Bague de l’Eau, Potion de soins, Manuels d’Eau | 9 |
-| Calaena Ombrevenin | Elfes noirs | Dague, Arbalète, Fouet, Cape de discrétion, Fiole paralysante, Fiole démanaïsante, Fiole affaiblissante, Bague de la Foudre, Manuels de Foudre | 9 |
-| Jasper Bonnebourse | Halflings des cités humaines | Dague, Fronde, Rondache, String du Charisme, Gants de dextérité, Bague de la télékinésie, Manuels de Télékinésie, Papillon vénéneux | 8 |
-| Malaika Ilunga | Tribus de la jungle | Lance, Sarbacane, Kukri, Armure de cuir, Fiole paralysante, Fiole démanaïsante, Fiole affaiblissante, Bague de la transmutation, Manuels de Transmutation | 9 |
-| Aymeric Belcomptoir | Cités libres | Épée longue, Écu, Rondache, Cotte de mailles, Brigandine, Bague du soigneur, Manuels de Vie, Pégase | 8 |
-| Flek Visseclou | Caravanes de ferrailleurs | Amulette de chance, Tromblon, Canon à main, Fléau d’armes, Gants de pièges, Bague de la chance, Manuels de Télékinésie | 7 |
-| Lirri Feuillecoque | Gnomes des forêts | Fronde, Bâton court, Cape d’esquive, Gants de dextérité, Bottes d’esquive, Bague de l’illusionniste, Manuels d’Illusion | 7 |
-| Callie Loincompas | Explorateurs | Katana, Sai, Nunchaku, Bottes de perception, Chapeau du dresseur, Amulette de chance, Manuels d’Invocation, Papillon télépathe | 8 |
-| Amar Rathore | Terres des Deux Fleuves | Sabre, Arc, Lance, Cuir renforcé, Gambison, Bague de Feu, Manuels de Feu, Destrier | 8 |
-| Karg Brisenclume | Orcs noirs | Épée à deux mains, Hache double, Bardiche, Armure de plates, Armure d'écailles, Gants de force, Manuels de Transmutation | 7 |
-| Ilyra Hauteverrière | Elfes des grandes cités | Estoc, Épée longue, Bâton long, Ceinture de mana, Amulette de puissance magique, Vêtements, Manuels d’Eau | 7 |
-| Crik Fouillecrâne | Gobelins des cavernes | Dague, Kukri, Fronde, Bottes d’esquive, Gants de pièges, Bague de l’invocation, Manuels d’Invocation | 7 |
-| Dottie Mielbruyère | Halflings des villages isolés | Bâton court, Potion de soins, Potion de mana, Slip d’Affinité, Bague du soigneur, Vêtements, Manuels d’Illusion, Papillon géant | 8 |
-| Gasha Poing-de-Marché | Orcs des villes | Épée courte, Arbalète, Épée double, Pavois, Culotte d’Intimidation, Ceinture de courage, Manuels de Transmutation | 7 |
-| Cairn Racinesombre | Tribus des forêts anciennes | Lance, Massue, Arme d’hast double, Armure de cuir, Chapeau du dresseur, Bague du nécromancien, Manuels de Nécromancie | 7 |
-| Fizzi Doigts-Légers | Gobelins des villes | Dague, Épée courte, Cape de discrétion, Gants de dextérité, Slip d’Affinité, Bague de l’illusionniste, Manuels d’Illusion, Loup | 8 |
-| Draz Crinsauvage | Orcs des steppes | Lance, Bague de la transmutation, Hachette, Bottes de vitesse, Cuir renforcé, Ceinture d’endurance, Manuels de Transmutation, Sanglier de combat | 8 |
-| Bruga Roc-Fendu | Ogres des montagnes | Massue, Marteau de guerre, Pavois, Armure d'écailles, Casque de constitution, Ceinture d’endurance, Cerbère | 7 |
-| Bimble Lampeterne | Gnomes des cavernes | Pic de guerre, Bague de mana, Gants de pièges, Chapeau d’intelligence, Potion de mana, Bague du nécromancien, Manuels de Nécromancie | 7 |
-| Azhiss Kaal'Thesh | Reptiliens des cités-temples | Trident, Bâton long, Gambison, Amulette de puissance magique, Ceinture de mana, Bague de l’invocation, Manuels d’Invocation, Tricératops | 8 |
-| Kippa Ressortdor | Gnomes des villes | Pistolet, Arquebuse, Épée double, Chapeau d’intelligence, Potion de mana, Bague de l’illusionniste, Manuels d’Illusion, Molosse | 8 |
-| Krosh Grand-Galop | Ogres des steppes | Masse d’armes, Fléau d’armes, Arme d’hast double, Hallebarde, Bardiche, Bague de Feu, Manuels de Feu | 7 |
+| Thorval Poudredefeu | Nains du chaos | Pistolet, Tromblon, Canon à main, Arquebuse, Arbalète, Bague de la Foudre, Manuels de Foudre, Potion de résistance au feu (T2–T3), Potion de résistance à la foudre (T2–T4) | 9 |
+| Durgan Battefer | Nains des montagnes | Armure de plates, Casque de constitution, Amulette de volonté, Bague du courage, Marteau de guerre, Hache de guerre, Potion de force (T2–T3), Potion de peau de pierre (T2–T4) | 8 |
+| Orvald Sans-Collier | Nains esclaves | Pic de guerre, Hachette, Fouet, Ceinture de courage, Amulette de volonté, Bague de la chance, Potion de soins (T2), Potion de force (T2–T3) | 8 |
+| Jiraya Senin | Royaumes du Soleil Levant | Katana, Nunchaku, Sai, Bottes d’esquive, Cape de discrétion, String du Charisme, Manuels de Vie, Potion de soins (T2–T3), Potion de dextérité (T2–T4) | 9 |
+| Ysolwen Chantesève | Elfes sylvains | Arc, Bâton court, Bâton long, Slip d’Affinité, Cape d’esquive, Bottes de perception, Manuels de Vie, Potion de soins (T2–T3), Potion de perception (T2–T4), Licorne | 10 |
+| Hroska Crocs-de-Neige | Tribus nordiques | Hache double, Écu, Trident, Cape de résistance physique, Ceinture d’endurance, Bague de l’Eau, Manuels d’Eau, Potion de force (T2), Potion de résistance au froid (T2–T3), Mammouth de guerre | 10 |
+| Drusk Sabot-de-Poussière | Clans des grandes steppes | Arc, Lance, Sabre, Bottes de vitesse, Bague du courage, Ceinture de courage, Manuels de Feu, Potion de vitesse (T2–T3), Potion de résistance au feu (T2) | 9 |
+| Gorma Porte-Tonneau | Ogres des cités humaines | Hallebarde, Masse d’armes, Brigandine, Gants de force, Culotte d’Intimidation, Potion de soins (T2–T3), Potion de force (T2–T3) | 7 |
+| Rasz Tzel'Varr | Reptiliens des villes | Estoc, Sarbacane, Bague de mana, Chapeau d’intelligence, Bague de la télékinésie, Amulette de puissance magique, Manuels de Télékinésie, Potion de mana (T2–T3), Potion de téléportation (T2–T4) | 9 |
+| Gudrun Isfjell | Empire de la nuit blanche | Hache double, Épée à deux mains, Hache de guerre, Cotte de mailles, Cape de résistance physique, Bague du nécromancien, Manuels de Nécromancie, Potion de force (T2–T3), Potion de résistance au froid (T2–T4) | 9 |
+| Isska Ssul'Varek | Reptiliens des marécages | Trident, Sarbacane, Armure d'écailles, Bague de l’Eau, Manuels d’Eau, Potion de soins (T2), Fiole paralysante (T2–T3), Fiole démanaïsante (T2–T3), Fiole affaiblissante (T2–T3) | 9 |
+| Calaena Ombrevenin | Elfes noirs | Dague, Arbalète, Fouet, Cape de discrétion, Bague de la Foudre, Manuels de Foudre, Potion de résistance à la foudre (T2–T3), Fiole paralysante (T2–T4), Fiole démanaïsante (T2–T4), Fiole affaiblissante (T2–T4) | 10 |
+| Jasper Bonnebourse | Halflings des cités humaines | Dague, Fronde, Rondache, String du Charisme, Gants de dextérité, Bague de la télékinésie, Manuels de Télékinésie, Potion de dextérité (T2–T3), Potion de téléportation (T2–T3), Papillon vénéneux | 10 |
+| Malaika Ilunga | Tribus de la jungle | Lance, Sarbacane, Kukri, Armure de cuir, Bague de la transmutation, Manuels de Transmutation, Fiole paralysante (T2–T3), Fiole démanaïsante (T2–T3), Fiole affaiblissante (T2–T3) | 9 |
+| Aymeric Belcomptoir | Cités libres | Épée longue, Écu, Rondache, Cotte de mailles, Brigandine, Bague du soigneur, Manuels de Vie, Potion de soins (T2–T4), Potion de peau de pierre (T2–T3), Pégase | 10 |
+| Flek Visseclou | Caravanes de ferrailleurs | Amulette de chance, Tromblon, Canon à main, Fléau d’armes, Gants de pièges, Bague de la chance, Manuels de Télékinésie, Potion de résistance à la foudre (T2), Potion de téléportation (T2–T3) | 9 |
+| Lirri Feuillecoque | Gnomes des forêts | Fronde, Bâton court, Cape d’esquive, Gants de dextérité, Bottes d’esquive, Bague de l’illusionniste, Manuels d’Illusion, Potion de dextérité (T2–T3), Potion de perception (T2) | 9 |
+| Callie Loincompas | Explorateurs | Katana, Sai, Nunchaku, Bottes de perception, Chapeau du dresseur, Amulette de chance, Manuels d’Invocation, Potion de perception (T2–T3), Potion de téléportation (T2), Papillon télépathe | 10 |
+| Amar Rathore | Terres des Deux Fleuves | Sabre, Arc, Lance, Cuir renforcé, Gambison, Bague de Feu, Manuels de Feu, Potion de vitesse (T2–T3), Potion de résistance au feu (T2–T4), Destrier | 10 |
+| Karg Brisenclume | Orcs noirs | Épée à deux mains, Hache double, Bardiche, Armure de plates, Armure d'écailles, Gants de force, Manuels de Transmutation, Potion de force (T2–T4), Potion de peau de pierre (T2–T3) | 9 |
+| Ilyra Hauteverrière | Elfes des grandes cités | Estoc, Épée longue, Bâton long, Ceinture de mana, Amulette de puissance magique, Vêtements, Manuels d’Eau, Potion de mana (T2–T3), Potion de puissance magique (T2–T4) | 9 |
+| Crik Fouillecrâne | Gobelins des cavernes | Dague, Kukri, Fronde, Bottes d’esquive, Gants de pièges, Bague de l’invocation, Manuels d’Invocation, Potion de dextérité (T2), Potion de perception (T2–T3) | 9 |
+| Dottie Mielbruyère | Halflings des villages isolés | Bâton court, Slip d’Affinité, Bague du soigneur, Vêtements, Manuels d’Illusion, Potion de soins (T2–T3), Potion de mana (T2–T3), Papillon géant | 8 |
+| Gasha Poing-de-Marché | Orcs des villes | Épée courte, Arbalète, Épée double, Pavois, Culotte d’Intimidation, Ceinture de courage, Manuels de Transmutation, Potion de soins (T2–T3), Potion de force (T2–T3) | 9 |
+| Cairn Racinesombre | Tribus des forêts anciennes | Lance, Massue, Arme d’hast double, Armure de cuir, Chapeau du dresseur, Bague du nécromancien, Manuels de Nécromancie, Potion de soins (T2), Potion de perception (T2–T3) | 9 |
+| Fizzi Doigts-Légers | Gobelins des villes | Dague, Épée courte, Cape de discrétion, Gants de dextérité, Slip d’Affinité, Bague de l’illusionniste, Manuels d’Illusion, Potion de dextérité (T2–T3), Potion de téléportation (T2), Loup | 10 |
+| Draz Crinsauvage | Orcs des steppes | Lance, Bague de la transmutation, Hachette, Bottes de vitesse, Cuir renforcé, Ceinture d’endurance, Manuels de Transmutation, Potion de soins (T2), Potion de vitesse (T2–T4), Sanglier de combat | 10 |
+| Bruga Roc-Fendu | Ogres des montagnes | Massue, Marteau de guerre, Pavois, Armure d'écailles, Casque de constitution, Ceinture d’endurance, Potion de résistance au froid (T2–T3), Potion de peau de pierre (T2–T3), Cerbère | 9 |
+| Bimble Lampeterne | Gnomes des cavernes | Pic de guerre, Bague de mana, Gants de pièges, Chapeau d’intelligence, Bague du nécromancien, Manuels de Nécromancie, Potion de mana (T2–T3), Potion de perception (T2–T3) | 8 |
+| Azhiss Kaal'Thesh | Reptiliens des cités-temples | Trident, Bâton long, Gambison, Amulette de puissance magique, Ceinture de mana, Bague de l’invocation, Manuels d’Invocation, Potion de mana (T2–T3), Potion de puissance magique (T2–T3), Tricératops | 10 |
+| Kippa Ressortdor | Gnomes des villes | Pistolet, Arquebuse, Épée double, Chapeau d’intelligence, Bague de l’illusionniste, Manuels d’Illusion, Potion de mana (T2–T4), Potion de puissance magique (T2), Molosse | 9 |
+| Krosh Grand-Galop | Ogres des steppes | Masse d’armes, Fléau d’armes, Arme d’hast double, Hallebarde, Bardiche, Bague de Feu, Manuels de Feu, Potion de vitesse (T2–T3), Potion de résistance au feu (T2–T3) | 9 |
 
 | Famille | Objet | Marchands | Nombre |
 |---|---|---|---|
@@ -245,18 +249,18 @@ marchands. ⚠ : moins de deux marchands.
 | Fioles | Fiole affaiblissante | Isska, Calaena, Malaika | 3 |
 | Fioles | Fiole démanaïsante | Isska, Calaena, Malaika | 3 |
 | Fioles | Fiole paralysante | Isska, Calaena, Malaika | 3 |
-| Fioles | Potion de dextérité | — | 0 |
-| Fioles | Potion de force | — | 0 |
-| Fioles | Potion de mana | Dottie, Bimble, Kippa | 3 |
-| Fioles | Potion de peau de pierre | — | 0 |
-| Fioles | Potion de perception | — | 0 |
-| Fioles | Potion de puissance magique | — | 0 |
-| Fioles | Potion de résistance à la foudre | — | 0 |
-| Fioles | Potion de résistance au feu | — | 0 |
-| Fioles | Potion de résistance au froid | — | 0 |
-| Fioles | Potion de soins | Gorma, Isska, Dottie | 3 |
-| Fioles | Potion de téléportation | — | 0 |
-| Fioles | Potion de vitesse | — | 0 |
+| Fioles | Potion de dextérité | Jiraya, Jasper, Lirri, Crik, Fizzi | 5 |
+| Fioles | Potion de force | Durgan, Orvald, Hroska, Gorma, Gudrun, Karg, Gasha | 7 |
+| Fioles | Potion de mana | Rasz, Ilyra, Dottie, Bimble, Azhiss, Kippa | 6 |
+| Fioles | Potion de peau de pierre | Durgan, Aymeric, Karg, Bruga | 4 |
+| Fioles | Potion de perception | Ysolwen, Lirri, Callie, Crik, Cairn, Bimble | 6 |
+| Fioles | Potion de puissance magique | Ilyra, Azhiss, Kippa | 3 |
+| Fioles | Potion de résistance à la foudre | Thorval, Calaena, Flek | 3 |
+| Fioles | Potion de résistance au feu | Thorval, Drusk, Amar, Krosh | 4 |
+| Fioles | Potion de résistance au froid | Hroska, Gudrun, Bruga | 3 |
+| Fioles | Potion de soins | Orvald, Jiraya, Ysolwen, Gorma, Isska, Aymeric, Dottie, Gasha, Cairn, Draz | 10 |
+| Fioles | Potion de téléportation | Rasz, Jasper, Flek, Callie, Fizzi | 5 |
+| Fioles | Potion de vitesse | Drusk, Amar, Draz, Krosh | 4 |
 | Montures | Cerbère | Bruga | 1 |
 | Montures | Destrier | Amar | 1 |
 | Montures | Licorne | Ysolwen | 1 |
@@ -314,6 +318,9 @@ un. Chaque marchand aura son avatar ; ses initiales en attendant (Serge a le sie
 
 - **Son étal** : chaque matin, **10 objets différents**, de toutes les familles d'équipement (ni manuel, ni monture, ni
   fiole), au tier de la renommée : **T1 sous 5 étoiles, T2 de 5 à 9, T3 à partir de 10** (niveau d'étoiles, 1 à 15).
+- **Ses potions** (Idan, 2027-01-02 : « 33 marchands avec Serge. Mets lui les potions T1 ») : en plus, chaque matin,
+  **une de chaque potion** de `potions.json`, les trois fioles comprises, **toujours en T1**, quelle que soit la
+  renommée. Chacune se vend une fois, à la valeur × 1,5 comme le reste. Liste : `village-merchant.json`, `potions`.
 - **Ses prix** : il vend à la **valeur × 1,5** (comme les itinérants) et rachète à la **valeur × 0,3** (« un prix
   dérisoire »), sans affinité, donc sans intendant, ni rareté, ni quantité.
 - **Le bois et la pierre** : par **lots de 100**, sans limite, **au cours du jour** ; il rachète **5 %** sous le cours

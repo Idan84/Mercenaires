@@ -7,7 +7,9 @@
 //   des objets qu'il vend (data/reference/merchants.json, vend). Il n'a jamais autre chose.
 // - Son étal : 10 articles par passage (merchants.stock.size), chacun tiré au hasard dans sa liste ; le tier selon le
 //   niveau d'étoiles de la renommée (1 à 15) : poids du tier = base + par niveau × niveau (merchants.stock.tier_<n>_*),
-//   pour l'instant T2 70 − 4 × niveau, T3 25 + 2 × niveau, T4 5 + 2 × niveau. Chaque article se vend une fois.
+//   pour l'instant T2 70 − 4 × niveau, T3 25 + 2 × niveau, T4 5 + 2 × niveau. Chaque article se vend une fois. Une
+//   ligne peut n'avoir que certains tiers (vend[].tiers ; Idan, 2027-01-02 : les potions, T2, T2–T3, ou T2–T4 chez
+//   le spécialiste) : les chances de la renommée ramenées à ces tiers.
 // - Affinité avec le capitaine : celle d'un mercenaire (affinity.js : peuple, culture, alignement) + l'affinité acquise
 //   (+2 par article acheté, −3 à chaque passage sans achat ni vente), bornée de −100 à +100. Elle n'est pas affichée.
 // - L'intendant : si l'affinité du marchand avec lui est d'au moins +20, il fait baisser les prix d'achat et monter les
@@ -106,6 +108,15 @@
       return weights.map(t=>({tier:t.tier,chance:t.weight/total}));
     }
 
+    // Les chances d'une ligne de sa liste : celles de l'étal, ramenées à ses tiers s'il en a (vend[].tiers ; Idan,
+    // 2027-01-02 : les potions, un spécialiste jusqu'au T4) ; sans chance parmi eux, le plus bas de ses tiers.
+    function lineChances(line,chances){
+      const allowed=Array.isArray(line?.tiers)?line.tiers.map(Number).filter(Number.isFinite):null;
+      if(!allowed?.length) return chances;
+      const kept=chances.filter(t=>allowed.includes(t.tier)&&t.chance>0);
+      return kept.length?kept:[{tier:Math.min(...allowed),chance:1}];
+    }
+
     // L'étal d'un passage : stockSize articles tirés dans la liste du marchand, chacun avec son tier.
     function rollStock(row,renown){
       const sells=row?.vend||[];
@@ -113,7 +124,7 @@
       const chances=tierChances(renown),stock=[];
       for(let i=0;stock.length<C.stockSize&&i<C.stockSize*3;i++){
         const line=sells[Math.floor(random()*sells.length)]||sells[0];
-        const tier=weighted(chances,t=>t.chance).tier;
+        const tier=weighted(lineChances(line,chances),t=>t.chance).tier;
         // Une ligne de manuels : un sort tiré dans l'école.
         const school=line.type==="manual"?spells.filter(s=>s.ecole===line.ecole):null;
         const name=school?school[Math.floor(random()*school.length)]?.nom:line.objet;
@@ -306,7 +317,7 @@
       return {ok:true,item,price,specialty,merchant:visit.merchant};
     }
 
-    return {constants:C,arrivalChance,tierChances,affinityWith,stewardHelp,sellPrice,buybackPrice,morning,visitOf,buy,buySpecial,sell,ensureSpecial};
+    return {constants:C,arrivalChance,tierChances,lineChances,affinityWith,stewardHelp,sellPrice,buybackPrice,morning,visitOf,buy,buySpecial,sell,ensureSpecial};
   }
 
   return {createMerchantRules};

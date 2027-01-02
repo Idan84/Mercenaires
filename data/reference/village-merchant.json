@@ -1,10 +1,30 @@
 {
   "schema_version": 1,
   "name": "village-merchant",
-  "description": "Le marchand du village (Idan, 2026-12-23 ; doc 18 §13) : Serge Quivantou, toujours là. Son avis du jour sur le cours du bois et de la pierre de demain (game-core/village-market.js) : hausse (il conseille d'acheter), baisse (il conseille de vendre), neutre (il ne se prononce pas). Répliques validées par Idan le 2026-12-23 ; son portrait : Idan, 2026-12-23 (master : assets-src/marchands/serge-quivantou.jpg).",
+  "description": "Le marchand du village (Idan, 2026-12-23 ; doc 18 §13) : Serge Quivantou, toujours là. Son avis du jour sur le cours du bois et de la pierre de demain (game-core/village-market.js) : hausse (il conseille d'acheter), baisse (il conseille de vendre), neutre (il ne se prononce pas). Répliques validées par Idan le 2026-12-23 ; son portrait : Idan, 2026-12-23 (master : assets-src/marchands/serge-quivantou.jpg). potions : chaque matin, en plus des 10 objets, une de chaque potion de la liste, au tier donné (Idan, 2027-01-02 : « 33 marchands avec Serge. Mets lui les potions T1 ») ; chacune se vend une fois.",
   "nom": "Serge Quivantou",
   "sexe": "homme",
   "portrait": "assets/marchands/serge-quivantou.webp",
+  "potions": {
+    "tier": 1,
+    "objets": [
+      "Potion de soins",
+      "Potion de mana",
+      "Potion de force",
+      "Potion de dextérité",
+      "Potion de perception",
+      "Potion de puissance magique",
+      "Potion de vitesse",
+      "Potion de résistance au feu",
+      "Potion de résistance au froid",
+      "Potion de résistance à la foudre",
+      "Potion de peau de pierre",
+      "Potion de téléportation",
+      "Fiole paralysante",
+      "Fiole démanaïsante",
+      "Fiole affaiblissante"
+    ]
+  },
   "repliques": {
     "hausse": [
       "Vous devriez acheter, Capitaine. Ça va monter sec demain !",

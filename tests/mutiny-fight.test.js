@@ -38,7 +38,9 @@ const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>
   random:()=>dice.length?dice.shift():0.5});
 const mutiny=rules.mutinyRules,debts=rules.debtRules;
 const captain=generator.createCaptain({id:1});
-const state=rules.createCampaign({captain,squad:[2,3,4,5,6].map(id=>generator.createMercenary({id,captain}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const state=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4,5,6].map(id=>generator.createMercenary({id,captain}))}));
 const [boss,a,b,c,d,e]=state.company.roster;
 const bond=m=>affinity.memberAffinity(boss,m).total;
 

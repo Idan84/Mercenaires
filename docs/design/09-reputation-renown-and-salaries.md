@@ -131,7 +131,7 @@ maximale n’y entre pas directement (elle est déjà dans `MaxPool`).
 
 `FacteurAffinite = 1 − 0,2 × Affinite / 100` (Idan, 2026-10-20) : de `×1,2` (−100) à `×0,8` (+100). Sur 48 PO :
 `+100 → 38`, `+56 → 43`, `−71 → 55`. Pour tout mercenaire généré avec un capitaine, **escouade de départ comprise** ;
-facteur 1 pour le capitaine et les ennemis. La prime de mission suit.
+facteur 1 pour le capitaine et les ennemis.
 
 ### Formule finale V1
 
@@ -147,16 +147,31 @@ salaire, **jamais dans le Max Social de la réputation**.
 ## 6 — Éléments de rémunération
 
 Salaire **quotidien** (Idan, 2026-12-27 : le même nom partout). À distinguer : **salaire demandé** (sa prétention),
-**salaire contractuel** (accepté au recrutement ou renégocié), **prime de mission**, **salaire réellement versé** (selon
-les politiques de la compagnie). **La prime de mission est payée au mercenaire s’il revient.**
+**salaire contractuel** (accepté au recrutement ou renégocié), **part du butin**, **salaire réellement versé** (selon
+les politiques de la compagnie).
 
-### Prime de mission demandée — PLAYTEST V1
+### Part du butin — PLAYTEST V1
 
-`PrimeMissionDemandee = arrondi(1,5 × SalaireDemande × FacteurCouragePrime × FacteurPretentionsPrime)`, avec
-`FacteurCouragePrime = Clamp(1,5 − Courage / 100 ; 0,5 ; 1,5)` (plus de Courage, moins de prime de risque) et
-`FacteurPretentionsPrime = 1 + (PretentionsSalariales − 35) / 200`. Coefficient 1,5 (Idan, 2026-10-25 : « les temps sont
-durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime liée au danger viendra à part. Négociation :
-[Taverne — recrutement V1](/design/#doc=14-tavern-recruitment.md).
+La **part du butin** remplace la prime de mission (Idan, 2027-01-01). Chaque mercenaire sous contrat touche un
+pourcentage de ce que rapporte une mission, comme dans un équipage :
+
+- **Sur quoi** (Idan : « Je dirais oui sur tout, y compris la valeur du butin. Ca peut obliger à le revendre pour avoir
+  de la treso, c'est un mécanisme intéressant ») : la récompense du contrat, l'or du coffre et la **valeur** des objets
+  rapportés (`item-value.js`), coffre compris après la Détection des objets de l'intendant (doc 11).
+- **Qui** (« Evidemment ! :) ») : les survivants qui rentrent avec l'escouade ; ni les morts, ni les fuyards sortis de
+  la carte, ni le capitaine (pas de contrat). Versée **au retour** au camp ; caisse vide : au prorata, le reste est dû
+  (dettes, ci-dessous).
+- **Pas de part** : sur un contrat de garde du corps (Idan : « pas de prime pour les nouvelles garde du corps... ») ni
+  sur une chasse ; le paiement reste à la compagnie.
+- **Sa demande** : `PartDemandee = Étoiles ÷ 3 % × FacteurCourage × FacteurPretentions`, au **0,1 % près**, au moins
+  **0,1 %**, sans plafond (Idan : « formule variable mais qui tourne autour de nombre d'étoiles /3 % . Mais ça peut etre
+  plus ou moins en fonction de nos criteres habituels » ; « Il n'y a pas de limite fixe à 5%. Ca peut etre plus... »),
+  avec `FacteurCourage = Clamp(1,5 − Courage / 100 ; 0,5 ; 1,5)` et
+  `FacteurPretentions = 1 + (PretentionsSalariales − 35) / 200` (les facteurs de l'ancienne prime). Diviseur 3 :
+  `tavern.mission_share.stars_divisor`. Exemple : 3 étoiles, Courage 50, prétentions 35 : **1 %**.
+- **Négociée** dans le contrat, avec le salaire (« Dans la négo de son contrat... ») : une part plus grosse fait
+  baisser le salaire, et réciproquement ([Taverne — recrutement V1](/design/#doc=14-tavern-recruitment.md) §9). Elle ne
+  bouge plus ensuite (« Le salaire quotidien ne bouge pas... ») : ni aux augmentations, ni à une nomination.
 
 ### Contrats et paie — implémentation V1
 
@@ -166,14 +181,14 @@ durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime li
   (`averageSalary`). La fiche du capitaine l’affiche à la place du sien (en-tête « Salaire moyen ») ; il resservira
   ailleurs.
 - Le **salaire est versé chaque jour**, après la guérison et avant la Taverne. Fatigués et travail : 100 % ; blessés :
-  politique sociale (§7). La prime est payée au retour (doc 10 §8 et §11).
+  politique sociale (§7). La part du butin est payée au retour (doc 10 §8 et §11).
 - **Les rentrées avant les dépenses** (Idan, 2026-12-01 : « fais les rentrées avant les dépenses, c'est plus simple ») :
   chaque matin, la récompense d'une escouade qui rentre, l'or du Palais des plaisirs et l'acompte des gardes du corps qui
   partent arrivent avant la paie (salaires et entretien des montures).
 - **Les dettes** (Idan, 2026-11-10 : « on ne passe pas en négatif, on reste à 0 et on a des dettes envers chaque
   mercenaire ») :
-  - quand la caisse ne suffit pas (salaires et entretien des montures du matin ; primes), elle est vidée **au prorata**
-    de ce qui est dû ; le reste devient une **dette** envers chacun, en PO entières ;
+  - quand la caisse ne suffit pas (salaires et entretien des montures du matin ; parts du butin), elle est vidée **au
+    prorata** de ce qui est dû ; le reste devient une **dette** envers chacun, en PO entières ;
   - **entretien d’une monture** : dû à son mercenaire ; sans propriétaire (celle du capitaine comprise), au **Dresseur** ;
     sans Dresseur, elle est **relâchée** ;
   - une dette s’éteint au remboursement ou à la **mort** du créancier ; un déserteur la garde (marqué « parti ») et peut
@@ -223,16 +238,22 @@ durs »). **En V1, la prime est fixe** quelle que soit la mission ; une prime li
 fonction de son intelligence, il vient demander un meilleur salaire au capitaine. »
 
 - **Test**, le matin, pour un membre au camp (pas en mission, pas au cachot : sinon au premier matin où il y est) qui a
-  gagné une étoile : son **salaire théorique** (§4, valeurs du jour) contre son salaire. Assez payé : rien. Sinon,
-  chance = **100 / (1 + e^(−Δ/10))**, **Δ = 100 × écart + (Intelligence − 50) / 2 − 15**, de 5 à 95 % (écart = théorique
-  ÷ salaire − 1). Une étoile ≈ 16 % d’écart pour une recrue moyenne : 29 % à 30 d’Intelligence, 56 % à 53, 82 % à 79.
-  S’il ne vient pas, rien avant la prochaine étoile.
+  gagné une étoile. Déjà payé autant que son **salaire théorique** (§4, valeurs du jour) : rien (choix de JC). Sinon,
+  chance = **100 / (1 + e^(−Δ/10))**, **Δ = 100 × écart + (Intelligence − 50) / 2 − 15**, de 5 à 95 %, avec
+  **écart = théorique du jour ÷ ce qu'il valait quand son salaire a été fixé − 1** (ci-dessous). Une étoile ≈ 16 %
+  d’écart pour une recrue moyenne : 29 % à 30 d’Intelligence, 56 % à 53, 82 % à 79. S’il ne vient pas, rien avant la
+  prochaine étoile.
 - **Délai** (Idan, 2026-12-24 : « on rajoute un D20 ensuite qui donne un nombre de jour entre le moment ou il constate
   qu'il est sous payé et sa venue vers le capitaine. Ca permettra d'étaler... là, il demande tous en revenant de
   mission ») : s’il réclame, il vient au bout de **1D20 jours** (`salary_review.delay_dice`). Absent ce jour-là
   (mission, cachot, désertion) : le premier matin où il est au camp. Plus sous-payé ce jour-là : il ne vient pas. Une
   étoile gagnée en attendant compte dans sa demande, sans autre test.
-- **Demande** : son salaire théorique du jour où il vient ; la prime ne bouge pas.
+- **Demande** (Idan, 2027-01-01 : « Lors d'une renogiciation de salaire pour officier ou juste augmentation de la
+  réputation, le mercenaire ne doit pas se baser sur ce qu'il devrait avoir dans l'absolu... sinon, le ga in sur la nego
+  ne dure pas... ») : **son salaire actuel × (son salaire théorique du jour où il vient ÷ ce qu'il valait quand son
+  salaire a été fixé)**. Ce qu'il valait (`m.salaryWorth`) : son salaire théorique le premier matin après l'embauche ou
+  une nomination (doc 11 §4), puis à chaque augmentation ; un refus le garde. Un bon marché obtenu à la Taverne ou à une
+  nomination dure donc. La part du butin ne bouge pas.
 - **Scène**, en début de journée (après celle d’un déserteur) : une Discussion (doc 16), que le jour suivant attend ; une
   ligne dans la notification du jour. **Accepter**, **Négocier** ou **Refuser**. On négocie comme à la Taverne (doc 14
   §9, salaire seul), jamais sous son salaire actuel ni sous l’offre refusée ; il accepte, contre-propose ou **rompt** (il
@@ -249,10 +270,11 @@ fonction de son intelligence, il vient demander un meilleur salaire au capitaine
 
 Le jeu tient, pour chaque membre, depuis son arrivée (un membre d'une partie d'avant : depuis le premier jour suivi) :
 
-- **ce qu'il coûte** : son salaire, ses primes de mission et l'entretien de sa monture aux Écuries (« Côté dépenses, pour
-  la rentabilité : l'entretien de sa monture aux Écuries, en plus du salaire et des primes ? oui ! »), dus, payés ou non ;
-- **ce qui lui a été versé** : les salaires et les primes réellement payés, et les remboursements de sa dette ; ce que la
-  caisse lui doit encore s'affiche à part (« oui, important ») ;
+- **ce qu'il coûte** : son salaire, ses parts du butin (les primes de mission avant le 2027-01-01) et l'entretien de sa
+  monture aux Écuries (« Côté dépenses, pour la rentabilité : l'entretien de sa monture aux Écuries, en plus du salaire
+  et des primes ? oui ! »), dus, payés ou non ;
+- **ce qui lui a été versé** : les salaires et les parts du butin réellement payés, et les remboursements de sa dette ;
+  ce que la caisse lui doit encore s'affiche à part (« oui, important ») ;
 - **ce qu'il rapporte** (« On fait un camembert avec Garde du corps / Maison des plaisirs / Missions (au prorata de
   l'argent gagné incluant le butin et divisant par le nombre de mercenaires envoyés) ») : la récompense d'une mission,
   l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; le paiement d'une garde du corps, de
@@ -266,7 +288,7 @@ Le jeu tient, pour chaque membre, depuis son arrivée (un membre d'une partie d'
 L'onglet Contrat de la fiche complète le raconte comme un registre de comptes, d'après la maquette de Chatty (validé par
 Idan le 2026-12-19 ; bible : carte, bloc et rendu `co-registre`) :
 - **Dépenses**, à gauche, sur un panneau de cuir rouge d'une seule image (« Étant donné que la taille est fixe, pas besoin
-  de le casser en mille morceaux ») : son salaire par jour, sa prime de mission, l'entretien de sa monture, son **rapport
+  de le casser en mille morceaux ») : son salaire par jour, sa part du butin, l'entretien de sa monture, son **rapport
   qualité-prix** (son salaire ÷ ses étoiles de réputation ; « je mettrais bien Rapport Qualité Prix comme titre »), le rang
   de son salaire dans la compagnie ; sa dernière augmentation (« il y a X jours ») dans un cartouche à lauriers, centré
   entre le rang et ce qui suit ; en bas, sur une bande sombre et toujours à la même hauteur, ce qui lui a été versé depuis
@@ -287,8 +309,8 @@ Le capitaine n'a pas d'onglet Contrat (« L'onglet n'existe pas pour le capitain
 **Politique sociale** (Idan, 2026-11-04) : un menu de l’Intendance, un curseur (pas de 5 %), sans intendant :
 
 - **Blessés** : **50 % du salaire par défaut**, de 0 à 100 %, chaque jour de blessure ; leur affinité bouge chaque jour
-  de **(taux − 50) ÷ 25** (−2 à 0 %, −1 à 25 %, 0 à 50 %, +1 à 75 %, +2 à 100 %). Un **fatigué** touche tout. La prime
-  ne bouge pas.
+  de **(taux − 50) ÷ 25** (−2 à 0 %, −1 à 25 %, 0 à 50 %, +1 à 75 %, +2 à 100 %). Un **fatigué** touche tout. La part
+  du butin ne bouge pas.
 - **Le travail** (Cabane, Guilde, Palais) n'a plus de curseur (Idan, 2026-12-30 : « On vire la perte d'affinité, on
   remplacera par le bonheur après » ; « tu peux aussi virer la politique sociale » ; « non pardon, pas les blessés ») :
   le salaire entier, sans perte d'affinité.

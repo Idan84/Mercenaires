@@ -78,19 +78,20 @@ function campUpgradeGain(c,code){
 }
 // La brique « Améliorer » des parchemins (Idan, 2026-12-25 : la version du Sauna partout ; 2026-12-26 : « un template
 // avec des briques et des valeurs conditionnelles »), la même sur tous les écrans, qui ne lui donnent que le code : son
-// image et son titre viennent des données (camp-buildings.json : image_amelioration, sinon la case d'attente ;
+// image et son titre viennent des données (camp-buildings.json : la vignette du dernier niveau, image_construction,
+// Idan, 2027-01-01 : « Vignette 10 » ; sans elle, l'icône image_amelioration ; sinon la case d'attente ;
 // « Améliorer » ou « Construire » et dans_la_phrase, sinon « la salle ») ; puis la ligne, le prix et les esclaves,
 // grisée s'il manque de quoi payer ou si le bâtiment parent n'a pas encore ce niveau. La ligne, selon le cas : le
 // chantier en cours, le niveau maximal, la condition, la même partout (« Ludus : niveau 4 requis », sans accord à faire),
 // la salle du même bâtiment en chantier, sinon ce que le niveau apporte (campUpgradeGain).
 function campUpgradeRow(c,code){
   const rules=campaignRules(),offer=campOffer(c,code);
-  const row=rules.campBuildingRow(code)||{},icon=row.image_amelioration||null;
+  const row=rules.campBuildingRow(code)||{},icon=row.image_amelioration||null,vignette=row.image_construction||"";
   const title=(rules.buildingLevel(c,code)?"Améliorer ":"Construire ")+(row.dans_la_phrase||"la salle");
-  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,disabled:true,
+  if(offer.work||!offer.next) return dormitoryRow({attr:"",icon,vignette,wide:true,disabled:true,
     title:offer.work?"Amélioration en cours":"Niveau maximal",
     sub:offer.work?`Niveau ${fmt(offer.work.level)}, prêt dans ${campDays(offer.work.endDay-c.day)}`:""});
-  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,title,sub:offer.sub,
+  return `<div class="build-offer">${slavesToggle()}${dormitoryRow({attr:`data-camp-build="${code}"`,icon,vignette,wide:true,title,sub:offer.sub,
     gold:offer.cost.gold,wood:offer.cost.wood,stone:offer.cost.stone,days:offer.cost.days,short:offer.lack,disabled:offer.disabled})}</div>`;
 }
 // Le prochain niveau d'un lieu, la même offre partout (la brique « Améliorer », les listes de Construction) : le chantier
@@ -112,10 +113,12 @@ function campPlansLabel(c,parent){
 }
 // La fenêtre « Construction des salles » d'un bâtiment à salles (l'École de magie, les bâtiments d'entraînement), à droite
 // de son parchemin : chaque salle à construire, sa vignette, son prix ou la fin de son chantier ; les esclaves en pied.
-// La vignette : la salle à son dernier niveau, même pour bâtir le premier (Idan, 2026-12-26 : « c'est l'effet Big Mac ») ;
-// sans image encore, la case d'attente. Une salle à la fois : pendant un chantier, les autres attendent. close :
-// l'attribut qui la ferme ; vignette(row) : l'adresse de l'image ; sub(row) : la ligne sous son nom (ce qu'elle entraîne).
-function campPlansWindow(c,codes,{close,parent,vignette=()=>"",sub=()=>""}){
+// La vignette : la salle à son dernier niveau, même pour bâtir le premier (Idan, 2026-12-26 : « c'est l'effet Big Mac » ;
+// 2027-01-01 : « Les miniatures des salles derniers niveaux partout ou on peut construire ou ameillorer »), la même que
+// dans les listes de Construction (camp-buildings.json, image_construction) ; sans image encore, la case d'attente. Une
+// salle à la fois : pendant un chantier, les autres attendent. close : l'attribut qui la ferme ; sub(row) : la ligne sous
+// son nom (ce qu'elle entraîne).
+function campPlansWindow(c,codes,{close,parent,vignette=row=>row.image_construction||"",sub=()=>""}){
   const rules=campaignRules(),busy=parent?rules.roomInWork?.(c,parent):null;
   const lines=codes.map(code=>{
     const row=rules.campBuildingRow(code),work=rules.buildingWork(c,code),line=sub(row),src=vignette(row);
@@ -330,7 +333,7 @@ function trainingAssignButton(c,code){
   const rules=campaignRules(),room=rules.trainingRooms?.(c).find(r=>r.code===code);
   if(!room) return "";
   const full=rules.roomPlacesUsed(c,code)>=room.places;
-  return `<button type="button" class="cap-btn captain-train" data-training-pick="${esc(code)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
+  return `<button type="button" class="cap-btn cap-btn--plein presence-affecter" data-training-pick="${esc(code)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
 }
 // Ce qu'il fait aujourd'hui, pour le registre : son rôle (sa salle, son poste, son travail), sinon Pilier de comptoir, ou
 // son état (ui.js, rosterStatus).
@@ -411,13 +414,15 @@ function campBuildingLevelState(c,code,level){
   // Les places de la salle, sans l'occupation (Idan, 2026-12-25 : « 1 place ») : qui s'y entraîne est affiché dessous.
   return `Niveau ${fmt(level)} · ${fmt(places)} place${places>1?"s":""}${effect?" · "+effect:""}`;
 }
-// Même pagination pour les registres de personnes, les salles et les stocks.
+// Même pagination pour les registres de personnes, les salles et les stocks ; les flèches dorées du kit, celles de la
+// galerie (roster-gallery-ui.js, rosterArrow ; Idan, 2027-01-01 : « On reprend les fleches dorées qu'on utilise partout ! »).
+const kitArrow=right=>`<img src="assets/kit/fleches/${right?"droite":"gauche"}.webp" alt="">`;
 function campPages(page,count,prev,next){
   if(count<2) return "";
   return `<nav class="camp-pages" aria-label="Pages du registre">
-    <button type="button" ${prev} aria-label="Page précédente" ${page===0?"disabled":""}>‹</button>
+    <button type="button" ${prev} aria-label="Page précédente" ${page===0?"disabled":""}>${kitArrow(false)}</button>
     <span aria-live="polite">${page+1} / ${count}</span>
-    <button type="button" ${next} aria-label="Page suivante" ${page===count-1?"disabled":""}>›</button>
+    <button type="button" ${next} aria-label="Page suivante" ${page===count-1?"disabled":""}>${kitArrow(true)}</button>
   </nav>`;
 }
 
@@ -513,6 +518,7 @@ function campBuildingCard(c,code){
       ${code==="lumber_camp"&&typeof lumberHtml==="function"?lumberHtml(c):""}
       ${code==="miners_guild"&&typeof mineHtml==="function"?mineHtml(c):""}
       ${code==="pleasure_palace"&&typeof palaceHtml==="function"?palaceHtml(c):""}
+      ${code==="alchemy_lab"&&typeof alchemyHtml==="function"?alchemyHtml(c):""}
       ${code==="dungeon"&&typeof dungeonHtml==="function"?dungeonHtml(c):""}
       ${code==="trainer_barn"&&typeof stableHtml==="function"?stableHtml(c):""}
     </article>`;
@@ -533,10 +539,10 @@ function campBuildingCard(c,code){
 let constructionList=null,constructionPage=0,constructionTab=null,constructionAdvice=null;
 const CONSTRUCTION_PER_PAGE=3;
 const CONSTRUCTION_LISTS={
-  build:{title:"Bâtiments à construire",noun:"bâtiment",action:"Construire"},
-  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment",action:"Améliorer"},
-  rooms:{title:"Salles à construire",noun:"salle",action:"Construire"},
-  room_upgrade:{title:"Salles à améliorer",noun:"salle",action:"Améliorer"}
+  build:{title:"Bâtiments à construire",noun:"bâtiment",action:"Construire",icon:"construire-batiment"},
+  upgrade:{title:"Bâtiments à améliorer",noun:"bâtiment",action:"Améliorer",icon:"ameliorer-batiment"},
+  rooms:{title:"Salles à construire",noun:"salle",action:"Construire",icon:"construire-salle"},
+  room_upgrade:{title:"Salles à améliorer",noun:"salle",action:"Améliorer",icon:"ameliorer-salle"}
 };
 // Chaque lieu à construire ou à améliorer : son code, sa ligne, son niveau ; group, le bâtiment des salles.
 function constructionEntries(c){
@@ -559,8 +565,8 @@ function constructionListEntries(c,key){
 }
 const constructionCount=(c,key)=>constructionListEntries(c,key).length+(key==="upgrade"?1:0);
 function constructionMenuRow(c,key){
-  const {title,noun}=CONSTRUCTION_LISTS[key],n=constructionCount(c,key);
-  return dormitoryRow({attr:`data-construction-list="${key}" aria-pressed="${constructionList===key}"`,icon:null,title,
+  const {title,noun,icon}=CONSTRUCTION_LISTS[key],n=constructionCount(c,key);
+  return dormitoryRow({attr:`data-construction-list="${key}" aria-pressed="${constructionList===key}"`,icon,title,
     sub:n?`${fmt(n)} ${noun}${n>1?"s":""}`:"Aucun"+(noun==="salle"?"e":""),chevron:true,disabled:!n});
 }
 parcheminBrique("construction_batiments",({c})=>constructionMenuRow(c,"build"));
@@ -616,7 +622,7 @@ function showConstructionAdvice(advice){
 // La carte : son portrait, « Demander conseil », son nom ; grisée sans intendant, ou quand il est loin du camp.
 parcheminBrique("conseil_intendant",({c})=>{
   const intendant=campaignRules().intendantOf?.(c);
-  if(!intendant) return dormitoryRow({attr:"data-construction-advice",icon:null,title:"Demander conseil",sub:adviceCopy("no_intendant"),disabled:true});
+  if(!intendant) return dormitoryRow({attr:"data-construction-advice",icon:"conseil",title:"Demander conseil",sub:adviceCopy("no_intendant"),disabled:true});
   const parlable=typeof ficheParlable==="function"?ficheParlable(intendant):{ok:true};
   const face=typeof stewardPortrait==="function"?stewardPortrait(intendant,"compact"):"";
   return dormitoryRow({attr:"data-construction-advice",icon:null,face,title:"Demander conseil",sub:intendant.name,chevron:true,
@@ -659,7 +665,7 @@ parcheminBrique("liste_construction",({c})=>{
   const cards=[...(constructionList==="upgrade"?[constructionDormitoryCard(c)]:[]),...entries.map(e=>constructionCard(c,e))];
   const pages=Math.max(1,Math.ceil(cards.length/CONSTRUCTION_PER_PAGE));
   constructionPage=Math.min(Math.max(0,constructionPage),pages-1);
-  const arrow=(step,label,off)=>`<button type="button" class="construction-fleche" data-construction-step="${step}" aria-label="${label}"${off?" disabled":""}>${step<0?"‹":"›"}</button>`;
+  const arrow=(step,label,off)=>`<button type="button" class="construction-fleche" data-construction-step="${step}" aria-label="${label}"${off?" disabled":""}>${kitArrow(step>0)}</button>`;
   return tabs+`<div class="construction-slider">${arrow(-1,"Précédents",constructionPage===0)}<div class="construction-cartes">`+
     cards.slice(constructionPage*CONSTRUCTION_PER_PAGE,(constructionPage+1)*CONSTRUCTION_PER_PAGE).join("")+
     `</div>${arrow(1,"Suivants",constructionPage>=pages-1)}</div>`;
@@ -837,12 +843,15 @@ function campCostIcons({gold,wood,stone,days},short){
   const chip=(kind,picto,n,label)=>`<span class="dorm-cost${kind?" dorm-cost--"+kind:""}${lack[kind||"gold"]?" is-short":""}"><img src="assets/hud/${picto}.webp" alt="">${fmt(n)}<span class="sr-only"> ${label}</span></span>`;
   return gold==null?"":`<span class="dorm-costs">${chip("","picto-or",gold,"PO")}${wood?chip("wood","picto-bois",wood,"bois"):""}${stone?chip("stone","picto-pierre",stone,"pierre"):""}</span><span class="dorm-days">${DORMITORY_HOURGLASS}${fmt(days)}<span aria-hidden="true"> j</span><span class="sr-only"> jour${days>1?"s":""}</span></span>`;
 }
-function dormitoryRow({attr,icon,face="",title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
+function dormitoryRow({attr,icon,face="",vignette="",wide=false,title,info="",sub,gold=null,wood=0,stone=0,days=null,disabled=false,short=false,tip="",chevron=false}){
   const cost=campCostIcons({gold,wood,stone,days},short);
-  // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon null),
-  // la case d'attente à sa place, en attendant l'image (imageWaiting). face : un portrait à la place de l'image.
-  return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
-        <span class="dorm-row-icon">${face||(icon?dormitoryIcon(icon):imageWaiting())}</span>
+  // La carte claire, la même partout : la carte de menu (un chevron) ou la carte d'action (un prix). Sans image (icon
+  // null), la case d'attente à sa place, en attendant l'image (imageWaiting). face : un portrait à la place de
+  // l'image ; vignette : une vignette 16:9 (la brique « Améliorer »), dans une case plus large (wide) où l'icône se
+  // centre à défaut.
+  const art=face||(vignette?`<img class="dorm-vignette" src="${esc(vignette)}" alt="" loading="lazy">`:icon?dormitoryIcon(icon):imageWaiting());
+  return `<button type="button" class="dorm-row${chevron?"":" dorm-row--action"}${wide?" dorm-row--vignette":""}" ${attr}${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}"`:""}>
+        <span class="dorm-row-icon">${art}</span>
         <span class="dorm-row-text"><b>${esc(title)}${info?`<i class="dorm-info" data-bulle="${esc(info)}">i</i>`:""}</b><small>${esc(sub)}</small></span>
         ${cost}${chevron?'<span class="dorm-chevron" aria-hidden="true">›</span>':""}
       </button>`;
@@ -871,7 +880,7 @@ parcheminBrique("mes_mercenaires",({c})=>{
   return dormitoryRow({attr:'data-open-camp-scene="mercenaries" data-destination="Mes mercenaires"',icon:"mercenaires",title:"Mes mercenaires",
     sub:`${fmt(members)} mercenaire${members>1?"s":""}`,chevron:true});
 });
-parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:null,
+parcheminBrique("construction_dortoir",({c})=>dormitoryRow({attr:`data-dorm-build aria-pressed="${dormitoryBuildOpen}"`,icon:"construction",
   title:"Construction",sub:c.company.camp.construction?"Chantier en cours":"Aucun chantier",chevron:true}));
 // Le parchemin Construction (Idan, 2026-12-26 : « Il ouvre un parchemin à droite avec les 3 boutons qu'on vient de
 // retirer + bouton Construire une chambre VIP qui va rester grisé pour le moment ») ; « Réduit la fatigue » à la place
@@ -903,7 +912,7 @@ parcheminBrique("quartier_dortoir",({c})=>{
       disabled:Boolean(work)||locked||lack.any,short:lack})
     :dormitoryRow({attr:"data-dorm-quarter",icon:"quartier",title:"Quartier du lieutenant",sub:"Tous construits",disabled:true});
 });
-parcheminBrique("chambre_vip",()=>dormitoryRow({attr:"data-dorm-vip",icon:null,title:"Construire une chambre VIP",sub:"À venir",disabled:true}));
+parcheminBrique("chambre_vip",()=>dormitoryRow({attr:"data-dorm-vip",icon:"chambre-vip",title:"Construire une chambre VIP",sub:"À venir",disabled:true}));
 // Le Dortoir et son parchemin Construction : le template (pages « dortoir » et « construction_dortoir » de
 // parchemins.json). Le lieu et son niveau viennent de dormitory-quality.json, pas de camp-buildings.json.
 function renderDormitory(){
@@ -994,6 +1003,32 @@ function logCampBuildings(list){
     const effect=campBuildingEffectText(b.code,campaignRules().campBuildingEffects(game.campaign));
     tavernLog(`${b.name} : niveau ${fmt(b.level)} terminé${effect?" ("+effect+")":""}.`,"turn");
   }
+}
+
+// La blague « Big Mac » (Idan, 2027-01-01 : « Quand un batiment ou un salle est construit ou ameilloré dans les
+// notifications ou dans le journal, on ajoute, là où on a de la place : La construction est terminée. […] Avec l'idée de
+// remettre la vignette lvl10 et la version actuelle. Bien entendu, pour le dernier niveau, on change la blague ! ») : la
+// phrase du chantier terminé (day-news.json), l'autre quand le lieu atteint son dernier niveau. Le dortoir aussi : sa
+// qualité a un dernier niveau (dormitory-quality.json) ; ses places et les quartiers des lieutenants, non.
+function campBuildJoke(code,level,day){
+  const row=campaignRules().campBuildingRow(code);
+  return dayPhrase(row&&level>=Number(row.niveaux)?"chantier_dernier_niveau":"chantier_termine",day);
+}
+function dormitoryBuildJoke(built,day){
+  const top=Math.max(...(game.referenceData?.dormitoryQuality?.rows||[]).map(row=>Number(row.niveau)||0));
+  const last=built.kind==="dormitory_quality"&&built.level>=top;
+  return dayPhrase(last?"chantier_dernier_niveau":"chantier_termine",day);
+}
+// L'image d'un lieu à un niveau (camp-buildings.json, image_niveau : {n}, ou {nn} sur deux chiffres) ; sans, "".
+function campLevelImage(row,level){
+  const n=Math.max(1,Math.min(Number(row?.niveaux)||1,Math.round(Number(level)||1)));
+  return row?.image_niveau?row.image_niveau.replace("{nn}",String(n).padStart(2,"0")).replace("{n}",String(n)):"";
+}
+// Les vignettes du chantier terminé : le lieu à son dernier niveau (ce qu'on avait commandé), puis sa version actuelle ;
+// une seule au dernier niveau, aucune sans image.
+function campBuildArt(code,level){
+  const row=campaignRules().campBuildingRow(code);
+  return [row?.image_construction||"",campLevelImage(row,level)].filter((src,i,all)=>src&&all.indexOf(src)===i);
 }
 
 // Journal du matin : le chantier terminé.

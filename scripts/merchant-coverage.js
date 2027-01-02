@@ -25,7 +25,9 @@ const FAMILIES=[
 ];
 const TARGET=2;
 // Les montures (Idan, 2026-11-07) : un marchand chacune, nommé par Idan (Amar le destrier, Ysolwen la licorne).
-const targetOf=item=>item.type==="mount"?1:TARGET;
+// Une potion qu'aucun marchand ne vend encore (Idan, 2027-01-01 : « On peut déjà les faire exister sans les vendre ? ») :
+// pas de minimum tant qu'aucun ne la vend ; dès qu'un marchand la vend, deux comme les autres.
+const targetOf=item=>item.type==="mount"?1:item.type==="potion"&&!item.sellers?.length?0:TARGET;
 
 function coverage(){
   const merchants=rows(read("merchants.json"));

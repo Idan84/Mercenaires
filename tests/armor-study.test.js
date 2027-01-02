@@ -73,7 +73,7 @@ assert.equal(study.canStudy(state,second).ok,true,"pas de limite de places");
 assert.equal(rules.studyBusy(state,novice),"Il entre à l’Académie de la survie demain matin.");
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 // Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
-{ const leaving=rules.departExpedition(state,[novice.id,second.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
+{ const leaving=rules.departExpedition(state,[novice.id,second.id,state.company.captainId]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 const manual=generator.createItemByName("manual",reference.spells.rows[0].nom);
 state.company.stock.push(manual);

@@ -150,11 +150,14 @@ function dayDigest(report){
   // Le marchand.
   const merchant=report.merchant?.arrived;
   if(merchant) entries.push({icon:"merchant",text:(dayFemale(merchant)?"Marchande":"Marchand")+" au camp : "+merchant.name,detail:"Jusqu’à demain matin",go:"merchant",visitor:merchant.id});
-  // Les travaux du camp.
+  // Les travaux du camp, avec la blague « Big Mac » (camp-buildings-ui.js, campBuildJoke) ; le lieu et son niveau pour
+  // ses vignettes dans le journal (campBuildArt), pas leurs adresses.
   const built=report.built;
   if(built) entries.push({tone:"good",icon:"build",text:built.kind==="lieutenant_quarter"?"Quartier du lieutenant n° "+fmt(built.number)+" prêt"
-    :built.kind==="dormitory_quality"?"Dortoir niveau "+fmt(built.level)+" : "+built.name:"Dortoir agrandi : "+fmt(built.capacity)+" places"});
-  for(const b of report.buildings||[]) entries.push({tone:"good",icon:"build",text:b.name+" niveau "+fmt(b.level)});
+    :built.kind==="dormitory_quality"?"Dortoir niveau "+fmt(built.level)+" : "+built.name:"Dortoir agrandi : "+fmt(built.capacity)+" places",
+    detail:typeof dormitoryBuildJoke==="function"?dormitoryBuildJoke(built,c.day):""});
+  for(const b of report.buildings||[]) entries.push({tone:"good",icon:"build",text:b.name+" niveau "+fmt(b.level),
+    detail:typeof campBuildJoke==="function"?campBuildJoke(b.code,b.level,c.day):"",building:b.code,level:b.level});
   // Ce que rapportent les corvées (Idan, 2026-12-01).
   entries.push(...campResourcesNews(report));
   return entries;

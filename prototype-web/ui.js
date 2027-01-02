@@ -319,6 +319,9 @@ function fmt(n) {
   return Math.round(n).toLocaleString("fr-FR");
 }
 
+// La part du butin, au 0,1 % près (recruit-dialogue.js, shareText) : « 1,5 % ».
+function shareText(value) { return MercenairesRecruitDialogue.shareText(value); }
+
 function fmtDecimal(n, digits = 1) {
   if (!Number.isFinite(n)) return "—";
   const factor = 10 ** digits;
@@ -679,13 +682,22 @@ function equipmentArt(item){
     const spell=(game?.referenceData?.spells?.rows||[]).find(s=>s.code===item.spellCode);
     return spell?.icone?`assets/${spell.icone}`:null;
   }
+  // Un compagnon animal (Idan, 2027-01-01 : « Tu peux aussi brancher son avatar partout.. Je le voyais pas dans les min
+  // de l'intendance ») : son avatar carré (stables.js, avatarOf) ; sans avatar, le picto. On n'en tire pas ici.
+  if(item?.itemType==="mount") return (typeof stableRules==="function"&&stableRules()?.avatarOf?.(item)?.carre)||null;
   const dir=EQUIPMENT_ART_DIRS[item?.itemType];
-  const key=item?.itemType==="potion"?String(item.templateId||"").replace(/^potion:/,"potions/"):
-    dir?`${dir}/${pictoSlug(item.name)}-${item.tier}`:null;
-  return key&&typeof EQUIPMENT_ART!=="undefined"&&EQUIPMENT_ART.has(key)?`assets/equipment/${key}.webp`:null;
+  const has=key=>typeof EQUIPMENT_ART!=="undefined"&&EQUIPMENT_ART.has(key);
+  // Une potion (Idan, 2027-01-01) : l'image de son tier (<code>-<tier>), sinon celle de sa sorte, sans tier.
+  if(item?.itemType==="potion"){
+    const key=String(item.templateId||"").replace(/^potion:/,"potions/"),tiered=`${key}-${item.tier}`;
+    return has(tiered)?`assets/equipment/${tiered}.webp`:has(key)?`assets/equipment/${key}.webp`:null;
+  }
+  const key=dir?`${dir}/${pictoSlug(item.name)}-${item.tier}`:null;
+  return key&&has(key)?`assets/equipment/${key}.webp`:null;
 }
 // Grande image de la carte d'objet (Idan, 2026-10-25) : la même en 512 px.
 function equipmentArtLarge(item){
+  if(item?.itemType==="mount") return equipmentArt(item);
   return equipmentArt(item)?.replace("assets/equipment/","assets/equipment-large/")||null;
 }
 // Le tier d'un objet (item-tiers.json, item-rules.js) : son nom affiché (Usée, Correcte, De bonne facture, De luxe), la
@@ -706,8 +718,9 @@ function gearTile(slot,item,{extraClass="",dealSlot=null}={}){
   // Fiole sans image : sa couleur dit ce qu'elle contient (soins, mana, poison).
   const potion=!art&&item?.itemType==="potion"?` gear-tile--potion gear-tile--${esc(String(item.templateId||"").replace(/^potion:/,""))}`:"";
   // Un manuel (Idan, 2026-12-24 : « on vire le cadre, on vire le picto de l'école sur la miniature ») : l'icône du sort
-  // seule ; sans tier, donc pas de cadre de tier.
-  const framed=art?item?.itemType==="manual"?" gear-tile--art gear-tile--manual":` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
+  // seule ; sans tier, donc pas de cadre de tier. Un compagnon animal non plus : son avatar seul.
+  const bare=item?.itemType==="manual"||item?.itemType==="mount";
+  const framed=art?bare?` gear-tile--art gear-tile--bare gear-tile--${esc(item.itemType)}`:` gear-tile--art gear-tile--t${Number(item.tier)||1}`:"";
   const title=item?"":` data-bulle="${esc(slot.label)} : vide"`;
   return `<span class="gear-tile ${item?"is-filled":"is-empty"}${quality}${potion}${framed}${extraClass?" "+extraClass:""}" tabindex="${item?0:-1}"${title} data-slot="${esc(dealSlot||slot.id)}"${item?` data-item="${esc(item.id)}"`:""}>
     ${art?`<img class="gear-art" src="${art}" alt="" loading="lazy">`:gearIcon(gearKind(slot,item))}${item?gearTooltip(item):""}
@@ -882,7 +895,7 @@ function renderSituation(c) {
   ];
   if (c.contract) {
     rows.push(`<div class="metric"><small>Salaire du contrat</small><strong>${fmt(c.contract.dailySalary)} PO/j</strong></div>`);
-    rows.push(`<div class="metric"><small>Prime de mission</small><strong>${fmt(c.contract.missionBonus)} PO</strong></div>`);
+    rows.push(`<div class="metric"><small>${MercenairesRecruitDialogue.lootShare}</small><strong>${shareText(c.contract.missionShare)}</strong></div>`);
   } else if (inCompany) {
     rows.push(`<div class="metric"><small>Contrat</small><strong>Aucun</strong></div>`);
   }
@@ -902,7 +915,7 @@ function captainAuraBox(c){
 
 // Onglet Profil (Idan, 2026-10-21) : portrait et état ; pictos et phrases d'origine et d'ascendance ;
 // puis trois colonnes de largeurs différentes : la roue d'alignement sur toute la hauteur, et à côté
-// réputation et affinité, la biographie, le salaire journalier et la prime de mission (l'aura pour le capitaine).
+// réputation et affinité, la biographie, le salaire journalier et la part du butin (l'aura pour le capitaine).
 // Textes : data/reference/character-sheet-copy.json et reputation-stars.json (phrases de réputation).
 function sheetCopy(section,name){
   return (game.referenceData?.characterSheetCopy?.[section]||[]).find(r=>r.nom===name)||null;
@@ -975,7 +988,7 @@ function renderProfileTab(c){
   const alignments=typeof alignmentNames==="function"?alignmentNames():[];
   const affinity=renderCaptainAffinity(c);
   const salary=MercenairesTavern.dailySalaryOf(c);
-  const bonus=c.contract?.missionBonus??tavernRules().missionBonusDemand(c);
+  const share=c.contract?.missionShare??tavernRules().missionShareDemand(c);
   return `<section class="sheet-profile">
     <aside class="sheet-portrait">
       ${renderEvaluation(c)}${renderAvatar(c,{variant:"detail",kind:"full"})}
@@ -996,7 +1009,7 @@ function renderProfileTab(c){
       <div class="sheet-bio">${renderBiography(c)}</div>
       ${captain
         ?captainAuraBox(c)
-        :`<div class="sheet-pay sheet-pay--salary"><small>${MercenairesRecruitDialogue.dailySalary}</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>Prime de mission</small><strong>${fmt(bonus)} PO</strong></div>`}
+        :`<div class="sheet-pay sheet-pay--salary"><small>${MercenairesRecruitDialogue.dailySalary}</small><strong>${fmt(salary)} PO</strong></div><div class="sheet-pay sheet-pay--bonus"><small>${MercenairesRecruitDialogue.lootShare}</small><strong>${shareText(share)}</strong></div>`}
     </div>
   </section>`;
 }

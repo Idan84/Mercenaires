@@ -52,7 +52,9 @@ assert.equal(rules.campBuildingRow("cellar")?.lieu,"taverne");
 
 const captain=generator.createCaptain({id:1});
 captain.people="Nain";
-const state=rules.createCampaign({captain,squad:[2,3,4].map(id=>generator.createMercenary({id,captain}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const state=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4].map(id=>generator.createMercenary({id,captain}))}));
 state.company.gold=1e6;
 assert.deepEqual(rules.nextBuildingLevel(state,"canteen"),{code:"canteen",name:"La Cantine",level:1,gold:300,wood:100,stone:20,days:2});
 assert.equal(canteen.canteenOf(state),null,"pas de Cantine avant sa construction");
@@ -176,8 +178,9 @@ assert.ok(!/XP|Niveau|Améliorer|data-camp-build|<select/.test(menuPart.replace(
 // Les boissons, grisées (Idan, 2026-12-26 : « pour plus tard »), puis Améliorer.
 assert.match(levelPart,/^ aria-label="Amélioration de la Cantine"><button type="button" class="dorm-row" data-canteen-drinks disabled>\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--chope" src="assets\/journal\/chope\.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Les boissons<\/b><small>À venir<\/small><\/span>[\s\S]*?<\/button><div class="build-offer">/);
 assert.match(menuPart,/<span class="stn-niveau">Niveau 2<\/span>/,"le niveau dans le sous-titre, en haut");
-assert.match(levelPart,/class="dorm-row dorm-row--action" data-camp-build="canteen">\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--upgrade-canteen" src="assets\/dormitory\/icones\/upgrade-canteen\.webp"/,
-  "son image (Idan84/Mercenaires#1103), à la place de la case d'attente");
+// Son image : la vignette du dernier niveau (Idan, 2027-01-01 : « Vignette 10 »).
+assert.match(levelPart,/class="dorm-row dorm-row--action dorm-row--vignette" data-camp-build="canteen">\s*<span class="dorm-row-icon"><img class="dorm-vignette" src="assets\/cantine\/cantine-10\.webp"/,
+  "la vignette du dernier niveau, à la place de la case d'attente");
 assert.match(levelPart,/<b>Améliorer la cantine<\/b><small>Bien manger est une vraie expérience<\/small>/);
 assert.match(levelPart,/770<span class="sr-only"> PO<\/span>/);
 assert.ok(!screen.includes("data-canteen-change"),"un seul plat, rien d'autre au menu : pas de bouton");

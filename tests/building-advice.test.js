@@ -107,7 +107,9 @@ const generator=createGenerator(reference,{random:genRandom,nameGenerator:(peopl
 const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,random:()=>0.999,
   progression:createProgressionRules({reference})});
 const captain=generator.createCaptain({id:1});
-const state=rules.createCampaign({captain,squad:[2,3,4,5,6,7,8,9,10].map(id=>generator.createMercenary({id,captain}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const state=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4,5,6,7,8,9,10].map(id=>generator.createMercenary({id,captain}))}));
 const company=state.company,[,steward,a,b]=company.roster;
 company.gold=50000;company.wood=5000;company.stone=5000;
 const all=rules.campBuildingCodes().filter(code=>rules.campBuildingRow(code).prix_base!=null);
@@ -179,8 +181,8 @@ const talk=()=>({line:$("steward-talk-line").textContent.replace(/[\u00a0\u202f]
 steward.skills.camp.Intendance=80;
 company.intendantId=null;
 ui.renderCampBuildings();
-assert.match(adviceRow(),/data-construction-advice disabled>\s*<span class="dorm-row-icon"><span class="image-attente"[^>]*><\/span><\/span>[\s\S]*<b>Demander conseil<\/b><small>Aucun intendant<\/small>/,
-  "sans intendant : grisée, la case d'attente");
+assert.match(adviceRow(),/data-construction-advice disabled>\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--conseil" src="assets\/dormitory\/icones\/conseil.webp"[^>]*><\/span>[\s\S]*<b>Demander conseil<\/b><small>Aucun intendant<\/small>/,
+  "sans intendant : grisée, le picto du conseil (Chatty, Idan84/Mercenaires#1165)");
 assert.equal(ui.openConstructionAdviceTalk(),false);
 company.intendantId=steward.id;
 ui.renderCampBuildings();

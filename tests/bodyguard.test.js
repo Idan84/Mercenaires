@@ -129,7 +129,7 @@ assert.equal(campaign.awayOf(state,a.id),null,"encore au camp");
 assert.deepEqual(campaign.canGuard(state,a),{ok:false,reason:"Il part en mission demain."}); // la phrase commune (audit, Idan, 2026-12-27)
 const deals=createEquipmentDeals({reference:{weapons:{rows:[]},equipmentSlots:{rows:[]}}});
 assert.equal(deals.canDeal(state,a).ok,true,"on peut encore l'équiper");
-a.contract.missionBonus=40;b.contract.missionBonus=30;
+a.contract.missionShare=4;b.contract.missionShare=3; // pas de part du butin sur une garde
 for(const o of campaign.boardOffers(state)) o.expiresDay=99;
 const careerA=Number(a.reputationCareerDelta)||0,renown=Number(state.company.missionRenown)||0;
 const goldBeforeDeparture=state.company.gold;
@@ -165,10 +165,12 @@ scripted.push(0.1,0.9,0.4);
 const goldBefore=state.company.gold;
 const [day5]=campaign.advanceTime(state,1);
 const back=day5.expeditions.bodyguards[0];
-assert.deepEqual(back.results.map(r=>[r.mercenary.id,r.issue,r.days,r.reputation,r.bonus]),[[a.id,"rentre",0,5,40],[b.id,"blesse",2,2.5,30]]);
-assert.equal(back.bonusPaid,70);
+// Pas de part du butin sur une garde du corps (Idan, 2027-01-01 : « pas de prime pour les nouvelles garde du corps... ») :
+// le paiement reste à la compagnie.
+assert.deepEqual(back.results.map(r=>[r.mercenary.id,r.issue,r.days,r.reputation]),[[a.id,"rentre",0,5],[b.id,"blesse",2,2.5]]);
+assert.deepEqual([back.sharePaid,back.results[0].amount],[undefined,undefined]);
 assert.equal(back.renown,3,"renommée de la compagnie +3 par garde (Idan, 2026-11-08)");
-assert.ok(state.company.gold<=goldBefore-70,"primes versées au retour (et salaires du jour)");
+assert.equal(state.company.gold,goldBefore-day5.salaries.total,"les salaires du jour, rien d'autre");
 assert.equal(a.reputationCareerDelta,careerA+5);
 // La part calculée est recalculée chaque matin (Idan, 2026-11-08) : la réputation forcée plus haut ne tient pas.
 assert.ok(Math.abs(a.reputation-(a.reputationBreakdown.calculated+a.reputationCareerDelta))<1e-9);
@@ -209,12 +211,12 @@ assert.ok(read("character-sheet-copy.json").history.events.bodyguard.blesse);
     require("../game-core/recruit-dialogue.js"),x=>String(x),(text,kind)=>logged.push([text,kind]));
   const lia={id:"guard-2",name:"Lia Vent",sex:"Femme"};
   const report={expedition:{offer:{client:"Un Marchand"}},renown:3,results:[
-    {mercenary:{id:"guard-1",name:"Brak Durgan",sex:"homme"},issue:"rentre",days:0,reputation:5,bonus:0},
-    {mercenary:lia,issue:"blesse",days:2,reputation:2.5,bonus:20,owed:5}]};
+    {mercenary:{id:"guard-1",name:"Brak Durgan",sex:"homme"},issue:"rentre",days:0,reputation:5},
+    {mercenary:lia,issue:"blesse",days:2,reputation:2.5}]};
   const lines=ui.bodyguardReturnLines(report);
   assert.deepEqual(lines.map(l=>l.text),["Brak est rentré.","Lia est rentrée blessée."]);
   assert.deepEqual(lines.map(l=>l.detail),["Garde du corps : un marchand · réputation +5",
-    "Garde du corps : un marchand · Blessée 2 jours · réputation +2.5 · prime 20 PO (5 PO dues)"]);
+    "Garde du corps : un marchand · Blessée 2 jours · réputation +2.5"]);
   assert.equal(lines[1].mercenary,lia);
   ui.logBodyguardReturn(report);
   assert.deepEqual(logged,[["Brak est rentré.","turn"],["Lia est rentrée blessée.","turn"],

@@ -120,7 +120,7 @@ a accepté une arme y'a 6 mois, c'est cool mais pas indispensable ». Trois nive
     ici. Simplement les options » : ce qui n'est pas possible aujourd'hui n'apparaît pas. L'arbre (validé par Idan ;
     « Vas y tu peux tout faire ! ») :
     1. **Proposer un poste** : les postes libres qu'il peut prendre (Lieutenant, Intendant, Médecin, Directeur de l'École,
-       Doctore, Vétéran, Maître des lames, Alchimiste, Maître des plaisirs, Dresseur) et **Professeur d'un sort** (un élève
+       Doctore, Vétéran, Maître des lames, Maître des plaisirs, Dresseur) et **Professeur d'un sort** (un élève
        de l'École qui apprend un sort qu'il connaît), puis Retour ; le lieutenant renégocie son salaire dans la bulle.
     2. **{Le|La} renvoyer sur le terrain**, s'il tient un poste.
     3. **L'affecter à une salle** (Idan, 2026-12-30 : le conseil devient un ordre) : « L'en retirer » s'il en a une,

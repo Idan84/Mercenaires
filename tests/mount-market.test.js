@@ -55,6 +55,10 @@ const horse = generator.createItemByName("mount", "Destrier");
 const unicorn = generator.createItemByName("mount", "Licorne");
 assert.deepEqual([horse.itemType, horse.slot, horse.mountCode, horse.exchangeTier, horse.tier], ["mount", "mount", "destrier", 3, undefined], "sans tier");
 assert.deepEqual([values.value(horse), values.value(unicorn)], [3000, 9000], "300 × entretien");
+// Son sexe (Idan, 2027-01-01 : « un attribut sexe (F ou M) ») : F ou M, à chances égales, dès sa création.
+const sexes = Array.from({length: 40}, () => generator.createItemByName("mount", "Loup").sex);
+assert.ok(sexes.every(x => x === "F" || x === "M"), "F ou M");
+assert.deepEqual([...new Set(sexes)].sort(), ["F", "M"], "les deux sortent");
 
 // 3. Le marchand : une place aux Écuries pour acheter ; la vente depuis l'Intendance.
 const rules = createCampaignRules({generator, tavern: createTavernRules({random: () => 0.999, reference}), reference, random});
@@ -67,8 +71,9 @@ const merchants = createMerchantRules({reference, generator, affinity: createAff
 const visit = (merchantId, items) => { state.market = {visit: {merchantId, day: state.day, stock: items.map((item, id) => ({id, item})), sold: {}, traded: false}, merchants: {}}; };
 visit("amar-rathore", [generator.createItemByName("mount", "Destrier"), generator.createItemByName("mount", "Destrier")]);
 const offer = merchants.visitOf(state).offers[0];
-const affinityAmar = merchants.visitOf(state).affinity;
-assert.equal(offer.price, Math.round(3000 * 1.5 * (1 - 0.2 * affinityAmar / 100)), "le prix habituel : valeur × 1,5 selon l'affinité");
+const affinityAmar = merchants.visitOf(state).affinity, stewardAmar = merchants.visitOf(state).stewardBonus || 0;
+assert.equal(offer.price, Math.round(3000 * 1.5 * (1 - 0.2 * affinityAmar / 100) * (1 - stewardAmar)),
+  "le prix habituel : valeur × 1,5 selon l'affinité (et l'aide de l'intendant)");
 assert.deepEqual(merchants.buy(state, 0), {ok: false, reason: "Il faut d’abord des Écuries (à la Grange du dresseur).", price: offer.price});
 // Niveau 2 : 1 + 2 places (Idan, 2026-12-30 ; camp-places.js).
 state.company.camp.buildings = {trainer_barn: {level: 2, construction: null}, trainer_stables: {level: 2, construction: null}};
@@ -88,7 +93,8 @@ assert.equal(sale.ok, true);
 assert.equal(state.company.gold, before + sale.price);
 assert.equal(stable.mountsOf(state).length, 2, "une place se libère");
 visit("ysolwen-chanteseve", [generator.createItemByName("mount", "Licorne")]);
-assert.equal(merchants.visitOf(state).offers[0].price, Math.round(9000 * 1.5 * (1 - 0.2 * merchants.visitOf(state).affinity / 100)));
+const ysolwen = merchants.visitOf(state);
+assert.equal(ysolwen.offers[0].price, Math.round(9000 * 1.5 * (1 - 0.2 * ysolwen.affinity / 100) * (1 - (ysolwen.stewardBonus || 0))));
 const bought = merchants.buy(state, 0);
 assert.equal(bought.ok, true, "une licorne chez l’elfe sylvaine : " + bought.reason);
 assert.equal(stable.upkeep(state), 50, "10 + 10 + 30 PO par jour");

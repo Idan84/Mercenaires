@@ -52,7 +52,7 @@ const click=attrs=>events.click({stopPropagation(){},target:{closest:()=>({disab
 run('openBuildingPage("trainer_barn")');
 assert.equal(classes["training-building"],true,"la Grange est au gabarit (page « grange »)");
 let html=box.innerHTML;
-assert.match(html,/data-barn-mounts="" aria-pressed="false"[^>]*>\s*<span class="dorm-row-icon"><span class="image-attente"[^>]*><\/span><\/span>\s*<span class="dorm-row-text"><b>Compagnons animaux<\/b><small>3 à l’Intendance<\/small>/);
+assert.match(html,/data-barn-mounts="" aria-pressed="false"[^>]*>\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--compagnons" src="assets\/dormitory\/icones\/compagnons.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Compagnons animaux<\/b><small>3 à l’Intendance<\/small>/);
 assert.doesNotMatch(html,/plans ledger/,"le registre fermé");
 // Le registre : l'avatar de chaque monture (la case d'attente sans avatar), son nom, sa famille, son entretien.
 click({barnMounts:""});

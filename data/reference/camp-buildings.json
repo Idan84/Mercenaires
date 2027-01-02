@@ -81,11 +81,15 @@
     },
     {
       "key": "image_amelioration",
-      "source": "L'image de la brique « Améliorer » (prototype-web/assets/dormitory/icones/<nom>.webp) ; null = la case d'attente, en attendant l'image"
+      "source": "L'icône de la brique « Améliorer » (prototype-web/assets/dormitory/icones/<nom>.webp), quand le lieu n'a pas encore de vignette (image_construction) ; null = la case d'attente, en attendant l'image"
     },
     {
       "key": "image_construction",
-      "source": "L'image du lieu à son dernier niveau, en tête de sa carte dans Construction (Idan, 2026-12-31 : « Chaque grande vue a toujours en haut une image 16:9 du batiment au dernier niveau (effet Big Mac !) ») ; null = la case d'attente"
+      "source": "L'image du lieu à son dernier niveau, en tête de sa carte dans Construction (Idan, 2026-12-31 : « Chaque grande vue a toujours en haut une image 16:9 du batiment au dernier niveau (effet Big Mac !) ») et dans la brique « Améliorer » (Idan, 2027-01-01 : « Vignette 10 ») ; null = la case d'attente"
+    },
+    {
+      "key": "image_niveau",
+      "source": "L'image du lieu à chaque niveau, {n} ou {nn} (sur deux chiffres) pour le niveau : la version actuelle, à côté de celle du dernier niveau, quand un chantier se termine (Idan, 2027-01-01 : « Avec l'idée de remettre la vignette lvl10 et la version actuelle ») ; null = pas d'image par niveau"
     },
     {
       "key": "effets_niveau",
@@ -97,11 +101,15 @@
     },
     {
       "key": "metier",
-      "source": "Un atelier du Village et son métier (Idan, 2026-12-30 : « On va même généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa \"matière\" et sa compétence ») : la compétence d'Artisanat qui fait ce qu'il forge, la matière de ses objets (Métal, Cuir…), et où il travaille (« chez le Forgeron ») ; null = pas un atelier de métier"
+      "source": "Un atelier du Village et son métier (Idan, 2026-12-30 : « On va même généraliser ça à tous les métiers : Tanneur / Bijoutier / Couturier / Pyrotechnicien / Ebeniste, chacun avec sa \"matière\" et sa compétence ») : la compétence d'Artisanat qui fait ce qu'il forge, la matière de ses objets (Métal, Cuir…), et où il travaille (« chez le Forgeron ») ; null = pas un atelier de métier ; copie : il copie les manuels de sorts (l'Enchanteur, Idan, 2027-01-01 : « On peut leur demander de dupliquer un manuel de sort »), sans matière : son surplus devient des fragments de gemmes magiques"
     },
     {
       "key": "xp_travail",
       "source": "L'XP gagnée par chaque ouvrier, chaque matin de travail, par caractéristique ou compétence (Idan, 2026-12-30 : « Les bûcherons et les mineurs gagnent de l'xp ! » ; 2026-12-31 : les six ateliers de métier, en plus de l'XP du métier) ; null = aucune"
+    },
+    {
+      "key": "outil_travail",
+      "source": "Bûcheron et mineur (Idan, 2027-01-01 : « un bonus / malus en fonction de la hachette et du pic de guerre. Genre au dessus / dessous de 50 ») : l'arme dont la valeur montrée (arme + catégorie) multiplie ce que rapporte chaque ouvrier par 1 + (valeur − 50) ÷ 100 (camp.resources.tool_*) ; null = sans outil"
     }
   ],
   "rows": [
@@ -127,10 +135,12 @@
       "dans_la_phrase": "le dispensaire",
       "image_amelioration": "upgrade-dispensary",
       "image_construction": "assets/dispensary/level-5.webp",
+      "image_niveau": "assets/dispensary/level-{n}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "baths",
@@ -154,13 +164,15 @@
       "dans_la_phrase": "les bains",
       "image_amelioration": "upgrade-baths",
       "image_construction": "assets/baths/baths-5.webp",
+      "image_niveau": "assets/baths/baths-{n}.webp",
       "effets_niveau": [
         "Fatigue réduite de {fatigue}",
         "Mana récupéré par jour +{mana} %"
       ],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "baths_sauna",
@@ -184,10 +196,12 @@
       "dans_la_phrase": "le sauna",
       "image_amelioration": "upgrade-baths_sauna",
       "image_construction": "assets/baths/sauna-5.webp",
+      "image_niveau": "assets/baths/sauna-{n}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_school",
@@ -211,10 +225,12 @@
       "dans_la_phrase": "l’école",
       "image_amelioration": "upgrade-magic_school",
       "image_construction": "assets/magic-school/Ecole-10.webp",
+      "image_niveau": "assets/magic-school/Ecole-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_fire",
@@ -238,10 +254,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Feu-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Feu-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_water",
@@ -265,10 +283,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Eau-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Eau-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_lightning",
@@ -292,10 +312,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Foudre-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Foudre-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_life",
@@ -319,10 +341,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Vie-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Vie-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_necromancy",
@@ -346,10 +370,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Necromancie-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Necromancie-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_illusion",
@@ -373,10 +399,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Illusion-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Illusion-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_summoning",
@@ -400,10 +428,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Invocation-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Invocation-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_transmutation",
@@ -427,10 +457,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Transmutation-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Transmutation-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_telekinesis",
@@ -454,10 +486,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Telekinesie-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Telekinesie-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "magic_room_staff",
@@ -481,10 +515,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-magic_room",
       "image_construction": "assets/magic-school/interiors/Baton-10.webp",
+      "image_niveau": "assets/magic-school/interiors/Baton-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus",
@@ -508,10 +544,12 @@
       "dans_la_phrase": "le Ludus",
       "image_amelioration": "upgrade-ludus",
       "image_construction": "assets/ludus/cour-10.webp",
+      "image_niveau": "assets/ludus/cour-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_force",
@@ -535,10 +573,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_force",
       "image_construction": "assets/ludus/salles/force-10.webp",
+      "image_niveau": "assets/ludus/salles/force-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_endurance",
@@ -562,10 +602,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_endurance",
       "image_construction": "assets/ludus/salles/endurance-10.webp",
+      "image_niveau": "assets/ludus/salles/endurance-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_speed",
@@ -589,10 +631,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_speed",
       "image_construction": "assets/ludus/salles/speed-10.webp",
+      "image_niveau": "assets/ludus/salles/speed-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_dodge",
@@ -616,10 +660,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_dodge",
       "image_construction": "assets/ludus/salles/dodge-10.webp",
+      "image_niveau": "assets/ludus/salles/dodge-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "ludus_constitution",
@@ -643,10 +689,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-ludus_constitution",
       "image_construction": "assets/ludus/salles/constitution-10.webp",
+      "image_niveau": "assets/ludus/salles/constitution-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_academy",
@@ -670,10 +718,12 @@
       "dans_la_phrase": "l’Académie",
       "image_amelioration": "upgrade-survival_academy",
       "image_construction": "assets/academie/fonds/10.webp",
+      "image_niveau": "assets/academie/fonds/{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_fire",
@@ -697,10 +747,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_fire",
       "image_construction": "assets/academie/salles/fire-10.webp",
+      "image_niveau": "assets/academie/salles/fire-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_cold",
@@ -724,10 +776,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_cold",
       "image_construction": "assets/academie/salles/cold-10.webp",
+      "image_niveau": "assets/academie/salles/cold-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_lightning",
@@ -751,10 +805,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_lightning",
       "image_construction": "assets/academie/salles/lightning-10.webp",
+      "image_niveau": "assets/academie/salles/lightning-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_poison",
@@ -778,10 +834,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_poison",
       "image_construction": "assets/academie/salles/poison-10.webp",
+      "image_niveau": "assets/academie/salles/poison-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "survival_stealth",
@@ -805,10 +863,12 @@
       "dans_la_phrase": null,
       "image_amelioration": "upgrade-survival_stealth",
       "image_construction": "assets/academie/salles/stealth-10.webp",
+      "image_niveau": "assets/academie/salles/stealth-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_circle",
@@ -832,10 +892,12 @@
       "dans_la_phrase": "le Cercle",
       "image_amelioration": "upgrade-blade_circle",
       "image_construction": "assets/cercle/palais-10.webp",
+      "image_niveau": "assets/cercle/palais-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_long",
@@ -857,12 +919,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-blade_long",
       "image_construction": "assets/cercle/salles/long-10.webp",
+      "image_niveau": "assets/cercle/salles/long-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_short",
@@ -884,12 +948,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-blade_short",
       "image_construction": "assets/cercle/salles/short-10.webp",
+      "image_niveau": "assets/cercle/salles/short-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_dual",
@@ -911,12 +977,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-blade_dual",
       "image_construction": "assets/cercle/salles/dual-10.webp",
+      "image_niveau": "assets/cercle/salles/dual-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "blade_single",
@@ -938,12 +1006,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-blade_single",
       "image_construction": "assets/cercle/salles/single-10.webp",
+      "image_niveau": "assets/cercle/salles/single-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "watchtower",
@@ -967,12 +1037,14 @@
       "dans_la_phrase": "la Tour de guet",
       "image_amelioration": "upgrade-watchtower",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [
         "Repère {deserteurs} % des déserteurs (Discrétion moyenne)"
       ],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "watchtower_ranged",
@@ -994,17 +1066,19 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-watchtower_ranged",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "alchemy_lab",
       "nom": "Labo d’alchimie",
-      "description": "Dans l’Alambic : « Ça bout, ça fume, ça sent le chou. Personne ne sait ce que c’est. » Chaque niveau du Labo permet de monter ses ailes jusqu’à ce niveau.",
+      "description": "Dans l’Alambic : « Ça bout, ça fume, ça sent le chou. Personne ne sait ce que c’est. » Chaque niveau ajoute autant de places d’alchimiste que son numéro.",
       "niveaux": 10,
       "prix_base": 1000,
       "jours_base": 2,
@@ -1015,72 +1089,26 @@
       "requiert": null,
       "ecole": null,
       "places": true,
-      "entraine": "Résistance au poison",
+      "entraine": null,
       "garde_paie_par_niveau": 0,
-      "apprend_avec": "Intelligence",
+      "apprend_avec": null,
       "lieu": null,
-      "amelioration": "Progrès plus rapides",
+      "amelioration": "Plus de places, de meilleures potions",
       "dans_la_phrase": "le Labo",
       "image_amelioration": "upgrade-alchemy_lab",
-      "image_construction": null,
+      "image_construction": "assets/village/cartes/alchemy_lab-10.webp",
+      "image_niveau": "assets/village/cartes/alchemy_lab-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
-      "metier": null,
-      "xp_travail": null
-    },
-    {
-      "code": "alchemy_firearms",
-      "nom": "La Poudrière",
-      "description": "« On y apprend à charger, à viser… et surtout à ne pas fumer. »",
-      "niveaux": 10,
-      "prix_base": 500,
-      "jours_base": 2,
-      "penchant": "",
-      "soins_par_niveau": 0,
-      "fatigue_jours_par_niveau": 0,
-      "mana_par_niveau": 0,
-      "requiert": "alchemy_lab",
-      "ecole": null,
-      "places": true,
-      "entraine": "Armes à feu",
-      "garde_paie_par_niveau": 0,
-      "apprend_avec": null,
-      "lieu": null,
-      "amelioration": "Progrès plus rapides",
-      "dans_la_phrase": null,
-      "image_amelioration": null,
-      "image_construction": null,
-      "effets_niveau": [],
-      "niveau_depart": null,
-      "metier": null,
-      "xp_travail": null
-    },
-    {
-      "code": "alchemy_traps",
-      "nom": "La Cave",
-      "description": "« Chaque marche est un piège. La rampe aussi. »",
-      "niveaux": 10,
-      "prix_base": 500,
-      "jours_base": 2,
-      "penchant": "",
-      "soins_par_niveau": 0,
-      "fatigue_jours_par_niveau": 0,
-      "mana_par_niveau": 0,
-      "requiert": "alchemy_lab",
-      "ecole": null,
-      "places": true,
-      "entraine": "Pièges",
-      "garde_paie_par_niveau": 0,
-      "apprend_avec": null,
-      "lieu": null,
-      "amelioration": "Progrès plus rapides",
-      "dans_la_phrase": null,
-      "image_amelioration": null,
-      "image_construction": null,
-      "effets_niveau": [],
-      "niveau_depart": null,
-      "metier": null,
-      "xp_travail": null
+      "metier": {
+        "competence": "Alchimie",
+        "matiere": null,
+        "chez": "au Labo d’alchimie"
+      },
+      "xp_travail": {
+        "Résistance au poison": 5
+      },
+      "outil_travail": null
     },
     {
       "code": "lumber_camp",
@@ -1104,6 +1132,7 @@
       "dans_la_phrase": "la Cabane",
       "image_amelioration": "upgrade-lumber_camp",
       "image_construction": "assets/village/cartes/lumber_camp-10.webp",
+      "image_niveau": "assets/village/cartes/lumber_camp-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": null,
@@ -1112,7 +1141,8 @@
         "Haches": 5,
         "Hachette": 5,
         "Endurance": 5
-      }
+      },
+      "outil_travail": "Hachette"
     },
     {
       "code": "miners_guild",
@@ -1136,6 +1166,7 @@
       "dans_la_phrase": "la Guilde",
       "image_amelioration": "upgrade-miners_guild",
       "image_construction": "assets/village/cartes/miners_guild-10.webp",
+      "image_niveau": "assets/village/cartes/miners_guild-{nn}.webp",
       "effets_niveau": [],
       "niveau_depart": 1,
       "metier": null,
@@ -1143,7 +1174,8 @@
         "Force": 5,
         "Pic de guerre": 5,
         "Constitution": 5
-      }
+      },
+      "outil_travail": "Pic de guerre"
     },
     {
       "code": "terror_cave",
@@ -1167,10 +1199,12 @@
       "dans_la_phrase": "la Caverne",
       "image_amelioration": "upgrade-terror_cave",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "terror_cave_polearms",
@@ -1192,12 +1226,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-terror_cave_polearms",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "pleasure_palace",
@@ -1221,10 +1257,12 @@
       "dans_la_phrase": "le Palais",
       "image_amelioration": "upgrade-pleasure_palace",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "pleasure_backroom",
@@ -1246,12 +1284,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-pleasure_backroom",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "dungeon",
@@ -1275,10 +1315,12 @@
       "dans_la_phrase": "le Cachot",
       "image_amelioration": "upgrade-dungeon",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_barn",
@@ -1302,10 +1344,12 @@
       "dans_la_phrase": "la Grange",
       "image_amelioration": "upgrade-trainer_barn",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_stables",
@@ -1327,12 +1371,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_stables",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_kennel",
@@ -1354,12 +1400,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_kennel",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_greenhouse",
@@ -1381,12 +1429,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_greenhouse",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_wallow",
@@ -1408,12 +1458,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_wallow",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_aviary",
@@ -1435,12 +1487,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_aviary",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_lair",
@@ -1462,12 +1516,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_lair",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_web",
@@ -1489,12 +1545,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_web",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_cattery",
@@ -1516,12 +1574,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_cattery",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "trainer_pit",
@@ -1543,12 +1603,14 @@
       "lieu": null,
       "amelioration": "Progrès plus rapides",
       "dans_la_phrase": null,
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-trainer_pit",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "canteen",
@@ -1572,10 +1634,12 @@
       "dans_la_phrase": "la cantine",
       "image_amelioration": "upgrade-canteen",
       "image_construction": "assets/cantine/cantine-10.webp",
+      "image_niveau": "assets/cantine/cantine-{n}.webp",
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "cellar",
@@ -1597,12 +1661,14 @@
       "lieu": "taverne",
       "amelioration": "Un duel chaque soir, et des paris",
       "dans_la_phrase": "la cave",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-cellar",
       "image_construction": null,
+      "image_niveau": null,
       "effets_niveau": [],
       "niveau_depart": null,
       "metier": null,
-      "xp_travail": null
+      "xp_travail": null,
+      "outil_travail": null
     },
     {
       "code": "cabinetmaker",
@@ -1624,10 +1690,11 @@
       "lieu": null,
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "l’Ébéniste",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-cabinetmaker",
       "image_construction": "assets/village/cartes/cabinetmaker-10.webp",
+      "image_niveau": "assets/village/cartes/cabinetmaker-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Travail du bois",
         "matiere": "Bois",
@@ -1635,7 +1702,8 @@
       },
       "xp_travail": {
         "Bâtons": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "blacksmith",
@@ -1657,10 +1725,11 @@
       "lieu": null,
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Forgeron",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-blacksmith",
       "image_construction": "assets/village/cartes/blacksmith-10.webp",
+      "image_niveau": "assets/village/cartes/blacksmith-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Forge",
         "matiere": "Métal",
@@ -1668,7 +1737,8 @@
       },
       "xp_travail": {
         "Marteau de guerre": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "pyrotechnist",
@@ -1690,10 +1760,11 @@
       "lieu": null,
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Pyrotechnicien",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-pyrotechnist",
       "image_construction": "assets/village/cartes/pyrotechnist-10.webp",
+      "image_niveau": "assets/village/cartes/pyrotechnist-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Armes à feu & Explosifs",
         "matiere": "Poudre",
@@ -1701,7 +1772,8 @@
       },
       "xp_travail": {
         "Armes à feu": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "tailor",
@@ -1723,10 +1795,11 @@
       "lieu": null,
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Couturier",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-tailor",
       "image_construction": "assets/village/cartes/tailor-10.webp",
+      "image_niveau": "assets/village/cartes/tailor-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Couture",
         "matiere": "Tissu",
@@ -1734,15 +1807,16 @@
       },
       "xp_travail": {
         "Dextérité": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "enchanter",
       "nom": "Enchanteur",
       "description": "",
-      "niveaux": 1,
-      "prix_base": null,
-      "jours_base": null,
+      "niveaux": 10,
+      "prix_base": 300,
+      "jours_base": 2,
       "penchant": "",
       "soins_par_niveau": 0,
       "fatigue_jours_par_niveau": 0,
@@ -1754,14 +1828,23 @@
       "garde_paie_par_niveau": 0,
       "apprend_avec": null,
       "lieu": null,
-      "amelioration": null,
+      "amelioration": "Plus de places, des copies plus rapides",
       "dans_la_phrase": "l’Enchanteur",
-      "image_amelioration": null,
-      "image_construction": null,
+      "image_amelioration": "upgrade-enchanter",
+      "image_construction": "assets/village/cartes/enchanter-10.webp",
+      "image_niveau": "assets/village/cartes/enchanter-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
-      "metier": null,
-      "xp_travail": null
+      "niveau_depart": null,
+      "metier": {
+        "competence": "Enchantement",
+        "matiere": null,
+        "chez": "chez l’Enchanteur",
+        "copie": true
+      },
+      "xp_travail": {
+        "Puissance magique": 5
+      },
+      "outil_travail": null
     },
     {
       "code": "jeweler",
@@ -1783,10 +1866,11 @@
       "lieu": null,
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Bijoutier",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-jeweler",
       "image_construction": "assets/village/cartes/jeweler-10.webp",
+      "image_niveau": "assets/village/cartes/jeweler-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Joaillerie",
         "matiere": "Bijoux",
@@ -1794,7 +1878,8 @@
       },
       "xp_travail": {
         "Perception": 5
-      }
+      },
+      "outil_travail": null
     },
     {
       "code": "tanner",
@@ -1816,10 +1901,11 @@
       "lieu": null,
       "amelioration": "Plus de places, de plus beaux objets",
       "dans_la_phrase": "le Tanneur",
-      "image_amelioration": null,
+      "image_amelioration": "upgrade-tanner",
       "image_construction": "assets/village/cartes/tanner-10.webp",
+      "image_niveau": "assets/village/cartes/tanner-{nn}.webp",
       "effets_niveau": [],
-      "niveau_depart": 1,
+      "niveau_depart": null,
       "metier": {
         "competence": "Travail du cuir",
         "matiere": "Cuir",
@@ -1827,8 +1913,9 @@
       },
       "xp_travail": {
         "Fouet": 5
-      }
+      },
+      "outil_travail": null
     }
   ],
-  "row_count": 62
+  "row_count": 60
 }

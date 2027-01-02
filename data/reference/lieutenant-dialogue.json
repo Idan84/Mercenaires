@@ -28,7 +28,7 @@
       "On en était à {salaire} PO par jour, capitaine.",
       "Toujours {salaire} PO par jour. Vous avez réfléchi ?"
     ],
-    "bonus_note": "Sa prime de mission ne change pas : {prime} PO.",
+    "bonus_note": "Sa part du butin ne change pas : {part}.",
     "accept_terms": "Accepter : {salaire} PO par jour",
     "negotiate": "Négocier son salaire",
     "leave": "Partir",
@@ -106,5 +106,41 @@
       "{cible} m’a ri au nez. Rien n’a changé."
     ],
     "ok": "D’accord"
+  },
+  "post_pay": {
+    "comment": "Tous les officiers renégocient leur salaire à leur nomination (Idan, 2027-01-01 : « Tous les officiers, quand ils sont nommés renegocient leur salaires ») : intendant, médecin, directeur de l’École et maîtres ; la proposition et l’accord viennent des textes du poste (offer.proposal, offer.accepted, offer.outcome_accepted). Textes de JC, à retoucher librement.",
+    "demand": [
+      "{poste} ? J’accepte. Mais la charge se paie : {salaire} PO par jour.",
+      "Avec plaisir, capitaine. Pour {salaire} PO par jour.",
+      "Un poste pareil vaut bien {salaire} PO par jour.",
+      "Je veux bien porter ça. Pas pour rien : {salaire} PO par jour."
+    ],
+    "resume": [
+      "On en était à {salaire} PO par jour, capitaine.",
+      "Toujours {salaire} PO par jour. Vous avez réfléchi ?"
+    ],
+    "share_note": "Sa part du butin ne change pas : {part}.",
+    "accept_terms": "Accepter : {salaire} PO par jour",
+    "negotiate": "Négocier son salaire",
+    "leave": "Partir",
+    "offer": "Je te propose {salaire} PO par jour.",
+    "submit": "Proposer",
+    "back": "Retour",
+    "counter": [
+      "Pas en dessous de {salaire} PO.",
+      "{salaire} PO, et je prends le poste.",
+      "Faites un effort : {salaire} PO par jour.",
+      "Je descends à {salaire} PO. Pas plus bas."
+    ],
+    "floor_below": "Plus de travail pour moins d’or que maintenant ? Non : au moins {salaire} PO.",
+    "floor_refused": "Vous m’avez déjà proposé {salaire} PO. Pas moins.",
+    "refused": [
+      "Vous me prenez pour un pigeon. Trouvez quelqu’un d’autre.",
+      "Laissez tomber. Je reste où je suis, et je n’en parlerai plus.",
+      "Si c’est tout ce que je vaux à vos yeux, cherchez ailleurs.",
+      "Non. Et ne me reposez pas la question."
+    ],
+    "salary_note": "Son salaire passe à {salaire} PO par jour.",
+    "outcome_refused": "{prenom} refuse, pour de bon, de devenir {poste}. Affinité {affinite}."
   }
 }

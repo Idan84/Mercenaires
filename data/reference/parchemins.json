@@ -106,7 +106,6 @@
         "watchtower",
         "terror_cave",
         "survival_academy",
-        "alchemy_lab",
         "pleasure_palace"
       ],
       "lieu": null,
@@ -484,24 +483,6 @@
       "tableau": null
     },
     {
-      "cle": "atelier",
-      "nom": "Atelier du Village (sans métier)",
-      "pour": [
-        "enchanter"
-      ],
-      "salles_de": [],
-      "lieu": null,
-      "balise": "aside",
-      "classe": "dorm-sheet parchemin batiment-sheet",
-      "titre": null,
-      "entete": "header",
-      "avant": [],
-      "sous_titre": "",
-      "accroche": null,
-      "briques": [],
-      "tableau": null
-    },
-    {
       "cle": "atelier_metier",
       "nom": "Atelier de métier du Village",
       "pour": [
@@ -509,6 +490,7 @@
         "blacksmith",
         "pyrotechnist",
         "tailor",
+        "enchanter",
         "jeweler",
         "tanner"
       ],
@@ -560,5 +542,5 @@
       ]
     }
   ],
-  "row_count": 18
+  "row_count": 17
 }

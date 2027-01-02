@@ -178,14 +178,10 @@
       hide:constant("combat.stealth.hide_bonus",10),
       scoutDistance:constant("combat.scout.distance",8)
     };
-    const POISON={
-      turns:constant("combat.poison.turns",3),
-      constitutionShare:constant("combat.poison.resist_constitution_share",0.5),
-      min:constant("combat.poison.resist_min",5),
-      max:constant("combat.poison.resist_max",95),
-      // La sarbacane et les morsures venimeuses : ce poison par dé de l'arme, × multiplicateur du tier (Idan, 2026-12-24 : 10 × 1,5).
-      perDie:constant("combat.poison.blowgun_per_die",15)
-    };
+    // Poisons (Idan, 2027-01-01, tableau « Gemmes magiques », onglet Poisons) : les trois couleurs, le venin et la
+    // protection (poisons.js ; poisons.json et combat.poison.*). Sans poisons.json, rien n'empoisonne.
+    const Poisons=(globalThis.MercenairesPoisons||require("./poisons.js")).createPoisonRules({reference});
+    const POISON={turns:Poisons.TURNS};
     // Décor (doc 04 ; Idan, 2026-11-06) : une case lente traversée par une charge ajoute fallPerSlowStep × (coût − 1) % de
     // chute. (La couverture est remplacée par l'Esquive du terrain : grille carrée, Idan, 2026-11-17.)
     const CHARGE_FALL={
@@ -411,8 +407,11 @@
     // Avec l'équipement, et les sorts en cours, posés et retirés par l'écran de combat : le malus du Gel
     // (unit.statMalus = {stats, malus}) et les bonus de la Transmutation (unit.statBuffs = {code: {stats, value, unit}} :
     // un pourcentage de la valeur de base, comme l'équipement, ou des points).
+    // Les poisons retirent ensuite leur part (poisonLoss : Vitesse, Puissance magique, Force).
     function statWithGear(unit,stat){
-      return baseValue(unit,stat)+gearBonuses(unit,stat).reduce((sum,x)=>sum+x.bonus,0)+spellStatBonus(unit,stat)-spellStatMalus(unit,stat);
+      const value=baseValue(unit,stat)+gearBonuses(unit,stat).reduce((sum,x)=>sum+x.bonus,0)+spellStatBonus(unit,stat)
+        -spellStatMalus(unit,stat);
+      return value*(1-poisonLoss(unit,stat));
     }
     function spellStatBonus(unit,stat){
       let total=0;
@@ -703,11 +702,15 @@
     function armorTypeResistance(unit,type){
       return PHYSICAL_TYPES.some(t=>t.name===type)?effectiveArmorResistance(unit,type):armorElementalResistance(unit,type);
     }
+    // Potion de résistance ou de peau de pierre (Idan, 2027-01-01 : « Ça monte jusqu'à 25 / 50 / 75 / 100. C'est à dire, peu
+    // importe l'armure qu'il a déjà de base ») : unit.resistanceFloor = {type: {value, turns}} ; la résistance vaut au
+    // moins cette valeur, critique et coup dans le dos compris (100 : immunité).
     function typeResistance(unit,type,{armorFactor=1}={}){
       const resistance=bodyResistance(unit,type),worn=armorTypeResistance(unit,type);
       const armor=worn>0?worn*armorFactor:worn;
-      const bonus=Number(unit?.elementalBonus?.[type]?.bonus)||0,total=resistance+armor+bonus;
-      return {resistance,armor,bonus,total,applied:Math.max(total,RESIST.min)};
+      const bonus=Number(unit?.elementalBonus?.[type]?.bonus)||0,floor=Number(unit?.resistanceFloor?.[type]?.value)||0;
+      const total=floor?Math.max(resistance+armor+bonus,floor):resistance+armor+bonus;
+      return {resistance,armor,bonus,...(floor?{floor}:{}),total,applied:Math.max(total,RESIST.min)};
     }
     // Les dégâts qui passent une résistance : la part fixe (fixedShare × la valeur, si elle est positive), puis le %.
     function resistedAmount(amount,applied){
@@ -817,21 +820,56 @@
       if(!weapon||/Armes à feu/.test(String(weapon.domaine||""))) return false;
       return (Number(weapon.puissance_tranchante_base)||0)>0||(Number(weapon.puissance_perforante_base)||0)>0;
     }
-    // Poison (Idan, 2026-10-27) : au début de chaque activation de l'empoisonné (unit.poisoned = {turns, amount}), un jet
-    // de résistance, D100 ≤ part × Constitution + Résistance au poison (équipement compris, de 5 à 95 %), annule l'effet ;
-    // sinon il subit les dégâts légers du poison, réduits par sa Résistance au poison. L'écran de combat décompte les tours.
-    // Morts-vivants (Idan, 2026-11-06 : « Oui insensible aux poisons ») : character.immunePoison, ni dégâts ni effet.
+    // Poisons (Idan, 2027-01-01 ; poisons.js, doc 12) : unit.poisoned = l'état par couleur ({code: {tier, loss, venom,
+    // turns, source}}), null sans poison. Protection = Constitution / 2 + Résistance au poison (équipement compris), de 0
+    // à 95 % : chaque malus et le venin valent × (1 − protection) (Idan : « je voudrais non pas une résistance, mais un
+    // affaiblissement de l'empoisonnement »). Morts-vivants (Idan, 2026-11-06 : « Oui insensible aux poisons ») :
+    // character.immunePoison, ni malus ni venin.
     function poisonImmune(unit){ return Boolean(unit?.character?.immunePoison); }
-    function poisonResistChance(unit){
-      return clamp(POISON.constitutionShare*statWithGear(unit,"Constitution")+statWithGear(unit,"Résistance au poison"),POISON.min,POISON.max);
+    function poisonProtection(unit){
+      return Poisons.protection({constitution:statWithGear(unit,"Constitution"),
+        resistance:statWithGear(unit,"Résistance au poison")});
     }
+    // La part perdue d'une caractéristique (0 à 1) : les couleurs qui la visent s'ajoutent, × (1 − protection).
+    function poisonLoss(unit,stat){
+      const state=unit?.poisoned;
+      if(!state||typeof state!=="object"||!Object.keys(state).some(code=>Poisons.row(code)?.caracteristique===stat)) return 0;
+      return Poisons.statLoss(state,stat,poisonProtection(unit));
+    }
+    // Empoisonner (poisons.js, ofTier ou ofFactor ; sourceId : qui empoisonne) : une autre couleur s'ajoute, la même garde
+    // le plus fort et relance ses 3 tours. Rend la couleur posée, ou null (mort-vivant, hors combat).
+    function applyPoison(unit,poison,sourceId=null){
+      if(!unit||!poison||!Poisons.row(poison.code)||poisonImmune(unit)||unit.alive===false) return null;
+      unit.poisoned=Poisons.afflict(unit.poisoned||{},{...poison,...(sourceId!=null?{source:sourceId}:{})});
+      return unit.poisoned[poison.code];
+    }
+    // Au début de chaque activation de l'empoisonné : les couleurs finies s'en vont, le venin de la plus forte des autres
+    // frappe (PV max × venin × (1 − protection)). L'écran de combat retire les PV ; la mort revient à source.
     function resolvePoison(unit){
-      const fx=unit?.poisoned;
-      if(!fx||typeof fx!=="object") return null;
-      if(poisonImmune(unit)) return {p:100,roll:0,resisted:true,immune:true,damage:0};
-      const p=poisonResistChance(unit),roll=d100();
-      if(roll<=p) return {p,roll,resisted:true,damage:0};
-      return {p,roll,resisted:false,...elementalDamage(unit,"poison",Number(fx.amount)||0)};
+      const state=unit?.poisoned;
+      if(!state||typeof state!=="object") return null;
+      if(poisonImmune(unit)){ unit.poisoned=null; return {immune:true,damage:0,venom:0,expired:Object.keys(state)}; }
+      const protection=poisonProtection(unit),t=Poisons.tick(state);
+      unit.poisoned=Object.keys(t.state).length?t.state:null;
+      return {venom:t.venom,protection,damage:Poisons.venomDamage(t.venom,maxHp(unit),protection),expired:t.expired,
+        source:t.source};
+    }
+    // Purge (Vie) : tous les poisons partent, les trois couleurs et le venin.
+    function purgePoison(unit){ if(unit) unit.poisoned=null; }
+    // La couleur que choisit l'IA (Idan : bleu contre un lanceur de sorts, vert contre un combattant au contact, jaune
+    // sinon) : des sorts connus, une arme de corps à corps en main.
+    function poisonColorFor(defender){
+      return Poisons.aiChoice({caster:(defender?.character?.spells||[]).length>0,
+        melee:isMeleeWeapon(weaponTemplate(activeWeaponItem(defender)))});
+    }
+    // Le poison d'une arme qui empoisonne d'elle-même : la morsure d'araignée géante, sa couleur (attaque : poison), valeurs
+    // T1 × le facteur de son invocateur (character.venomFactor), plafonnées à T4 ; la piqûre du papillon vénéneux, le
+    // palier de la valeur de son maître dans sa famille (Papillons, Compagnon animal compris) ; la sarbacane, son tier.
+    function weaponPoisonOf(attacker,weapon,item,color){
+      if(weapon?.poison) return Poisons.ofFactor(weapon.poison,Number(attacker?.character?.venomFactor)||1);
+      const family=attacker?.character?.mountSkill;
+      if(attacker?.master&&family) return Poisons.ofTier(color,Poisons.butterflyTier(animalValue(attacker.master,family)));
+      return Poisons.ofTier(color,ItemRules.tierOf(item));
     }
 
     // Les types de dégâts d'une arme (Idan, 2026-12-24 : « La PA d'une arme... bah, ça devrait pas exister ? Elle a un type de
@@ -1195,13 +1233,14 @@
         if(mode==="ranged"&&Array.isArray(options.bystanders)) missed.stray=resolveStray(attacker,defender,options.bystanders,weapon);
         return missed;
       }
-      return {...head,hit:true,...resolveHit(attacker,defender,mode,{chargePower,backstab,aerial}),...tags};
+      return {...head,hit:true,...resolveHit(attacker,defender,mode,{chargePower,backstab,aerial,poisonColor:options.poisonColor}),
+        ...tags};
     }
 
     // Suite d'un Toucher réussi (Idan, 2026-12-24 : « On touche, puis on fait des dégâts ») : blocage, choix du type de
     // dégâts, critique au Toucher (le défaut de l'armure : elle ne compte pas), parade, jet du coup (dégâts maximum ou
     // échec critique), dégâts après la résistance de la cible au type.
-    function resolveHit(attacker,defender,mode,{chargePower=0,backstab=false,aerial=false}={}){
+    function resolveHit(attacker,defender,mode,{chargePower=0,backstab=false,aerial=false,poisonColor=null}={}){
       const weapon=weaponTemplate(activeWeaponItem(attacker));
       const psychic=weapon?.degats_type==="psychique";
 
@@ -1270,17 +1309,18 @@
       defender.damageTaken=(Number(defender.damageTaken)||0)+damageData.damage;
       if(defender.hp<=0) defender.alive=false;
 
-      // Sarbacane (Idan, 2026-10-29) : une fléchette qui blesse empoisonne (poison : POISON.turns tours, POISON.perDie × dés ×
-      // multiplicateur du tier ; 15 depuis le 2026-12-24, « On peut peut-être augmenter un peu les dégâts du poison » : × 1,5).
-      // Fiole de poison (Idan, 2026-10-29) : l'arme enduite (attacker.weaponPoison, l'objet tenu) empoisonne aussi, au
-      // corps à corps comme au tir, de amount PV par tour. Les deux à la fois : le plus fort.
-      const coated=attacker.weaponPoison&&attacker.weaponPoison.itemId!=null&&attacker.weaponPoison.itemId===activeWeaponItem(attacker)?.id
-        &&poisonableWeapon(weaponTemplate(activeWeaponItem(attacker)));
-      const blowgun=weapon?.empoisonne?Math.ceil(POISON.perDie*parseDice(weapon.degats_pv_base).count*(Number(tierModifiers(activeWeaponItem(attacker)).multiplicateur_bonus)||1)-1e-9):0;
-      const vial=coated?Number(attacker.weaponPoison.amount)||0:0;
-      const poison=(blowgun||vial)&&(damageData.damage>0||harmless)&&defender.alive&&!poisonImmune(defender)
-        ?{turns:POISON.turns,amount:Math.max(blowgun,vial),source:vial>blowgun?"poison_vial":"blowgun"}:null;
-      return {...crit,matchup,wound:damageData.damage>0||harmless,...damageData,targetHp:defender.hp,targetDown:!defender.alive,...(poison?{poison}:{})};
+      // Poisons (Idan, 2027-01-01 ; doc 12) : le coup qui blesse empoisonne. L'arme qui empoisonne d'elle-même
+      // (weaponPoisonOf : sarbacane, piqûre, morsure) ; la couleur se choisit à chaque coup (options.poisonColor ; l'IA :
+      // poisonColorFor). L'arme enduite (attacker.weaponPoison = {code, tier, itemId}, l'objet tenu) empoisonne aussi, de la
+      // couleur et au tier de sa fiole, au corps à corps comme au tir. Les deux à la fois s'ajoutent (l'écran les pose).
+      const held=activeWeaponItem(attacker);
+      const coated=attacker.weaponPoison&&attacker.weaponPoison.itemId!=null&&attacker.weaponPoison.itemId===held?.id
+        &&poisonableWeapon(weaponTemplate(held));
+      const wounded=(damageData.damage>0||harmless)&&defender.alive&&!poisonImmune(defender);
+      const poisons=wounded?[weapon?.empoisonne?weaponPoisonOf(attacker,weapon,held,poisonColor||poisonColorFor(defender)):null,
+        coated?Poisons.ofTier(attacker.weaponPoison.code,attacker.weaponPoison.tier):null].filter(Boolean):[];
+      return {...crit,matchup,wound:damageData.damage>0||harmless,...damageData,targetHp:defender.hp,targetDown:!defender.alive,
+        ...(poisons.length?{poisons}:{})};
     }
 
     // Parade (weapons.json, parade_type et parade_chance ; Idan, 2026-10-29) : chaque arme tenue dans le set actif qui pare ce
@@ -1684,8 +1724,13 @@
       parryChance,
       attackStatBonus,
       resolveFear,
-      poisonResistChance,
+      poisonProtection,
+      poisonLoss,
       poisonImmune,
+      applyPoison,
+      purgePoison,
+      poisonColorFor,
+      poisonRules:Poisons,
       canPoisonWeapon,
       poisonableWeapon,
       effectiveStealth,

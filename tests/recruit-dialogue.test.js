@@ -119,7 +119,7 @@ for(let i=0;i<60;i++){
   for(const kind of ["set1_none","set2_none","armor_clothes","armor_none","no_title","no_magic"]) assert.ok(noTemplate(dialogue.answer(kind,m)),kind);
   for(const kind of ["set2","title","armor","magic"]) assert.ok(noTemplate(dialogue.answer(kind,m,{armes:"l’arc",titre:"Archer en herbe",armure:"Gambison",ecoles:"de Feu"})),kind);
   for(const kind of Object.keys(copy.lines)){
-    const line=dialogue.line(kind,m,{salaire:47,prime:140,compagnie:"la Compagnie de Bob"});
+    const line=dialogue.line(kind,m,{salaire:47,part:"1,5 %",compagnie:"la Compagnie de Bob"});
     assert.ok(noTemplate(line),`${kind} : « ${line} »`);
   }
 }

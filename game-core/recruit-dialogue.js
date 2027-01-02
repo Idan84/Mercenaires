@@ -41,6 +41,8 @@
   // Le refus faute d'or, le même partout (Idan, 2026-12-27 : « Pas assez d’or ») : marchands, marché du village,
   // chantiers, Taverne, Cave.
   const notEnoughGold="Pas assez d’or.";
+  // Ce qu'on donne pour un manuel de sort n'en est pas un, le même partout : apprendre, étudier, copier (l'Enchanteur).
+  const notManual="Ce n’est pas un manuel de sort.";
   // Un set sans arme, le même partout (Idan, 2026-12-27 : « Sans arme ») : fiche, fiche au survol, combat, Mes mercenaires.
   const noWeapon="Sans arme";
   // La recrue du jour, qui n'est pas encore au camp (Idan, 2026-12-27 : « Disponible demain ») : son cartel au dortoir et
@@ -48,6 +50,15 @@
   const availableTomorrow="Disponible demain";
   // Le nom du salaire, le même partout (Idan, 2026-12-27 : « Salaire quotidien ») : fiches, Taverne, galerie, facettes.
   const dailySalary="Salaire quotidien";
+  // La part du butin (Idan, 2027-01-01 : elle remplace la prime de mission), son nom et son chiffre, les mêmes partout :
+  // au 0,1 % près (« 1,5 % », « 2 % »).
+  const lootShare="Part du butin";
+  // Le nombre seul (« 1,5 »), pour un champ de saisie ; shareText y ajoute « % ».
+  function shareNumber(value){
+    const n=Math.round((Number(value)||0)*10)/10;
+    return n.toLocaleString("fr-FR",{maximumFractionDigits:1});
+  }
+  function shareText(value){ return shareNumber(value)+"\u00a0%"; }
   // Absent du camp, la même phrase partout (audit, Idan, 2026-12-27 : quatorze copies, « Il » jamais accordé) : parti en
   // mission, ou sa mission programmée part demain matin. "" sans mission.
   function missionReason(m,expedition){
@@ -230,5 +241,5 @@
     };
   }
 
-  return {createRecruitDialogue,fill,fillFor,firstName,isFemale,de,notEnoughGold,noWeapon,availableTomorrow,dailySalary,missionReason};
+  return {createRecruitDialogue,fill,fillFor,firstName,isFemale,de,notEnoughGold,notManual,noWeapon,availableTomorrow,dailySalary,lootShare,shareNumber,shareText,missionReason};
 });

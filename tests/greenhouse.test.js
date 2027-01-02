@@ -88,14 +88,19 @@ const rider = unit(goblin), mount = unit(giant, {rider});
 rider.mount = mount;
 assert.equal(engine.aerialCharger(rider), true, "charge aérienne avec un cavalier");
 assert.equal(engine.aerialCharger(unit(giant)), false, "seul, non");
-// La piqûre : un coup qui blesse n'enlève aucun PV, mais empoisonne (10 PV par tour, 3 tours, comme la sarbacane).
+// La piqûre : un coup qui blesse n'enlève aucun PV, mais empoisonne toujours (Idan, 2027-01-01 : la couleur choisie à
+// chaque piqûre ; sans maître, au tier 1 ; avec un maître, le palier de sa valeur Papillons : doc 12).
 let poisoned = 0, hpLost = 0;
 for (let i = 0; i < 60; i++) {
   const target = unit(generator.createMercenary({id: 100 + i, captain}), {q: 1, team: "enemy"});
   target.hp = engine.maxHp(target);
   const before = target.hp;
-  const r = engine.resolveAttack(unit(venom), target, {mode: "melee", distance: 1});
-  if (r.wound) { assert.equal(r.damage, 0, "sans dégâts"); if (r.poison) { poisoned++; assert.deepEqual([r.poison.turns, r.poison.amount, r.poison.source], [3, 15, "blowgun"], "15 par dé (× 1,5 le 2026-12-24)"); } }
+  const r = engine.resolveAttack(unit(venom), target, {mode: "melee", distance: 1, poisonColor: "mana_drain"});
+  if (r.wound) {
+    assert.equal(r.damage, 0, "sans dégâts");
+    poisoned++;
+    assert.deepEqual(r.poisons, [{code: "mana_drain", tier: 1, loss: 30, venom: 5, turns: 3}], "chaque piqûre qui touche");
+  }
   hpLost += before - target.hp;
 }
 assert.ok(poisoned > 0, "il empoisonne");

@@ -201,6 +201,8 @@ const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>
 const captain=generator.createCaptain({id:1});
 const real=rules.createCampaign({captain,squad:[2,3].map(id=>generator.createMercenary({id,captain}))});
 const smith=rules.craftWorkers.blacksmith,a=real.company.roster[1];
+// Les ateliers sont à construire (Idan, 2027-01-01) : ici, le Forgeron et l'Ébéniste sont bâtis.
+for(const code of ["blacksmith","cabinetmaker"]) real.company.camp.buildings[code]={level:1,construction:null};
 const metal=reference.weapons.rows.find(r=>r.matiere==="Métal").nom,wood=reference.weapons.rows.find(r=>r.matiere==="Bois").nom;
 const forged=[1,2,3,4,5].map(()=>generator.createItemByName("weapon",metal,1)),wooden=generator.createItemByName("weapon",wood,1);
 real.company.stock=[...forged,wooden];

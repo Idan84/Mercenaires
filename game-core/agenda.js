@@ -35,16 +35,18 @@
       return null;
     }
     const reason=(state,mercenaryId)=>entryOf(state,mercenaryId)?.reason||null;
-    // Ce qui le retient demain (sauf l'activité « except », celle qui demande), ou null.
+    // Ce qui le retient demain (sauf l'activité « except », celle qui demande, ou une liste : l'Empoisonnement s'apprend
+    // au Labo, où il travaille), ou null.
     function tomorrowReason(state,mercenaryId,except=null){
+      const skip=[].concat(except??[]);
       for(const e of entries){
-        if(e.key===except) continue;
+        if(skip.includes(e.key)) continue;
         const r=e.chore?e.rules.tomorrowReason(state,mercenaryId):e.rules.busyReason(state,mercenaryId);
         if(r) return r;
       }
       return null;
     }
-    // Pour l'activité « key » : ce qui le retient ailleurs demain, ou null.
+    // Pour l'activité « key » (ou une liste) : ce qui le retient ailleurs demain, ou null.
     const elsewhere=(key,state,mercenaryId)=>tomorrowReason(state,mercenaryId,key);
     const keys=()=>entries.map(e=>e.key);
     const api={add,entryOf,reason,tomorrowReason,elsewhere,keys};

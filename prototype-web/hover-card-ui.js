@@ -2,7 +2,7 @@
 
 // La fiche au survol d'un mercenaire (Idan, 2026-11-15 : « Au survol, on doit voir rapidement s'il convient ou non pour
 // la mission »). Le contenu, d'Idan : l'avatar en pied ; le prénom et le nom ; le titre ; la réputation ; l'affinité ; la
-// prime de mission ; les pictos du peuple, de la culture et de l'ascendance ; les tags (« seulement le plus précis »,
+// part du butin ; les pictos du peuple, de la culture et de l'ascendance ; les tags (« seulement le plus précis »,
 // celui de la mission d'abord) ; le set 1 et le set 2 (les deux mains : « deux épées, c'est pas épée et bouclier » ; le nom
 // de chaque arme, Idan, 2026-11-16 : « épée longue et écu », « Arc ») ; l'armure (« Armure de cuir ») ; les écoles où il a au moins un sort (« juste un picto, celui qu'on a sur
 // la fiche complète ») ; sa monture (« Ah oui »). La forme : le cadre de SA culture (« un joueur jusqu'à présent n'en
@@ -99,7 +99,8 @@ function mercenaryHoverData(c){
     name:c.name,title,
     people:c.people||"",culture:c.culture||"",ascendance:c.ascendance||"",
     origin:originPhrase({people:c.people||"",culture:c.culture||"",ascendance:c.ascendance||""}),
-    bonus:Number(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0))||0,
+    // Sa part du butin (Idan, 2027-01-01 : elle remplace la prime de mission), en % au 0,1 près.
+    share:Number(c.contract?.missionShare??(typeof tavernRules==="function"?tavernRules().missionShareDemand(c):0))||0,
     affinity:affinity?affinityPresentation(affinity.total,c):null,
     sets:hands.map(items=>items.map(handLabel).filter(Boolean)),loadout:[...hands,armor?[armor]:[]],mountItem,
     setRanged:[setRanged(1),setRanged(2)],
@@ -313,7 +314,7 @@ function hoverAtelierFrame(url){
 // La forme : la direction « A · Le diptyque » de Chatty (Idan, 2026-11-15). Une carte et un avatar aux dimensions fixes,
 // aux proportions de Chatty (styles.css) ; le cadre vient du kit graphique de la culture, posé par-dessus
 // (hoverKitFrame ; les cultures sans kit n'en ont pas encore). À gauche le portrait en pied ; à droite le
-// cartouche du nom, puis une page claire : origines, réputation, affinité, prime, tags, armes, écoles.
+// cartouche du nom, puis une page claire : origines, réputation, affinité, part du butin, tags, armes, écoles.
 // Les cœurs de l'affinité : à facettes, comme les étoiles de la réputation (Idan, 2026-11-16 : « des coeurs assortis aux
 // étoiles… avoir un style commun, c'est important » ; images : assets/ui/coeurs/, styles.css).
 // Au survol, on ne tire jamais d'avatar et on ne modifie pas la sauvegarde.
@@ -419,10 +420,10 @@ function hoverTagInner(name){
   const taille=largeur>HOVER_TAG_LINE?` style="font-size:${(15*HOVER_TAG_LINE/largeur).toFixed(2)}px"`:"";
   return `<i class="hc-tag-barre" aria-hidden="true"></i><span class="hc-tag-nom"${taille}>${lignes.map(line=>`<span>${esc(line)}</span>`).join("")}</span>`;
 }
-function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=null,affinityWord=null,knownTags=null,tagSource=null}={}){
+function renderMercenaryHoverCard(c,{unknown=null,share=null,salary=null,title=null,affinityWord=null,knownTags=null,tagSource=null}={}){
   const d=mercenaryHoverData(c);
   const hidden=key=>Boolean(unknown&&unknown.has(key));
-  if(bonus!=null) d.bonus=bonus;
+  if(share!=null) d.share=share;
   if(title!=null) d.title=title;
   // Les tags d'un candidat, tels qu'on les a appris (tavern-ui.js : lui, le tavernier ou l'intendant) ; tagSource, d'où ils
   // viennent, au survol des plaques.
@@ -459,7 +460,7 @@ function renderMercenaryHoverCard(c,{unknown=null,bonus=null,salary=null,title=n
           <div class="hc-stat"><span class="hc-label">Réputation</span>${renderReputationStars(c)}</div>
           ${affinity}
           ${salary!=null||hidden("salary")?`<div class="hc-stat hc-stat--salary"><span class="hc-label" data-bulle="${MercenairesRecruitDialogue.dailySalary}">Salaire</span>${hidden("salary")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(salary))} PO</b></span>`}</div>`:""}
-          <div class="hc-stat hc-stat--bonus"><span class="hc-label" data-bulle="Prime de mission">Prime</span>${hidden("bonus")?hoverUnknown:`<span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(d.bonus))} PO</b></span>`}</div>
+          <div class="hc-stat hc-stat--bonus"><span class="hc-label" data-bulle="${MercenairesRecruitDialogue.lootShare}">Part</span>${hidden("share")?hoverUnknown:`<span class="hc-bonus"><b>${esc(MercenairesRecruitDialogue.shareText(d.share))}</b></span>`}</div>
         </div>
       ${tags?`<section class="hc-points"><h4 class="hc-heading">Points forts</h4><ul class="hc-tags">${tags}</ul></section>`:""}
       <div class="hc-kit hc-leather">${kit}</div>
@@ -495,14 +496,15 @@ function renderPopupCard(c,{eventLabel="",body="",pageClass="",cardClass="",over
 // sur la partie gauche. À droite, la bande du haut de la fiche au survol et en dessous dans une case de la fiche : Prénom
 // fait maintenant partie de votre compagnie. On remet les icônes et les montants pour salaire et prime de mission » ; « On
 // met sa réplique dans le pop up au-dessus » ; le cadre de sa culture) : la fiche pop-up, et dans sa page, sa réplique
-// (line), la phrase d'accueil (join), le salaire et la prime.
-function renderWelcomeCard(c,{line="",join="",salary=0,bonus=0}={}){
-  const pay=(label,amount)=>`<div class="hc-stat"><span class="hc-label">${esc(label)}</span><span class="hc-bonus"><img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(amount))} PO</b></span></div>`;
+// (line), la phrase d'accueil (join), le salaire et la part du butin.
+function renderWelcomeCard(c,{line="",join="",salary=0,share=0}={}){
+  const stat=(label,value)=>`<div class="hc-stat"><span class="hc-label">${esc(label)}</span><span class="hc-bonus">${value}</span></div>`;
+  const pay=(label,amount)=>stat(label,`<img src="assets/hud/picto-or.webp" alt=""><b>${esc(goldAmount(amount))} PO</b>`);
   return renderPopupCard(c,{eventLabel:"Nouvelle recrue",pageClass:"hc-welcome",body:`
       ${line?`<p class="hc-welcome-line">« ${esc(line)} »</p>`:""}
       <p class="hc-welcome-join">${esc(join)}</p>
       <i class="hc-fente hc-fente--h" aria-hidden="true"></i>
-      <div class="hc-welcome-pay hc-leather">${pay(MercenairesRecruitDialogue.dailySalary,salary)}${pay("Prime de mission",bonus)}</div>
+      <div class="hc-welcome-pay hc-leather">${pay(MercenairesRecruitDialogue.dailySalary,salary)}${stat(MercenairesRecruitDialogue.lootShare,`<b>${esc(MercenairesRecruitDialogue.shareText(share))}</b>`)}</div>
     `});
 }
 

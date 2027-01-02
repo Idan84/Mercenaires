@@ -189,7 +189,9 @@ Idan : « C'est possible de garder deux vues ? Le mode tactique et le mode ISO ?
   l'hexagone de l'écu), le picto blanc teint dans la couleur de sa famille : rouge pour le néfaste (empoisonné, endormi,
   incapable d'agir, immobilisé, en feu, malus), jaune pour la situation (sentinelle, encerclé, à terre, en fuite,
   fatigué ou essoufflé), vert pour le bénéfique (bonus, régénération, arme enchantée ou empoisonnée), blanc pour la
-  nature (volant, mort-vivant, caché, invocation). Quatre au plus, dans cet ordre de familles ; le reste au survol.
+  nature (volant, mort-vivant, caché, invocation). Sauf les poisons (Idan, 2027-01-01) : un picto par poison, car les
+  trois se cumulent, chacun dans la couleur du sien (paralysant en jaune, démanaïsant en bleu, affaiblissant en vert ;
+  Chatty, `combat-states.json`, colonne `couleur`). Quatre au plus, dans cet ordre de familles ; le reste au survol.
   Table : `combat-states.json` ; règles : `game-core/combat-states.js`. Le malus et le bonus comptent leurs effets
   distincts : de 2 à 9, la pastille de Chatty au premier plan, à la place de son `INTEGRATION.md` ; au-delà, 9 (Idan,
   2026-12-29 : « Garder 9 »), le survol donnant la liste exacte. Un bonus de caractéristique négatif est un malus (la

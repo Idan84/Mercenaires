@@ -139,17 +139,28 @@ function showBulleTip(el){
   placeGameTip(tip,el);
 }
 function hidePictoTip(){ document.getElementById("picto-tip")?.classList.remove("is-visible"); }
+// Le chemin de l'événement traverse les bulles des blocs de la fiche complète (shadow DOM), où event.target n'est que
+// leur hôte : les pictos d'Origines de l'En bref y sont.
+const tipPathOf=event=>event.composedPath?.()||[event.target];
+const pictoOfEvent=event=>tipPathOf(event).find(n=>n?.matches?.(".picto[data-picto-name]"));
+// Une bulle vide ne s'ouvre pas (un bouton qui n'a rien à dire aujourd'hui) : on passe au parent.
+const bulleOfEvent=event=>tipPathOf(event).find(n=>n?.matches?.('[data-bulle]:not([data-bulle=""])'));
+function showTipOf(event){
+  const picto=pictoOfEvent(event),bulle=!picto&&bulleOfEvent(event);
+  if(picto) showPictoTip(picto); else if(bulle) showBulleTip(bulle); else hidePictoTip();
+}
+// Hors d'un picto, la bulle se ferme (aussi quand le picto disparaît sous la souris : changement d'onglet).
+function hideTipOf(event){ if(pictoOfEvent(event)||bulleOfEvent(event)) hidePictoTip(); }
+// Une bulle de bloc (shadow DOM) écoute aussi : d'un picto à son voisin du même bloc, le survol ne remonte pas jusqu'au
+// document (l'élément d'où vient la souris et celui où elle arrive y sont le même hôte).
+function listenTips(root){
+  root.addEventListener("mouseover",showTipOf);
+  root.addEventListener("mouseout",hideTipOf);
+  root.addEventListener("focusin",showTipOf);
+}
 function initializePictoTips(){
-  const pictoOf=event=>event.target?.closest?.(".picto[data-picto-name]");
-  // Une bulle vide ne s'ouvre pas (un bouton qui n'a rien à dire aujourd'hui) : on passe au parent. Le chemin de
-  // l'événement traverse les bulles des blocs de la fiche complète (shadow DOM), où event.target n'est que leur hôte.
-  const bulleOf=event=>(event.composedPath?.()||[event.target]).find(n=>n?.matches?.('[data-bulle]:not([data-bulle=""])'));
-  const show=event=>{ const picto=pictoOf(event),bulle=!picto&&bulleOf(event); if(picto) showPictoTip(picto); else if(bulle) showBulleTip(bulle); else hidePictoTip(); };
-  // Hors d'un picto, la bulle se ferme (aussi quand le picto disparaît sous la souris : changement d'onglet).
-  document.addEventListener("mouseover",show);
-  document.addEventListener("mouseout",event=>{ if(pictoOf(event)||bulleOf(event)) hidePictoTip(); });
+  listenTips(document);
   document.addEventListener("click",hidePictoTip,true);
-  document.addEventListener("focusin",show);
   document.addEventListener("scroll",hidePictoTip,true);
   document.addEventListener("close",hidePictoTip,true);
 }

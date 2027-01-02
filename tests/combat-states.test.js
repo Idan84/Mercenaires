@@ -10,9 +10,9 @@ const data=require("../data/reference/combat-states.json");
 const {createCombatStateRules}=require("../game-core/combat-states.js");
 const rules=createCombatStateRules({reference:{combatStates:data}});
 
-// La table : 18 états, quatre familles dans l'ordre néfaste, situation, bénéfique, nature ; les couleurs de Chatty.
+// La table : 20 états (un par poison : Idan, 2027-01-01), quatre familles dans l'ordre néfaste, situation, bénéfique, nature ; les couleurs de Chatty.
 assert.deepEqual(data.familles.map(f=>[f.code,f.couleur]),[["nefaste","#FF5148"],["situation","#FFD65A"],["benefique","#82E66B"],["nature","#FFFFFF"]]);
-assert.equal(data.rows.length,18);
+assert.equal(data.rows.length,20);
 assert.equal(data.row_count,data.rows.length);
 assert.equal(data.max_par_pion,4);
 for(const r of data.rows){
@@ -20,7 +20,7 @@ for(const r of data.rows){
   assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","pions","etats",r.picto+".webp")),r.picto+".webp");
   assert.ok(fs.existsSync(path.join(ROOT,"assets-src","Pions","etats",r.picto+".png")),"le master de Chatty");
 }
-assert.equal(new Set(data.rows.map(r=>r.picto)).size,18,"un picto par état");
+assert.equal(new Set(data.rows.map(r=>r.picto)).size,20,"un picto par état");
 // Les récepteurs de Chatty : le médaillon dans les trois finitions, l'hexagone de l'écu.
 for(const f of ["disque-bronze","disque-argent","disque-or","hex"]) assert.ok(fs.existsSync(path.join(ROOT,"prototype-web","assets","pions",f+".webp")),f);
 
@@ -29,7 +29,13 @@ assert.deepEqual(rules.statesOf({alive:true}),[]);
 assert.deepEqual(rules.statesOf({alive:false,poisoned:{}}),[]);
 // Chaque état et ce qui l'allume.
 const codes=(u,probes)=>rules.statesOf(u,probes).map(s=>s.code);
-assert.deepEqual(codes({poisoned:{turns:2}}),["empoisonne"]);
+// Les poisons (Idan, 2027-01-01) : un picto par poison, dans sa couleur (Chatty, Idan84/Mercenaires#1171), cumulables.
+assert.deepEqual(codes({poisoned:{paralysing:{turns:2}}}),["empoisonne_paralysing"]);
+assert.deepEqual(codes({poisoned:{weakening:{turns:3},mana_drain:{turns:1},paralysing:{turns:2}}}),
+  ["empoisonne_paralysing","empoisonne_mana_drain","empoisonne_weakening"],"dans l'ordre de la table");
+assert.deepEqual(rules.statesOf({poisoned:{mana_drain:{turns:1}}}).map(s=>[s.couleur,s.picto]),[["#61C8FF","poisoned_mana_drain"]]);
+assert.deepEqual(data.rows.filter(r=>r.couleur).map(r=>[r.code,r.couleur]),[["empoisonne_paralysing","#FFD65A"],
+  ["empoisonne_mana_drain","#61C8FF"],["empoisonne_weakening","#82E66B"]],"les autres : la couleur de leur famille");
 assert.deepEqual(codes({asleep:{turns:1}}),["endormi"]);
 assert.deepEqual(codes({paralyzed:{turns:1}}),["incapable"]);
 assert.deepEqual(codes({frozen:{turns:1}}),["incapable"],"la prison de glace");
@@ -68,10 +74,12 @@ for(let n=2;n<=9;n++){
   assert.ok(fs.existsSync(path.join(ROOT,"assets-src","Pions","etats","pastilles",n+".png")),"le master de la pastille "+n);
 }
 // L'ordre : le néfaste, la situation, le bénéfique, la nature ; quatre au plus sur le pion.
-const many=rules.statesOf({summon:true,weaponEnchant:{},sentinel:true,poisoned:{},fatigued:true},{});
-assert.deepEqual(many.map(s=>s.code),["empoisonne","sentinelle","fatigue","arme_enchantee","invocation"]);
-assert.deepEqual(rules.shown(many).map(s=>s.code),["empoisonne","sentinelle","fatigue","arme_enchantee"],"le cinquième attend sa place");
-assert.deepEqual(many[0],{code:"empoisonne",nom:"Empoisonné",famille:"nefaste",couleur:"#FF5148",picto:"poisoned",nombre:1,effets:[]});
+const many=rules.statesOf({summon:true,weaponEnchant:{},sentinel:true,poisoned:{weakening:{turns:3}},fatigued:true},{});
+assert.deepEqual(many.map(s=>s.code),["empoisonne_weakening","sentinelle","fatigue","arme_enchantee","invocation"]);
+assert.deepEqual(rules.shown(many).map(s=>s.code),["empoisonne_weakening","sentinelle","fatigue","arme_enchantee"],"le cinquième attend sa place");
+assert.deepEqual(many[0],{code:"empoisonne_weakening",nom:"Empoisonné (affaiblissant)",famille:"nefaste",couleur:"#82E66B",
+  picto:"poisoned_weakening",nombre:1,effets:[]});
+assert.equal(many[1].couleur,"#FFD65A","la sentinelle : la couleur de sa famille");
 
 // Le branchement : le module chargé par le jeu, la table lue par les données, le pion qui pose les récepteurs.
 const html=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");

@@ -383,8 +383,8 @@ input, select { width: 100%; border: 1px solid #d0c8bc; background: white; borde
 .gear-tile--t3::after{background-image:url("assets/equipment/frames/frame-3.webp")}
 .gear-tile--t4::after{background-image:url("assets/equipment/frames/frame-4.webp")}
 .gear-art{position:absolute;inset:9%;width:82%;height:82%;object-fit:contain}
-/* Manuel : l'icône du sort seule, sans cadre (Idan, 2026-12-24). */
-.gear-tile--manual .gear-art{inset:0;width:100%;height:100%;border-radius:4px;object-fit:cover}
+/* Manuel : l'icône du sort seule, sans cadre (Idan, 2026-12-24) ; compagnon animal : son avatar seul (2027-01-01). */
+.gear-tile--bare .gear-art{inset:0;width:100%;height:100%;border-radius:4px;object-fit:cover}
 .item-card-school{display:inline-flex;align-items:center;gap:.4em}
 .item-card-school img{width:1.5em;height:1.5em;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
 .gear-spot--armor:has(.gear-tile--art){transform:translate(-50%,-44px)}
@@ -1446,7 +1446,9 @@ body[data-screen="camp"][data-camp-scene="home"] .menu-back {
 .gear-tile--potion .gear-icon{width:60%;height:60%}
 .gear-tile.gear-tile--healing_potion{color:#e0695b;border-color:#a8473c}
 .gear-tile.gear-tile--mana_potion{color:#6c9ce6;border-color:#46679b}
-.gear-tile.gear-tile--poison_vial{color:#6cc25a;border-color:#4f7d3a}
+.gear-tile.gear-tile--paralysing_vial{color:#e0c04f;border-color:#9a8233}
+.gear-tile.gear-tile--mana_drain_vial{color:#5a8fe0;border-color:#3d5f96}
+.gear-tile.gear-tile--weakening_vial{color:#6cc25a;border-color:#4f7d3a}
 
 .camp-view-enter {
   animation: camp-view-enter .26s ease-out both;
@@ -2479,7 +2481,9 @@ body[data-screen="camp"]:is([data-camp-scene="dormitory"],[data-camp-scene="comp
 .construction-onglets button:hover{color:var(--encre)}
 .construction-onglets button[aria-pressed="true"]{color:var(--bordeaux);border-bottom-color:var(--bordeaux)}
 .construction-slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
-.construction-fleche{width:44px;padding:0 0 6px;border:0;background:none;cursor:pointer;font:500 60px/1 var(--police-texte);color:var(--bordeaux)}
+.construction-fleche{display:grid;place-items:center;width:44px;padding:0;border:0;background:none;cursor:pointer}
+/* Les flèches dorées du kit (kit/fleches ; Idan, 2027-01-01 : « On reprend les fleches dorées qu'on utilise partout ! »). */
+.construction-fleche img{display:block;height:40px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .construction-fleche:disabled{opacity:.22;cursor:default}
 .construction-fleche:enabled:hover{transform:scale(1.15)}
 .construction-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
@@ -2617,6 +2621,10 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
    placeholder. Toujours »), hachurée pour se voir (camp-buildings-ui.js, imageWaiting). */
 .image-attente{display:block;box-sizing:border-box;width:64px;height:56px;border:2px dashed rgba(132,80,43,.55);border-radius:4px;
   background:repeating-linear-gradient(-45deg,rgba(132,80,43,.17) 0 6px,transparent 6px 12px)}
+/* La brique « Améliorer » (Idan, 2027-01-01 : « Vignette 10 ») : la vignette du dernier niveau, 16:9, aux bords de
+   celles de la Construction des salles (.plan-vignette) ; l'icône s'y centre quand la vignette manque. */
+.dorm-vignette{display:block;box-sizing:border-box;height:clamp(44px,calc(6.2 * var(--vh)),70px);aspect-ratio:16/9;object-fit:cover;
+  border:1px solid #6b40208c;border-radius:3px;box-shadow:0 2px 4px #51290e69}
 .dorm-row-icon .dorm-icon{max-width:76px;max-height:clamp(44px,calc(6.2 * var(--vh)),70px);filter:drop-shadow(0 2px 2px rgba(60,40,20,.35))}
 /* Un portrait à la place de l'image (Construction, « Demander conseil » : l'intendant ; Idan, 2026-12-31) : carré, le
    cadre doré de la petite carte de poste (.carte-directeur--petite). */
@@ -2627,6 +2635,7 @@ header>.titre-carte+.sous-titre-niveau{margin-top:9px}
 .dorm-row-text small{font-size:21px;color:var(--encre-2)}
 .dorm-row--action{grid-template-columns:84px auto auto 1fr;grid-template-rows:auto auto auto;align-items:end;gap:7px 10px;height:auto;
   min-height:clamp(56px,calc(7.6 * var(--vh)),84px);padding-right:12px}
+.dorm-row--action.dorm-row--vignette{grid-template-columns:clamp(88px,calc(12.6 * var(--vh)),136px) auto auto 1fr}
 .dorm-row--action .dorm-row-text{display:contents}
 .dorm-row--action .dorm-row-icon{grid-row:1/4;align-self:center}
 .dorm-row--action b{grid-column:2/-1;align-self:end}

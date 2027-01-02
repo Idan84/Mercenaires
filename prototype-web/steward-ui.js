@@ -120,8 +120,12 @@ function openStewardAnswer(m,result){
 function offerStewardship(id){
   const m=game.campaign?.company.roster.find(x=>String(x.id)===String(id));
   if(!m) return;
-  const result=stewardRules().offer(game.campaign,m.id);
-  if(!result.ok) return;
+  if(typeof closeQuartermaster==="function")closeQuartermaster();
+  // Il renégocie son salaire (lieutenant-ui.js, openPostTalk) ; un salaire fixe (Cruxor) : nommé tout de suite.
+  const talk=openPostTalk(m.id,"steward");
+  if(!talk.fixed) return;
+  const result=talk.result;
+  if(!result?.ok) return;
   // Cruxor quitte le poste et reste comme mercenaire (Idan, 2026-12-24 ; campaign.js, enlistOldSteward).
   if(result.oldRetired&&typeof campaignRules==="function") result.oldMember=campaignRules().enlistOldSteward?.(game.campaign)||null;
   saveGame();

@@ -15,6 +15,55 @@ function lieutenantRules(){
   return lieutenantRulesCache;
 }
 function lieutenantCopy(){ return game.referenceData?.lieutenantDialogue||{}; }
+
+// La renégociation du salaire à la nomination, pour tous les officiers (Idan, 2027-01-01 : « Tous les officiers, quand ils
+// sont nommés renegocient leur salaires » ; officer-pay.js) : la scène de la promotion du lieutenant, pour chaque poste
+// (intendant, médecin, directeur de l'École, maîtres). La règle de chaque poste (steward.js, medic.js, school-director.js)
+// dit s'il peut le prendre et le nomme ; ses textes donnent la proposition et l'accord ; le reste est commun (post_pay).
+let officerPayRulesCache=null;
+function officerPostRules(key){
+  if(key==="steward") return stewardRules();
+  if(key==="medic") return medicRules();
+  return schoolDirectorRules(key);
+}
+function officerPostCopy(key){
+  if(key==="steward") return stewardCopy();
+  if(key==="medic") return medicCopy();
+  return campPostCopy(key);
+}
+function officerPayRules(){
+  if(!officerPayRulesCache&&game.referenceData) officerPayRulesCache=MercenairesOfficerPay.createOfficerPayRules({
+    reference:game.referenceData,tavern:tavernRules(),
+    affinityOf:(state,m)=>captainAffinity(m)?.total||0,
+    canAppoint:(state,m,key)=>officerPostRules(key).canOffer(state,m),
+    appoint:(state,m,key)=>officerPostRules(key).offer(state,m.id)});
+  return officerPayRulesCache;
+}
+// Les textes de la scène : ceux du lieutenant (promote), ou les textes communs des autres postes (post_pay).
+function postTalkCopy(t){ return (t?.post?lieutenantCopy().post_pay:lieutenantCopy().promote)||{}; }
+// La négociation en cours : m.lieutenantTalk (lieutenants.js), ou m.postTalk (officer-pay.js).
+function postTalkState(t,m){ return t?.post?officerPayRules().talkOf(m,t.post):m?.lieutenantTalk; }
+// Proposer le poste key (lieutenant, steward, medic, director, maîtres) : il accepte, puis on parle salaire. Rend
+// {fixed, result} quand son salaire est fixe (Cruxor) : il est nommé tout de suite, l'appelant montre sa réponse.
+function openPostTalk(id,key){
+  if(key==="lieutenant"){ openLieutenantTalk(id); return {ok:true}; }
+  const c=game.campaign,m=c?.company.roster.find(x=>String(x.id)===String(id));
+  if(!m) return {ok:false};
+  const started=officerPayRules().start(c,m.id,key);
+  if(!started.ok){ tavernLog(started.reason,"bad"); return started; }
+  if(started.fixed) return started;
+  const pay=lieutenantCopy().post_pay||{},n=started.talk,seed=`${m.id}|${c.day}|${key}-pay`;
+  game.lieutenantTalk={id:m.id,post:key,mode:"choices",lines:[
+    {who:"you",text:lieutenantFill(officerPostCopy(key).offer?.proposal,m)},
+    {who:"merc",text:lieutenantFill(variantPhrase(started.resumed?pay.resume:pay.demand,seed),m,
+      {salaire:fmt(n.salary),poste:MercenairesCampPosts.postName(key,m,"nom")})},
+    {who:"note",text:lieutenantFill(pay.share_note,m,{part:shareText(m.contract?.missionShare)})}]};
+  saveGame();
+  if(typeof ficheScene==="function"&&ficheScene(m,"lieutenant")) return {ok:true};
+  renderLieutenantTalk();
+  $("lieutenant-talk-dialog").showModal();
+  return {ok:true};
+}
 function lieutenantFill(text,m,vars={}){ return MercenairesRecruitDialogue.fillFor(m,text,vars); }
 function isCompanyLieutenant(c){ return Boolean(game.campaign&&c&&(game.campaign.company.lieutenantIds||[]).includes(c.id)); }
 function lieutenantAura(m){ return combatEngine().lieutenantAuraBonus({character:m,activeSet:1}); }
@@ -102,7 +151,7 @@ function openLieutenantTalk(id){
   game.lieutenantTalk={id:m.id,mode:"choices",lines:[
     {who:"you",text:lieutenantFill(copy.proposal,m)},
     {who:"merc",text:lieutenantFill(variantPhrase(resumed?copy.resume:copy.demand,seed),m,{salaire:fmt(n.salary)})},
-    {who:"note",text:lieutenantFill(copy.bonus_note,m,{prime:fmt(n.bonus)})}]};
+    {who:"note",text:lieutenantFill(copy.bonus_note,m,{part:shareText(m.contract?.missionShare)})}]};
   saveGame();
   // Sur sa fiche complète, dans la bulle (Discuter, « Proposer un poste ») ; sinon sa fenêtre.
   if(typeof ficheScene==="function"&&ficheScene(m,"lieutenant")) return;
@@ -114,7 +163,7 @@ function openLieutenantTalk(id){
 function lieutenantBubble(){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t||!m) return null;
-  const copy=lieutenantCopy().promote||{},n=m.lieutenantTalk;
+  const copy=postTalkCopy(t),n=postTalkState(t,m);
   if(t.mode==="negotiate"&&n) return {m,lignes:t.lines,choix:[],offre:{libelle:MercenairesRecruitDialogue.dailySalary,valeur:n.salary,plancher:n.current,
     proposer:copy.submit,retour:copy.back,cle:"offer",cleRetour:"back"}};
   const choix=t.mode==="ended"||!n?[{cle:"leave",libelle:copy.leave}]
@@ -126,15 +175,16 @@ function renderLieutenantTalk(){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t||!m) return;
   if(typeof ficheSceneActive==="function"&&ficheSceneActive("lieutenant")){ ficheSceneRendre(); return; }
-  const copy=lieutenantCopy().promote||{},first=MercenairesRecruitDialogue.firstName(m);
+  const copy=postTalkCopy(t),first=MercenairesRecruitDialogue.firstName(m);
   $("lieutenant-talk-portrait").innerHTML=renderAvatar(m,{variant:"talk",kind:"portrait"});
   $("lieutenant-talk-name").textContent=m.name;
+  $("lieutenant-talk-origin").textContent=MercenairesCampPosts.postName(t.post||"lieutenant",m,"nom");
   const log=$("lieutenant-talk-log");
   log.innerHTML=t.lines.map(line=>line.who==="note"
     ?`<p class="talk-note">${esc(line.text)}</p>`
     :`<p class="talk-say talk-say--${line.who}"><b>${line.who==="you"?"Vous":esc(first)}</b><span>« ${esc(line.text)} »</span></p>`).join("");
   log.scrollTop=log.scrollHeight;
-  const n=m.lieutenantTalk;
+  const n=postTalkState(t,m);
   if(t.mode==="negotiate"&&n){
     $("lieutenant-talk-choices").innerHTML=`<form id="lieutenant-offer" class="talk-offer">
       ${campQuantity(MercenairesRecruitDialogue.dailySalary,{id:"lieutenant-offer-salary",min:n.current,value:n.salary})}
@@ -151,29 +201,43 @@ function renderLieutenantTalk(){
 function lieutenantOffer(salary){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
   if(!t||!m) return;
-  const copy=lieutenantCopy().promote||{},seed=`${m.id}|${game.campaign.day}|${t.lines.length}`;
+  const copy=postTalkCopy(t),seed=`${m.id}|${game.campaign.day}|${t.lines.length}`;
   t.lines.push({who:"you",text:lieutenantFill(copy.offer,m,{salaire:fmt(salary)})});
-  const result=lieutenantRules().offer(game.campaign,m.id,salary);
+  const result=t.post?officerPayRules().offer(game.campaign,m.id,t.post,salary):lieutenantRules().offer(game.campaign,m.id,salary);
   t.mode="choices";
   if(result.outcome==="invalid"){
     const floor=result.reason==="below"?copy.floor_below:result.reason==="refused"?copy.floor_refused:null;
     t.lines.push(floor?{who:"merc",text:lieutenantFill(floor,m,{salaire:fmt(result.floor)})}:{who:"note",text:result.reason||""});
   }else if(result.outcome==="counter"){
     t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(copy.counter,seed),m,{salaire:fmt(result.counter)})});
+  }else if(result.outcome==="accepted"&&t.post){
+    postTalkAccepted(t,m,result,seed);
   }else if(result.outcome==="accepted"){
     t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(copy.accepted,seed),m)},
       {who:"note",text:lieutenantFill(copy.outcome_accepted,m,{salaire:fmt(result.salary),affinite:fmt(result.affinityDelta)})});
     t.mode="ended";
     tavernLog(lieutenantFill(copy.outcome_accepted,m,{salaire:fmt(result.salary),affinite:fmt(result.affinityDelta)}),"gear");
   }else if(result.outcome==="refused"){
-    t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(copy.refused,seed),m)},
-      {who:"note",text:lieutenantFill(copy.outcome_refused,m,{affinite:"−"+fmt(Math.abs(result.affinityDelta))})});
+    const issue=lieutenantFill(copy.outcome_refused,m,{affinite:"−"+fmt(Math.abs(result.affinityDelta)),
+      poste:t.post?MercenairesCampPosts.postName(t.post,m,"ligne"):""});
+    t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(copy.refused,seed),m)},{who:"note",text:issue});
     t.mode="ended";
-    tavernLog(lieutenantFill(copy.outcome_refused,m,{affinite:"−"+fmt(Math.abs(result.affinityDelta))}),"bad");
+    tavernLog(issue,"bad");
   }
   saveGame();
   renderGame();
   renderLieutenantTalk();
+}
+// Un poste accepté (officer-pay.js) : sa réponse et l'issue, tirées des textes du poste, puis son nouveau salaire.
+function postTalkAccepted(t,m,result,seed){
+  const offer=officerPostCopy(t.post).offer||{},pay=postTalkCopy(t),appointed=result.appointed||{};
+  // Cruxor, l'ancien intendant non combattant, reste comme mercenaire (campaign.js, enlistOldSteward).
+  if(appointed.oldRetired&&typeof campaignRules==="function") campaignRules().enlistOldSteward?.(game.campaign);
+  const issue=lieutenantFill(offer.outcome_accepted,m,{affinite:postAffinityText(appointed.affinityDelta)});
+  t.lines.push({who:"merc",text:lieutenantFill(variantPhrase(offer.accepted||[],seed),m)},{who:"note",text:issue},
+    {who:"note",text:lieutenantFill(pay.salary_note,m,{salaire:fmt(result.salary)})});
+  t.mode="ended";
+  tavernLog(issue,"gear");
 }
 function lieutenantTalkChoice(key){
   const t=game.lieutenantTalk,m=lieutenantTalkMember();
@@ -185,7 +249,8 @@ function lieutenantTalkChoice(key){
   }
   if(key==="back"){ t.mode="choices"; renderLieutenantTalk(); return; }
   if(key==="negotiate"){ t.mode="negotiate"; renderLieutenantTalk(); ($("lieutenant-offer-salary")||$("sheet-offer-montant"))?.focus(); return; }
-  if(key==="accept"&&m?.lieutenantTalk) lieutenantOffer(m.lieutenantTalk.salary);
+  const n=postTalkState(t,m);
+  if(key==="accept"&&n) lieutenantOffer(n.salary);
 }
 
 // Parler au lieutenant (étape 3) : « rends quelqu'un un peu plus courageux / respectueux », puis qui ; une demande par
@@ -205,6 +270,7 @@ function renderLieutenantSpeak(){
   const talk=lieutenantCopy().talk||{},rules=lieutenantRules(),first=MercenairesRecruitDialogue.firstName(m);
   $("lieutenant-talk-portrait").innerHTML=renderAvatar(m,{variant:"talk",kind:"portrait"});
   $("lieutenant-talk-name").textContent=m.name;
+  $("lieutenant-talk-origin").textContent=MercenairesCampPosts.postName("lieutenant",m,"nom");
   const log=$("lieutenant-talk-log");
   log.innerHTML=t.lines.map(line=>line.who==="note"
     ?`<p class="talk-note">${esc(line.text)}</p>`

@@ -26,7 +26,7 @@ const files={
   baseArmors:"base-armors.json",itemTiers:"item-tiers.json",equipmentSlots:"equipment-slots.json",
   startingEquipmentGeneration:"starting-equipment-generation.json",binaryAptitudeGrants:"binary-aptitude-grants.json",
   alignmentGeneration:"alignment-generation.json",spells:"spells.json",belts:"belts.json",amulets:"amulets.json",
-  summonArchetypes:"summon-archetypes.json"
+  summonArchetypes:"summon-archetypes.json",poisons:"poisons.json"
 };
 const reference=Object.fromEntries(Object.entries(files).map(([key,file])=>[key,read(file)]));
 // Tirages : la file d'abord (tirages imposés), sinon une suite fixe.
@@ -193,11 +193,11 @@ foe.character.undead=false;
 api.resetMissionActivation(u);
 api.setMissionMode("spell:purge");
 assert.equal(api.targetableMissionCells().size,0);
-ally.poisoned=true;
+ally.poisoned={paralysing:{tier:1,loss:30,venom:5,turns:3},weakening:{tier:2,loss:50,venom:8,turns:2}};
 assert.ok(api.targetableMissionCells().has(api.missionKey(ally.q,ally.r)));
 queue.push(0);
 api.handleMissionHexClick(ally.q,ally.r);
-assert.equal(ally.poisoned,false);
+assert.equal(ally.poisoned,null,"Purge : toutes les couleurs partent");
 
 // Échec critique : le lanceur perd le soin minimum.
 api.resetMissionActivation(u);
@@ -673,20 +673,26 @@ api.handleMissionHexClick(wet.q,wet.r);
 assert.ok(wet.hp<venomHp);
 assert.equal(u.quickAvailable,false);
 assert.ok(logged(/crache du venin sur .* touché .* PV de poison/));
-assert.equal(wet.poisoned.turns,3);
-assert.ok(logged(/est empoisonnée? pour 3 tours/));
-// Poison : au début de l'activation, jet de résistance raté → dégâts légers ; réussi → l'effet est annulé.
+// Le crachat qui blesse empoisonne (Idan, 2027-01-01) : la couleur de l'IA (ici), au palier du montant tiré ; dit au
+// joueur avec sa perte réelle, jamais son tier.
+const spat=engine.poisonColorFor(wet),spatRow=engine.poisonRules.row(spat);
+assert.deepEqual(Object.keys(wet.poisoned),[spat]);
+assert.equal(wet.poisoned[spat].turns,3);
+assert.ok(logged(new RegExp("est empoisonnée? \\("+spatRow.nom.toLowerCase()+"\\) : −\\d+ % d.*, 3 tours\\.")));
+// Au début de chacune de ses activations, le venin : PV max × venin × (1 − protection) ; 3 activations, puis il part.
 venomHp=wet.hp;
-queue.push(0.99);
+const venomHit=engine.poisonRules.venomDamage(wet.poisoned[spat].venom,engine.maxHp(wet),engine.poisonProtection(wet));
 api.resetMissionActivation(wet);
-assert.equal(wet.hp,venomHp-engine.elementalDamage(wet,"poison",wet.poisoned.amount).damage,"la résistance au poison : la moitié en PV, puis le %");
-assert.equal(wet.poisoned.turns,2);
-assert.ok(logged(/souffre du poison \(résistance .* jet 100\) : −\d+ PV/));
+assert.equal(wet.hp,venomHp-venomHit);
+assert.equal(wet.poisoned[spat].turns,2);
+assert.ok(logged(/souffre du venin : −\d+ PV \(protection \d+(,\d+)? %\)\./));
 assert.ok(wet.progress.wounds["Résistance au poison"]>=1,"la Résistance au poison progresse");
-queue.push(0);
 api.resetMissionActivation(wet);
-assert.equal(wet.poisoned,false);
-assert.ok(logged(/résiste au poison .* l’effet est annulé/));
+api.resetMissionActivation(wet);
+assert.equal(wet.poisoned[spat].turns,0);
+api.resetMissionActivation(wet);
+assert.equal(wet.poisoned,null);
+assert.ok(logged(new RegExp("Le "+spatRow.nom.toLowerCase()+" quitte ")));
 // Le venin tombe au début de l'activation suivante ; Purge retire le poison d'un allié.
 api.resetMissionActivation(u);
 assert.equal(u.venom,null);
@@ -714,12 +720,12 @@ assert.equal(ally.quickAvailable,false,"l'IA crache par son action rapide");
 assert.ok(wet.hp<venomHp&&wet.poisoned,"et touche");
 ally.character.spells=allySpells;ally.venom=null;
 reset();
-ally.poisoned={turns:3,amount:5};
+ally.poisoned={mana_drain:{tier:1,loss:30,venom:5,turns:3}};
 api.setMissionMode("spell:purge");
 assert.ok(api.targetableMissionCells().has(api.missionKey(ally.q,ally.r)));
 queue.push(0);
 api.handleMissionHexClick(ally.q,ally.r);
-assert.equal(ally.poisoned,false);
+assert.equal(ally.poisoned,null);
 // Les quatre sorts de Transmutation validés par Idan le 2026-10-31. Maîtrise 60,5 : +32 %, 1 tour.
 for(const x of [u,ally]){ x.alive=true;x.statBuffs=null;x.elementalBonus=null;x.hp=x.pvMax; }
 ally.q=u.q+1;ally.r=u.r;
@@ -1254,11 +1260,15 @@ strike={ok:true,wound:true,mode:"melee",damage:40,targetHp:10};
 api.onMissionAttack(u,wet,{},strike);
 assert.deepEqual(strike.drain,{amount:20,healed:0});
 u.withered=null;u.lifeDrain=null;u.hp=u.pvMax;
-// Sarbacane (Idan, 2026-10-29) : la fléchette qui blesse empoisonne la cible, par le même crochet du moteur.
-const dart={ok:true,wound:true,mode:"ranged",damage:12,targetHp:50,poison:{turns:3,amount:10}};
+// Sarbacane (Idan, 2027-01-01) : chaque poison du coup qui blesse se pose sur la cible, par le même crochet du moteur ;
+// deux couleurs (la fléchette et l'arme enduite) s'ajoutent.
+wet.alive=true;wet.hp=wet.pvMax;wet.poisoned=null;
+const dart={ok:true,wound:true,mode:"ranged",damage:12,targetHp:50,poisons:[engine.poisonRules.ofTier("paralysing",2),
+  engine.poisonRules.ofTier("weakening",1)]};
 api.onMissionAttack(u,wet,{},dart);
-assert.deepEqual([wet.poisoned.turns,wet.poisoned.amount,wet.poisoned.sourceId,dart.poisonApplied],[3,10,u.id,true]);
-wet.poisoned=false;
+assert.deepEqual([wet.poisoned.paralysing,wet.poisoned.weakening.source,dart.poisonApplied],
+  [{tier:2,loss:50,venom:8,turns:3,source:u.id},u.id,["paralysing","weakening"]]);
+wet.poisoned=null;
 // Invocation de spectre : une case libre voisine ; il joue au tour suivant.
 reset();
 api.setMissionMode("spell:summon_specter");
@@ -1557,8 +1567,8 @@ assert.ok(m.players.filter(x=>x.summon).every(x=>!x.alive),"le corbeau, l'ours e
 // Mort du poison au début de son activation : on passe au suivant.
 m=newMission();
 const doomed=m.playerOrder.find(p=>p!==m.activeUnit);
-doomed.poisoned={turns:3,amount:99999};
-queue.push(0.99);
+doomed.poisoned={weakening:{tier:4,loss:100,venom:15,turns:3}};
+doomed.hp=1;
 api.endMissionActivation();
 assert.equal(doomed.alive,false);
 assert.notEqual(m.activeUnit,doomed);

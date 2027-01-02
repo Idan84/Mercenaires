@@ -412,9 +412,10 @@
         "degats_pv_base": "1D6",
         "puissance_perforante": 30,
         "empoisonne": true,
+        "poison": "paralysing",
         "immobilise": 1
       },
-      "description": "Invocation d'araignées géantes (Idan, 2026-10-31 : « morsure empoisonnée, toile qui immobilise 1 tour » ; chiffres de JC3) : 5 cases, 120 PV, Morsure venimeuse 1D6 (≈ 32) : si elle blesse, poison 10 PV par tour pendant 3 tours ; si elle touche, la toile empêche la cible de se déplacer à sa prochaine activation. Discrétion 60."
+      "description": "Invocation d'araignées géantes (Idan, 2026-10-31 : « morsure empoisonnée, toile qui immobilise 1 tour » ; chiffres de JC3) : 5 cases, 120 PV, Morsure venimeuse 1D6 (≈ 32) : si elle blesse, poison paralysant (jaune ; Idan, 2027-01-01 : les valeurs T1 × le facteur de l'invocateur, plafonnées aux valeurs T4) ; si elle touche, la toile empêche la cible de se déplacer à sa prochaine activation. Discrétion 60."
     }
   ],
   "row_count": 8

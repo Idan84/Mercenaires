@@ -68,6 +68,9 @@ $$
 - **Part de l'armure** : 1 ; 0 après un critique au Toucher ; 0,5 dans le dos (« On peut laisser 50 % des valeurs de
   l'armure au jet de dégâts ? »). Un malus d'armure (les plates en foudre) compte toujours en entier.
 - **Bonus** : les sorts en cours (Armure de feu, Armure de froid).
+- **Plancher d'une potion** (Idan, 2027-01-01 : « Ça monte jusqu'à 25 / 50 / 75 / 100. C'est à dire, peu importe
+  l'armure qu'il a déjà de base ») : une potion de résistance ou de Peau de pierre (doc 05) fait monter R **au moins** à
+  sa valeur, sans s'y ajouter : R = max(R, plancher). 100 : immunité. Une résistance déjà plus haute ne change pas.
 
 ## Les dégâts qui passent
 

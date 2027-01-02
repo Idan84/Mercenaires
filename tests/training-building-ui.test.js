@@ -75,8 +75,10 @@ assert.match(html,/<div class="plans-veil" data-training-plans-close aria-hidden
 assert.match(html,/<h2 id="plans-title">Construction des salles<\/h2>/);
 assert.deepEqual([...html.matchAll(/<strong>([^<]+)<\/strong>/g)].map(m=>m[1]),
   ["La Longue Piste","La Course au Cochon","La Quintaine","Le Réfectoire du Doctore"],"les salles à bâtir, pas La Meule");
-assert.match(html,/<article class="plan"><span class="image-attente plan-vignette" aria-hidden="true"><\/span><div><strong>La Quintaine<\/strong><small>Esquive<\/small><div class="price">/,
-  "la case d'attente en attendant l'image");
+// Sa vignette : la salle à son dernier niveau (Idan, 2027-01-01 : « Les miniatures des salles derniers niveaux partout
+// ou on peut construire ou ameillorer » ; camp-buildings.json, image_construction).
+assert.match(html,/<article class="plan"><img class="plan-vignette" src="assets\/ludus\/salles\/dodge-10\.webp" alt="" loading="lazy"><div><strong>La Quintaine<\/strong><small>Esquive<\/small><div class="price">/,
+  "la vignette du dernier niveau");
 assert.match(html,/data-camp-build="ludus_dodge" aria-label="Construire · La Quintaine">Construire<\/button>/);
 assert.match(html,/class="build-slaves[\s\S]*?Coût en or \+50 % · Durée divisée par deux/,"les esclaves en pied");
 click("[data-training-plans-close]");
@@ -91,7 +93,7 @@ run("renderBuildingPage()");
 assert.match(box.innerHTML,/<b>Chantier en cours<\/b><small>La Course au Cochon<\/small>/);
 click("[data-training-plans]");
 html=box.innerHTML;
-assert.match(html,/<article class="plan working"><span class="image-attente plan-vignette" aria-hidden="true"><\/span><div><strong>La Course au Cochon<\/strong><small>Vitesse<\/small>[\s\S]*?Fin des travaux au jour 4[\s\S]*?<em>En chantier<\/em>/);
+assert.match(html,/<article class="plan working"><img class="plan-vignette" src="assets\/ludus\/salles\/speed-10\.webp" alt="" loading="lazy"><div><strong>La Course au Cochon<\/strong><small>Vitesse<\/small>[\s\S]*?Fin des travaux au jour 4[\s\S]*?<em>En chantier<\/em>/);
 assert.match(html,/data-camp-build="ludus_dodge" aria-label="Construire · La Quintaine" disabled>Construire<\/button>/,"elle attend");
 assert.match(html,/<footer><em>La Course au Cochon en chantier · fin des travaux au jour 4<\/em><\/footer>/);
 assert.doesNotMatch(html.slice(html.indexOf('<section class="dorm-sheet plans"')),/build-slaves/,"rien à lancer : pas d'esclaves");
@@ -229,11 +231,10 @@ assert.match(box.innerHTML,/<p class="titre-carte" tabindex="-1">Ludus<\/p>/);
 // Les autres bâtiments qui n'ont que des salles (Idan, 2026-12-26 : « On étend le gabarit du Ludus aux autres
 // bâtiments ») ; ceux qui ont une fonction en plus gardent leur page pour l'instant.
 // Puis l'Académie, le Labo, la Grange, le Palais et le Cachot (Idan, 2026-12-26) ; puis la Cabane et la Guilde, au Village
-// (Idan, 2026-12-30), et ses six ateliers de métier (page atelier_metier) ; pas l'Enchanteur, qui n'en a pas.
+// (Idan, 2026-12-30), et ses sept ateliers de métier (page atelier_metier), l'Enchanteur compris (Idan, 2027-01-01).
 for(const code of ["ludus","blade_circle","watchtower","terror_cave","survival_academy","alchemy_lab","trainer_barn","pleasure_palace","dungeon",
-  "lumber_camp","miners_guild","cabinetmaker","blacksmith","pyrotechnist","tailor","jeweler","tanner"])
+  "lumber_camp","miners_guild","cabinetmaker","blacksmith","pyrotechnist","tailor","enchanter","jeweler","tanner"])
   assert.equal(run(`trainingBuildingUi.handles("${code}")`),true,code);
-assert.equal(run('trainingBuildingUi.handles("enchanter")'),false,"enchanter");
 // Le Cercle : la carte du Maître des lames ; rien sous le niveau ; sa phrase « Améliorer » (Idan, 2026-12-30 : « Permet
 // d'avoir plus de contrat »).
 levels.blade_circle=2;effects={bodyguardPay:.1};
@@ -291,7 +292,9 @@ assert.match(html,/<b>Améliorer la Caverne<\/b>/);
 // vignette est au tableau du Village ; rien au niveau 0. Ni tableau de salles, ni « Construire une salle », ni « À
 // l'entraînement » : leurs ouvriers.
 const campRows=JSON.parse(fs.readFileSync(path.join(web,"..","data","reference","camp-buildings.json"),"utf8")).rows;
-for(const code of ["lumber_camp","miners_guild","cabinetmaker","blacksmith","tailor","tanner","jeweler","pyrotechnist"]){
+// Le Labo d'alchimie V2 et la boutique de l'Enchanteur (Chatty, Idan84/Mercenaires#1173 et #1174), de même.
+for(const code of ["lumber_camp","miners_guild","cabinetmaker","blacksmith","tailor","tanner","jeweler","pyrotechnist","alchemy_lab",
+  "enchanter"]){
   assert.equal(run(`parcheminUi.levelArt("${code}",0,"fonds")`),null);
   for(let n=1;n<=10;n++){
     levels[code]=n;

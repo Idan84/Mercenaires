@@ -11,13 +11,11 @@ const dormitory=require("../data/reference/dormitory-quality.json").rows;
 assert.equal(data.row_count,data.rows.length);
 assert.deepEqual(data.columns.map(c=>c.key),["code","niveau","titre"]);
 for(const r of data.rows) assert.deepEqual(Object.keys(r),["code","niveau","titre"]);
-// Un titre par niveau de chaque lieu améliorable (la Cave de la Taverne, à niveau unique, n'en a pas).
-// Les salles dont les titres restent à écrire (Idan, 2026-12-26 : les nouvelles salles de la Grange) : le sous-titre
-// garde le texte d'attente. Les ateliers de métier aussi, à 10 niveaux depuis le 2026-12-30.
-const A_VENIR=new Set(["trainer_aviary","trainer_lair","trainer_web","trainer_cattery","trainer_pit",
-  "blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"]);
-for(const code of A_VENIR) assert.ok(buildings.some(b=>b.code===code),code+" : une salle du camp");
-const expected=buildings.filter(b=>b.niveaux>1&&!A_VENIR.has(b.code)).flatMap(b=>Array.from({length:b.niveaux},(_,i)=>b.code+":"+(i+1))).sort();
+// Un titre par niveau de chaque lieu améliorable (la Cave de la Taverne, à niveau unique, n'en a pas). Un lieu dont les
+// titres sont attendus garde le texte d'attente (WAITING) ; l'Enchanteur a les siens (Chatty, Idan84/Mercenaires#1174).
+const WAITING=[];
+for(const code of WAITING) assert.ok(!data.rows.some(r=>r.code===code),code+" : ses titres sont arrivés, le retirer de l'attente");
+const expected=buildings.filter(b=>b.niveaux>1&&!WAITING.includes(b.code)).flatMap(b=>Array.from({length:b.niveaux},(_,i)=>b.code+":"+(i+1))).sort();
 assert.deepEqual(data.rows.map(r=>r.code+":"+r.niveau).sort(),expected,"un titre par niveau, ni plus ni moins");
 // Sans doublon, même sans accents, casse ni ponctuation ; aucun pris au Dortoir.
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -34,8 +32,11 @@ for(const r of data.rows){
 const js=fs.readFileSync(path.join(ROOT,"prototype-web","camp-buildings-ui.js"),"utf8");
 const game={referenceData:{campBuildingLevelTitles:data}};
 const ui=new Function("game","fmt","esc","campaignRules",js+"\nreturn {campLevelTitle};")(game,String,String,()=>({}));
+for(const r of data.rows) assert.equal(ui.campLevelTitle(r.code,r.niveau),r.titre,r.code+" "+r.niveau);
 assert.equal(ui.campLevelTitle("ludus",1),"Terrain vague");
 assert.equal(ui.campLevelTitle("ludus",10),"Le Berceau des légendes");
 assert.equal(ui.campLevelTitle("survival_stealth",4),"Chambre 404");
 assert.equal(ui.campLevelTitle("cellar",1),"Titre de niveau non-rédigé","un niveau sans titre : le texte d'attente");
-console.log("Titres de niveau du camp : 495 titres, un par niveau, sans doublon, branchés sur le sous-titre OK");
+// Le niveau 3 de l'Enchanteur, raccourci (Idan, 2027-01-01 : « En quatre exemplaires »).
+assert.equal(ui.campLevelTitle("enchanter",3),"En quatre exemplaires");
+console.log("Titres de niveau du camp : "+data.rows.length+" titres, un par niveau, sans doublon, branchés sur le sous-titre OK");

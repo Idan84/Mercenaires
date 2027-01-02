@@ -121,7 +121,7 @@ assert.match(box.innerHTML,/class="cd-parler" data-character-talk="42"/);
 assert.match(box.innerHTML,/data-camp-build="dispensary" disabled/);
 assert.match(box.innerHTML,/dorm-cost is-short/);
 assert.doesNotMatch(box.innerHTML,/pas assez d’or/);
-assert.ok(box.innerHTML.includes("upgrade-dispensary.webp"));
+assert.match(box.innerHTML,/<img class="dorm-vignette" src="assets\/dispensary\/level-5\.webp"/,"la vignette du dernier niveau (Idan, 2027-01-01)");
 // Sous « Améliorer », ce que le niveau suivant apporte (camp-buildings.json), pas « Niveau N » (Idan, 2026-12-26).
 assert.match(box.innerHTML,/<b>Améliorer le dispensaire<\/b><small>Blessures plus courtes<\/small>/);
 console.log("Dispensaire : cinq fonds, mercenaires présents (blessés), pagination et nominations OK");
@@ -165,7 +165,7 @@ for(let i=1;i<=5;i++){
     levels[sauna]=j;
     company.gold=j>=i?0:50000;
     fill(0);
-    assert.ok(box.innerHTML.includes("upgrade-baths.webp"));
+    assert.match(box.innerHTML,/<img class="dorm-vignette" src="assets\/baths\/baths-5\.webp"/,"la vignette du dernier niveau");
     if(i<5) assert.match(box.innerHTML,/<small>Moins de fatigue, plus de mana<\/small>/,"Bains "+i+" : ce que le niveau apporte");
     assert.ok(box.innerHTML.includes("baths-"+i+".webp"));
     assert.equal(box.innerHTML.includes('data-disp="sauna"'),j>0);
@@ -179,7 +179,7 @@ for(let i=1;i<=5;i++){
     click({disp:"sauna"});
     assert.match(box.innerHTML,/is-entering/);
     assert.match(box.innerHTML,new RegExp("sauna-"+j+"[.]webp"));
-    assert.ok(box.innerHTML.includes("upgrade-baths_sauna.webp"));
+    assert.match(box.innerHTML,/<img class="dorm-vignette" src="assets\/baths\/sauna-5\.webp"/,"la vignette du dernier niveau");
     if(j>=i&&j<5){
       assert.ok(box.innerHTML.includes("Bains chauds : niveau "+(j+1)+" requis"),"la condition, la même partout");
       assert.match(box.innerHTML,/dorm-cost is-short/);
@@ -235,7 +235,7 @@ assert.match(sheet(),/<b>\+7 XP par jour<\/b>/);
 // L'affectation (Idan, 2026-12-30 : « on change le bouton pour les affecter et on peut les retirer ») : une croix sur chaque
 // élève ; « Affecter » en bas du parchemin, grisé quand la salle est pleine.
 assert.match(sheet(),/<button type="button" class="presence-retirer" data-training-remove="1" aria-label="Retirer Merc 0 de l’entraînement">×<\/button>/);
-assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn captain-train" data-training-pick="baths_sauna" disabled data-bulle="Plus de place\.">Affecter<\/button><\/div>/);
+assert.match(sheet(),/<div class="presence-pied"><button type="button" class="cap-btn cap-btn--plein presence-affecter" data-training-pick="baths_sauna" disabled data-bulle="Plus de place\.">Affecter<\/button><\/div>/);
 assert.doesNotMatch(sheet(),/S’entraîner personnellement/);
 let removed;
 context.removeTrainingOrder=id=>{removed=id;};

@@ -347,7 +347,7 @@
           puissance_contondante_base:Number(a.puissance_contondante)||0,malus_vitesse_arme_base:0,bonus_charge_base:Number(a.bonus_charge)||1,
           contre_charge:false,portee_min_hex:1,portee_max_hex:1,
           // La piqûre du papillon vénéneux : elle empoisonne comme une sarbacane, sans dégâts (Idan, 2026-11-09).
-          ...(a.empoisonne?{empoisonne:true}:{}),...(a.sans_degats?{sans_degats:true}:{}),
+          ...(a.empoisonne?{empoisonne:true}:{}),...(a.poison?{poison:a.poison}:{}),...(a.sans_degats?{sans_degats:true}:{}),
           // Plusieurs coups (le cerbère, trois morsures ; Idan, 2026-11-09) : chacun son jet, comme le combat à deux armes.
           ...(Number(a.attaques)>1?{attaques:Number(a.attaques)}:{})}};
     }

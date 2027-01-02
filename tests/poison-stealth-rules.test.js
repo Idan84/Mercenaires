@@ -26,7 +26,8 @@ const ui=read("prototype-web/mission.js");
 assert.match(ui,/poison_arme"&&!game\.mission\.engine\.poisonableWeapon\(/,"le combat refuse d'enduire une arme qui ne porte pas le poison");
 
 // Le coup : l'arme enduite doit pouvoir porter le poison.
-assert.match(read("game-core/combat-engine.js"),/&&poisonableWeapon\(weaponTemplate\(activeWeaponItem\(attacker\)\)\);/,"une fiole sur un marteau n'empoisonne pas");
+assert.match(read("game-core/combat-engine.js"),/const held=activeWeaponItem\(attacker\);[\s\S]{0,200}&&poisonableWeapon\(weaponTemplate\(held\)\);/,
+  "une fiole sur un marteau n'empoisonne pas");
 
 // La Discrétion sous l'armure : les mêmes points que l'Esquive, × le malus du tier.
 const armors=Object.fromEntries(reference.baseArmors.rows.map(a=>[a.nom,a]));

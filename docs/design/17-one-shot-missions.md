@@ -10,8 +10,8 @@ shot**, des missions presque procédurales, l'objet de cette page.
 - **Escouade : jusqu'à 20 mercenaires**, au choix du joueur, qui doit avoir une idée de ce qu'il faut envoyer (§4).
 - **Difficulté relative à la compagnie** : la menace est fixe ; l'affichage est relatif à la compagnie au tableau, à
   l'escouade pendant sa composition. L'intendant affine la jauge de risque (§4).
-- **Échec : rien du tout, plus une perte de renommée.** La prime reste payée aux survivants sous contrat qui reviennent
-  (doc 10 §8), sauf aux fuyards (§8) : un échec coûte de l'or, c'est voulu. L'échec dépend du type de mission (§5).
+- **Échec : rien du tout, plus une perte de renommée.** Ni récompense, ni coffre, ni butin : la part du butin des
+  survivants (doc 09 §6) ne leur rapporte rien. L'échec dépend du type de mission (§5).
 - **Combat automatique** pour les gros affrontements (20 contre 30), modalités à voir. Déjà, le bouton **Combat
   automatique** fait jouer votre équipe avec l'IA des ennemis (doc 04, « IA commune ») jusqu'à la fin, en 100 tours au
   plus ; même bilan ; le capitaine se bat comme les autres. Un joueur fait toujours mieux.
@@ -21,8 +21,9 @@ shot**, des missions presque procédurales, l'objet de cette page.
   **ouvertes à tous** : d'autres compagnies peuvent les prendre chaque jour (un jour peut-être d'autres joueurs, en
   réseau). Une mission signée est réservée. Les rivales ne sont qu'un nom (« Les Loups de Vargh ont pris le contrat de
   Valombre. ») ; plus tard peut-être, une escarmouche contre une bande rivale qui a pris la même mission.
-- **Vocabulaire** : la **récompense du contrat** est l'or versé par le commanditaire à la compagnie ; la **prime de
-  mission**, ce que la compagnie verse à chaque mercenaire (doc 09).
+- **Vocabulaire** : la **récompense du contrat** est l'or versé par le commanditaire à la compagnie ; la **part du
+  butin**, le pourcentage de ce que rapporte la mission que la compagnie verse à chaque mercenaire (doc 09 §6 ; elle
+  remplace la prime de mission, Idan, 2027-01-01).
 - **Archétypes d'ennemis fixes**, pour que le joueur puisse bâtir une stratégie : beaucoup de lignes par faction
   (lanciers, frondeurs, archers, guerriers à l'épée et au bouclier, assassins à la dague…), chacune sur quatre niveaux
   (**Lancier novice, Lancier, Lancier vétéran, Lancier d'élite**).
@@ -94,7 +95,7 @@ On attaque un camp ennemi, tiré au hasard (§14). Les Reptiliens, aussi prévus
   −30 (points de mission, doc 09 §2) ; l'équipement de nos morts est perdu. Nos mercenaires restés à terre passent le
   jet de mort (doc 10 §3) avec une **probabilité doublée**, bornée à 90 % : on laisse sa chance à celui qui fait le
   mort et en profite pour s'échapper.
-- **Prime de mission** : ni pour un mort, ni pour un mercenaire sorti de la carte en fuite.
+- **Part du butin** : ni pour un mort, ni pour un mercenaire sorti de la carte en fuite.
 
 ## 9 — Ordres de mission validés (Idan, 2026-10-24)
 
@@ -206,8 +207,20 @@ Données : `data/reference/one-shot-missions.json`.
 
 - **Camp** : composé par les points de combat (§14, §16). Poids des lignes gobelines : Frondeurs 35, Lanciers 20,
   Archers, Guerriers et Assassins 15 chacun.
-- **Escouade** : 1 à 20 mercenaires ; l'écran de choix affiche le coût des primes si tous reviennent et les jours de
-  marche.
+- **Escouade** : 1 à 20 mercenaires ; l'écran de choix affiche les parts du butin de l'escouade (leur somme en %) et
+  les jours de marche.
+- **Chef de mission** (Idan, 2027-01-01 : « Donner un intéret supplementaires aux officiers (lieutenant et tous les
+  postes nommés) en obligeant un chef de mission, le capitaine ou un officier à minima ») : une mission du tableau ne
+  part pas sans **le capitaine ou un officier** dans l'escouade. Il suffit d'en avoir un ; rien à désigner.
+  - **Les officiers** : les lieutenants, l'intendant (Cruxor dès le jour 1, doc 11), le médecin, le directeur de
+    l'École et les maîtres (`roles.js`, `officerKeyOf`). Leur nombre grossira avec les chefs de bâtiment.
+  - **Pas pour** les chasses ni les gardes du corps (Idan : « Chasses et Garde du corps ne sont pas des missions pour
+    moi »).
+  - **Le revers** : un officier en mission garde son poste sans y travailler, et il peut mourir au combat.
+  - **L'écran d'escouade** (Idan : « on fait un filtre Officiers. On précise qu'il faut un officier pour partir en
+    mission sinon le bouton lancer la mission est grisé ») : l'onglet « Officiers » après « Tous » ; sans chef,
+    « Partir demain » est grisé, et la règle s'affiche sous le bouton et au survol.
+  - Code : `campaign.js` (`canLead`, `needsLeader`, `LEADER_REASON`), `mission.js` (`missionNeedsLeader`).
 - **Mission programmée** (Idan, 2026-10-30 : « on doit pouvoir encore leur parler et les équiper. C'est
   fondamental. ») : signée, l'escouade reste au camp jusqu'au lendemain matin ; on peut l'équiper et lui parler, elle
   recharge son mana la nuit, mais ne prend aucune autre mission et ne devient pas intendant. Jusqu'au départ, « Annuler
@@ -225,8 +238,8 @@ Données : `data/reference/one-shot-missions.json`.
 - **Victoire** : tous les ennemis à terre ou sortis de la carte ; le butin va au stock de l'Intendance.
   **Défaite** : §8.
 - **Retour** : les survivants rentrent en autant de jours (repos, doc 10 §9), avec la récompense, le coffre et le
-  butin ; leurs primes sont versées alors (pas aux fuyards). La renommée perdue sur un échec compte dès la fin du
-  combat.
+  butin ; leurs parts du butin sont versées alors (pas aux fuyards). La renommée perdue sur un échec compte dès la fin
+  du combat.
 - Tous les montants sont des valeurs de départ.
 
 ## 12 — Garde du corps (Idan, 2026-10-25)
@@ -262,8 +275,9 @@ Une mission sans combat pour gagner de l'or ; la contrepartie : on est privé de
 - **Au retour**, chacun tire son sort : **50 %** rentré ; **25 %** fatigué (« il a trop gardé le corps de charmantes
   demoiselles », 1D3 jours) ; **25 %** blessé (« bagarre dans une taverne », 1D3 jours). Le bulletin du matin le dit,
   une ligne par mercenaire avec le client (Idan, 2026-12-30 : pas de fenêtre à part) ; le journal de bord aussi.
-  Prime de mission ; **réputation** +5 (rentré ou fatigué), +2,5 (blessé) ; **renommée de la compagnie +3** (points de
-  mission, doc 09 §2).
+  **Pas de part du butin** (Idan, 2027-01-01 : « pas de prime pour les nouvelles garde du corps... ») : le paiement
+  reste à la compagnie ; **réputation** +5 (rentré ou fatigué), +2,5 (blessé) ; **renommée de la compagnie +3**
+  (points de mission, doc 09 §2).
 
 ## 13 — Tableau des missions (Idan, 2026-10-31)
 
@@ -298,7 +312,7 @@ Une mission sans combat pour gagner de l'or ; la contrepartie : on est privé de
   choisi quitte la galerie. **Des pages, jamais de défilement** (« le défilement ne fait pas très jeux », choix pour
   tout le jeu) : flèches de clic et molette. À droite, l'escouade (« 6 / 20 » ; une garde : toutes ses places) : ses
   portraits rétrécissent à chaque ajout pour tenir en entier (jusqu'à 4 colonnes et 5 rangées) ; dessous, les fatigués,
-  les primes au retour et « Partir demain » (« D'ici demain matin, le départ peut encore être annulé »).
+  les parts du butin et « Partir demain » (« D'ici demain matin, le départ peut encore être annulé »).
 
 ## 14 — Points de combat et camps par peuple (Idan, 2026-11-01)
 

@@ -16,7 +16,7 @@
       "source": "Le nom affiché ; {masculin|féminin}"
     }
   ],
-  "row_count": 14,
+  "row_count": 16,
   "rows": [
     {
       "cle": "officer",
@@ -54,6 +54,11 @@
       "nom": "{Homme de joie|Fille de joie}"
     },
     {
+      "cle": "alchemy",
+      "famille": "Travail",
+      "nom": "Alchimiste"
+    },
+    {
       "cle": "blacksmith",
       "famille": "Travail",
       "nom": "{Forgeron|Forgeronne}"
@@ -82,6 +87,11 @@
       "cle": "cabinetmaker",
       "famille": "Travail",
       "nom": "Ébéniste"
+    },
+    {
+      "cle": "enchanter",
+      "famille": "Travail",
+      "nom": "{Enchanteur|Enchanteresse}"
     },
     {
       "cle": "guard",

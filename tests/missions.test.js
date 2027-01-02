@@ -388,6 +388,18 @@ assert.ok(!offers().includes(first)&&offers().length===campaign.boardSize(game),
 // l'attend ; après le combat, elle rentre en autant de jours avec l'or, les objets et les primes.
 const signed=offers()[2],signedSlot=campaign.tavernSlots(game)[2];
 assert.deepEqual(campaign.departExpedition(game,[2,3],"inconnu"),{ok:false,reason:"Ce contrat n’est plus au tableau."});
+// Le chef de mission (Idan, 2027-01-01 : « en obligeant un chef de mission, le capitaine ou un officier à minima ») : sans
+// le capitaine ni un officier, la mission ne part pas ; une chasse ou une garde du corps, si (« ne sont pas des missions
+// pour moi »).
+assert.deepEqual(campaign.departExpedition(game,[2,3],signed.id),{ok:false,reason:campaign.LEADER_REASON});
+assert.equal(campaign.LEADER_REASON,"Il faut le capitaine ou un officier pour partir.");
+assert.deepEqual([campaign.needsLeader(signed),campaign.needsLeader({hunt:true}),campaign.needsLeader({kind:"bodyguard"})],[true,false,false]);
+assert.deepEqual([campaign.canLead(game,captain),campaign.canLead(game,game.company.roster.find(m=>m.id===2))],[true,false]);
+game.company.intendantId=2;
+assert.equal(campaign.canLead(game,game.company.roster.find(m=>m.id===2)),true,"l'intendant est un officier");
+game.company.intendantId=null;
+game.company.lieutenantIds=[2,3];
+assert.equal(campaign.canLead(game,game.company.roster.find(m=>m.id===3)),true,"un lieutenant mène la mission");
 const departure=campaign.departExpedition(game,[2,3],signed.id);
 assert.ok(departure.ok);
 const trip=departure.expedition;
@@ -412,12 +424,19 @@ assert.deepEqual(campaign.advanceTime(game,1)[0].expeditions.waiting,[trip],"le 
 assert.deepEqual([campaign.canAdvanceDay(game).ok,campaign.canAdvanceDay(game).expedition],[false,trip],"pas de jour suivant avant le combat");
 const won=rules.outcome(signed,{victory:true,deadEnemies:[{id:50,items:[{id:"g1",name:"Fronde",owner:50}]}],chestItems:[{id:"c2",name:"Bague du courage"}]});
 const goldBefore=game.company.gold,stockBefore=game.company.stock.length;
-campaign.completeExpeditionCombat(game,trip.id,{result:won,bonuses:[{id:2,bonus:100},{id:3,bonus:80}]});
+campaign.completeExpeditionCombat(game,trip.id,{result:won,shares:[{id:2,share:2},{id:3,share:1.5}]});
 assert.deepEqual([trip.status,trip.returnDay,game.company.gold,game.company.stock.length],["returning",game.day+signed.distance,goldBefore,stockBefore],"rien n'arrive avant le retour");
 assert.equal(campaign.canAdvanceDay(game).ok,true,"combat livré : les jours reprennent");
 const back=campaign.advanceTime(game,signed.distance).map(r=>r.expeditions.returned).flat();
 assert.equal(back.length,1);
-assert.deepEqual([back[0].gold,back[0].items,back[0].bonusPaid],[won.reward+won.chestGold,2,180]);
+assert.deepEqual([back[0].gold,back[0].items],[won.reward+won.chestGold,2]);
+// Les parts du butin (Idan, 2027-01-01) : sur la récompense, l'or du coffre et la valeur du butin, au retour.
+const {shareAmount}=require("../game-core/tavern.js");
+const {createItemValues}=require("../game-core/item-value.js");
+const lootValue=["g1","c2"].map(id=>game.company.stock.find(it=>it.id===id)).reduce((t,it)=>t+(Number(createItemValues({reference}).value(it))||0),0);
+assert.equal(back[0].gains,back[0].gold+lootValue,"la valeur du butin compte");
+assert.deepEqual(back[0].shares.map(l=>[l.mercenary.id,l.share,l.amount]),[[2,2,shareAmount(2,back[0].gains)],[3,1.5,shareAmount(1.5,back[0].gains)]]);
+assert.equal(back[0].sharePaid,shareAmount(2,back[0].gains)+shareAmount(1.5,back[0].gains));
 assert.equal(game.company.stock.length,stockBefore+2);
 assert.equal(campaign.expeditionOf(game,2),null,"de retour au camp");
 // Défaite : la renommée baisse tout de suite ; personne ne rentre, rien n'arrive.
@@ -433,16 +452,16 @@ const renown=campaign.companyRenown(game).total;
 game.company.missionRenown=-30;
 assert.equal(campaign.companyRenown(game).total,renown-30);
 assert.equal(campaign.companyRenown(game).parts.missions,-30);
-for(const m of squad) m.contract={...(m.contract||{}),missionBonus:100};
+for(const m of squad) m.contract={...(m.contract||{}),missionShare:2};
 const gold=game.company.gold;
 const report=campaign.applyMissionAftermath(game,{results:[
   {id:2,dead:false,wounded:false,fatigueDays:3,offMap:true},
   {id:1,dead:false,wounded:false,fatigueDays:3,offMap:false}],captainDead:false});
-assert.equal(report.bonusPaid,0,"le fuyard sorti de la carte ne touche pas sa prime ; le capitaine n'en a pas");
+assert.deepEqual(report.shares,[],"le fuyard sorti de la carte n'a pas de part ; le capitaine n'en a pas");
 assert.equal(game.company.gold,gold);
 squad[0].recovery=null;
-const deferred=campaign.applyMissionAftermath(game,{results:[{id:2,dead:false,wounded:false,fatigueDays:3,offMap:false}],captainDead:false},{deferBonuses:true});
-assert.deepEqual([deferred.bonusPaid,deferred.bonusesDue.map(b=>[b.id,b.bonus])],[0,[[2,100]]],"expédition : prime due au retour");
+const kept=campaign.applyMissionAftermath(game,{results:[{id:2,dead:false,wounded:false,fatigueDays:3,offMap:false}],captainDead:false});
+assert.deepEqual(kept.shares.map(b=>[b.id,b.share]),[[2,2]],"sa part, versée au retour");
 assert.equal(game.company.gold,gold);
 // Dortoir de qualité 10 (Idan, 2026-11-08) : plus de fatigue du tout au retour ; qualité 5 : 3 jours → 2.
 squad[0].recovery=null;
@@ -497,21 +516,14 @@ assert.match(missionUi,/rules\.chestPlan\(offer\)/);
 assert.match(missionUi,/plan\.tiers\.map\(tier=>game\.generator\.createChestItem\(captain,tier\)\)/);
 assert.match(missionUi,/plan\.manuals\.map\(code=>game\.generator\.createItemByName\("manual",code\)\)/);
 
-// Primes de mission divisées par deux (Idan, 2026-10-25) : une partie commencée avant voit ses contrats divisés une fois.
-const halved=campaign.createCampaign({captain,squad:[generator.createMercenary({id:70,captain})]});
-assert.equal(halved.company.missionBonusHalved,true,"partie neuve : déjà au nouveau barème");
-assert.equal(campaign.ensureHalvedMissionBonuses(halved),false);
-delete halved.company.missionBonusHalved;
-const veteran=halved.company.roster.find(m=>m.id===70);
-veteran.contract.missionBonus=151;
-assert.equal(campaign.ensureHalvedMissionBonuses(halved),true);
-assert.equal(veteran.contract.missionBonus,76);
-assert.equal(campaign.ensureHalvedMissionBonuses(halved),false,"une seule fois");
+// Plus de prime de mission (Idan, 2027-01-01 : la part du butin la remplace ; pas de reprise des anciennes parties).
+assert.equal(campaign.ensureHalvedMissionBonuses,undefined);
 
 // Annulation (Idan84/Mercenaires#508) : deux contrats signés le même jour ; annuler le second le remet dans sa case,
 // pas dans celle du premier.
 const twice=campaign.createCampaign({captain,squad:[80,81,82,83].map(id=>generator.createMercenary({id,captain}))});
 const [slotA,slotB]=campaign.tavernSlots(twice),offerA=slotA.offer,offerB=slotB.offer;
+twice.company.lieutenantIds=[80,82];
 const tripA=campaign.departExpedition(twice,[80,81],offerA.id),tripB=campaign.departExpedition(twice,[82,83],offerB.id);
 assert.ok(tripA.ok&&tripB.ok);
 assert.deepEqual([slotA.offer,slotB.offer],[null,null]);

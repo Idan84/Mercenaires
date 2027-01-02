@@ -15,8 +15,17 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Les potions et leurs tiers (potions.js).
+  const Potions=globalThis.MercenairesPotions||require("./potions.js");
   const rows=data=>Array.isArray(data)?data:(data?.rows||[]);
   const TIER_FALLBACK={1:0.6,2:3,3:12,4:62.5};
+  // Le plus haut tier connu : le dernier multiplicateur (economy.item_value.tier_<n>_multiplier). Le T5 viendra (Idan,
+  // 2026-12-31 : « Pense que le jeu aura de maniere certain des objets T5 ») : il suffira d'ajouter le sien.
+  function maxTier(reference){
+    let t=1;
+    while(Tables.constant(reference,`economy.item_value.tier_${t+1}_multiplier`,null)!=null) t++;
+    return t;
+  }
 
   function createItemValues({reference}={}){
     const byName=data=>new Map(rows(data).map(r=>[r.nom,r]));
@@ -25,8 +34,8 @@
     const statGear={boots:byName(reference?.boots),belt:byName(reference?.belts),amulet:byName(reference?.amulets),
       cape:byName(reference?.capes),gloves:byName(reference?.gloves),pants:byName(reference?.pants),ring:byName(reference?.rings),
       helmet:byName(reference?.helmets)};
-    // Potions et fioles (Idan, 2026-10-29) : sans tier, la valeur est leur prix de base.
-    const potions=byName(reference?.potions);
+    // Potions et fioles (Idan, 2027-01-01) : prix de base × multiplicateur du tier, comme tout objet.
+    const potions=Potions.createPotionRules({reference});
     // Manuels de sorts (Idan, 2026-10-31 ; spell-manuals.js) : la même valeur pour tous les sorts (economy.manual_value ;
     // Idan, 2026-11-01 : « Un sort, on le fixe à 3000 PO »), sans tier.
     const spells=rows(reference?.spells);
@@ -41,7 +50,7 @@
         const code=String(item.templateId||"").replace(/^armor:/,"");
         return armors.find(a=>a.code===code)||armors.find(a=>a.nom===item.name)||null;
       }
-      if(item?.itemType==="potion") return potions.get(item.name)||null;
+      if(item?.itemType==="potion") return potions.row(item);
       return statGear[item?.itemType]?.get(item?.name)||null;
     }
 
@@ -79,12 +88,21 @@
       if(item?.itemType==="mount") return mountValue(item);
       const base=basePrice(item);
       if(base===null) return null;
-      const tier=item?.itemType==="potion"?1:tierMultiplier(item.tier);
+      const potion=item?.itemType==="potion"?potions.row(item):null;
+      const tier=potion&&!potions.tiered(potion)?1:tierMultiplier(potion?potions.tierOf(item,potion):item.tier);
       return Math.round(base*tier*gemMultiplier(item));
     }
 
-    return {value,basePrice,tierMultiplier,gemMultiplier};
+    // Un tier au-dessus existe pour cet objet : un équipement à tier (ni potion ni manuel), au modèle connu, sous le plus
+    // haut tier (toutes les tables d'équipement ont leurs colonnes T1 à T4).
+    const TOP=maxTier(reference);
+    function hasTierAbove(item){
+      const tier=Number(item?.tier);
+      return tier>=1&&tier<TOP&&item.itemType!=="potion"&&item.itemType!=="manual"&&template(item)!==null;
+    }
+
+    return {value,basePrice,tierMultiplier,gemMultiplier,maxTier:()=>TOP,hasTierAbove};
   }
 
-  return {createItemValues};
+  return {createItemValues,maxTier};
 });

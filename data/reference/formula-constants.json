@@ -32,7 +32,7 @@
       "key": "version"
     }
   ],
-  "row_count": 560,
+  "row_count": 580,
   "rows": [
     {
       "nom": "Toucher CAC — maximum",
@@ -653,7 +653,7 @@
     {
       "nom": "Lieutenant — salaire demandé selon l’Intelligence",
       "code": "lieutenant.salary.intelligence_ratio",
-      "description": "Promu, il demande salaire × (1 + ratio × Intelligence / 100) : à 100 d’Intelligence, le double. La prime de mission ne bouge pas (Idan, 2026-10-25).",
+      "description": "Nommé officier (lieutenant, intendant, médecin, directeur, maître : Idan, 2027-01-01), il demande son salaire actuel × (1 + ratio × Intelligence / 100) : à 100 d’Intelligence, le double. Sa part du butin ne bouge pas (Idan, 2026-10-25).",
       "formule": "Lieutenant",
       "valeur": 1,
       "version": "V1"
@@ -669,7 +669,7 @@
     {
       "nom": "Lieutenant — affinité s’il refuse",
       "code": "lieutenant.affinity.refused",
-      "description": "Affinité acquise avec le capitaine quand il refuse, pour de bon, de devenir lieutenant (Idan, 2026-10-25).",
+      "description": "Affinité acquise avec le capitaine quand il refuse, pour de bon, un poste d’officier (lieutenant : Idan, 2026-10-25 ; tous les officiers : 2027-01-01).",
       "formule": "Lieutenant",
       "valeur": -10,
       "version": "V1"
@@ -763,11 +763,19 @@
       "version": "V1"
     },
     {
-      "nom": "Prime de mission — multiple du salaire",
-      "code": "tavern.mission_bonus.salary_multiplier",
-      "description": "Prime de mission demandée = multiple × salaire × facteur de Courage × facteur de prétentions (doc 09 §6). 3 au départ, divisé par deux par Idan le 2026-10-25 (« les temps sont durs »).",
-      "formule": "Prime de mission demandée",
-      "valeur": 1.5,
+      "nom": "Part du butin — étoiles par %",
+      "code": "tavern.mission_share.stars_divisor",
+      "description": "Part du butin demandée = étoiles ÷ cette valeur % × facteur de Courage × facteur de prétentions, au 0,1 % près, au moins 0,1 % (doc 09 §6 ; Idan, 2027-01-01 : « formule variable mais qui tourne autour de nombre d'étoiles /3 % »). Elle remplace la prime de mission.",
+      "formule": "Part du butin demandée",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Négociation — compensation salaire / part",
+      "code": "tavern.negotiation.component_ratio_max",
+      "description": "Dans une offre, le salaire et la part pèsent 65 % et 35 % ; chacun compte au plus ce multiple de ce qu’il demande, l’excédent compensant l’autre (Idan, 2027-01-01 : « Augmenter le montant de la prime permet de faire baisser le salaire quotidien dans la nego et reciproquement »). Valeur de JC.",
+      "formule": "Taverne — recrutement V1",
+      "valeur": 2,
       "version": "V1"
     },
     {
@@ -1909,7 +1917,7 @@
     {
       "nom": "Stock de départ — fioles, nombre de dés",
       "code": "company.starting_stock.potion_dice_count",
-      "description": "La compagnie démarre avec (nombre de dés)D(faces) fioles de chaque sorte (potion de soins, potion de mana, fiole de poison) : 1D6, comme les autres objets (Idan, 2026-10-29).",
+      "description": "La compagnie démarre avec (nombre de dés)D(faces) fioles de chaque sorte (les douze potions, au tier de la réputation du capitaine, et la fiole de poison ; doc 05) : 1D6, comme les autres objets (Idan, 2026-10-29).",
       "formule": "Stock d’armes de départ",
       "valeur": 1,
       "version": "V1"
@@ -1984,6 +1992,22 @@
       "description": "Évaluer un candidat : erreur maximale = cette valeur × (1 − Intendance/100), comme au doc 14 §7.",
       "formule": "Intendant",
       "valeur": 0.2,
+      "version": "V1"
+    },
+    {
+      "nom": "Intendant — détection des objets",
+      "code": "steward.detection.divisor",
+      "description": "Au retour d’une mission, chaque objet du coffre a Intendance ÷ cette valeur % de chance de gagner un tier, s’il en existe un au-dessus (Idan, 2027-01-01).",
+      "formule": "Intendant",
+      "valeur": 10,
+      "version": "V1"
+    },
+    {
+      "nom": "Intendant — XP d’Intendance par jour",
+      "code": "steward.xp.per_day",
+      "description": "Chaque matin, l’intendant gagne cette XP d’Intendance (Idan, 2027-01-01 : « Il gagne 5xp d'intendance par jour »).",
+      "formule": "Intendant",
+      "valeur": 5,
       "version": "V1"
     },
     {
@@ -2425,6 +2449,94 @@
       "formule": "Poison",
       "valeur": 95,
       "version": "V1"
+    },
+    {
+      "nom": "Poison — venin T1",
+      "code": "combat.poison.venom_tier_1",
+      "description": "Le venin d’un poison de tier 1 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 5,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — venin T2",
+      "code": "combat.poison.venom_tier_2",
+      "description": "Le venin d’un poison de tier 2 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 8,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — venin T3",
+      "code": "combat.poison.venom_tier_3",
+      "description": "Le venin d’un poison de tier 3 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 12,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — venin T4",
+      "code": "combat.poison.venom_tier_4",
+      "description": "Le venin d’un poison de tier 4 (Idan, 2027-01-01 : « Un seul venin. On baisse un peu les PV à 5 - 8 - 12 -15 ») : ce pourcentage des PV max perdu au début de chaque activation de l’empoisonné, × (1 − protection). Un seul venin à la fois : celui de la plus forte couleur encore active (doc 12).",
+      "formule": "Poison",
+      "valeur": 15,
+      "version": "V2"
+    },
+    {
+      "nom": "Poison — protection minimale",
+      "code": "combat.poison.protection_min",
+      "description": "La protection contre le poison (Constitution / 2 + Résistance au poison, équipement compris) ne descend pas sous ce pourcentage : l’effet réel d’un poison est son effet × (1 − protection) (Idan, 2027-01-01 : « je voudrais non pas une résistance, mais un affaiblissement de l’empoisonnement » ; tableau : 0 à 95 %).",
+      "formule": "Poison",
+      "valeur": 0,
+      "version": "V2"
+    },
+    {
+      "nom": "Crachat de venin — palier T2",
+      "code": "combat.poison.spit_tier_2_min",
+      "description": "Le Crachat de venin empoisonne au tier 2 quand son palier (15 × 1D4 × facteur du mage) atteint cette valeur (Idan, 2027-01-01 : « On fait 4 paliers » ; moins de 30 : T1, 30 à 59 : T2, 60 à 99 : T3, 100 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 30,
+      "version": "V2"
+    },
+    {
+      "nom": "Crachat de venin — palier T3",
+      "code": "combat.poison.spit_tier_3_min",
+      "description": "Le Crachat de venin empoisonne au tier 3 quand son palier (15 × 1D4 × facteur du mage) atteint cette valeur (Idan, 2027-01-01 : « On fait 4 paliers » ; moins de 30 : T1, 30 à 59 : T2, 60 à 99 : T3, 100 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 60,
+      "version": "V2"
+    },
+    {
+      "nom": "Crachat de venin — palier T4",
+      "code": "combat.poison.spit_tier_4_min",
+      "description": "Le Crachat de venin empoisonne au tier 4 quand son palier (15 × 1D4 × facteur du mage) atteint cette valeur (Idan, 2027-01-01 : « On fait 4 paliers » ; moins de 30 : T1, 30 à 59 : T2, 60 à 99 : T3, 100 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 100,
+      "version": "V2"
+    },
+    {
+      "nom": "Papillon vénéneux — palier T2",
+      "code": "combat.poison.butterfly_tier_2_min",
+      "description": "Le Papillon vénéneux empoisonne au tier 2 quand la valeur Papillons de son maître (avec Compagnon animal) atteint cette valeur (Idan, 2027-01-01 ; moins de 80 : T1, 80 à 119 : T2, 120 à 159 : T3, 160 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 80,
+      "version": "V2"
+    },
+    {
+      "nom": "Papillon vénéneux — palier T3",
+      "code": "combat.poison.butterfly_tier_3_min",
+      "description": "Le Papillon vénéneux empoisonne au tier 3 quand la valeur Papillons de son maître (avec Compagnon animal) atteint cette valeur (Idan, 2027-01-01 ; moins de 80 : T1, 80 à 119 : T2, 120 à 159 : T3, 160 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 120,
+      "version": "V2"
+    },
+    {
+      "nom": "Papillon vénéneux — palier T4",
+      "code": "combat.poison.butterfly_tier_4_min",
+      "description": "Le Papillon vénéneux empoisonne au tier 4 quand la valeur Papillons de son maître (avec Compagnon animal) atteint cette valeur (Idan, 2027-01-01 ; moins de 80 : T1, 80 à 119 : T2, 120 à 159 : T3, 160 et plus : T4).",
+      "formule": "Poison",
+      "valeur": 160,
+      "version": "V2"
     },
     {
       "nom": "Charge — chute par pas lent",
@@ -3043,22 +3155,6 @@
       "version": "V1"
     },
     {
-      "nom": "Apprendre l’empoisonnement — poids de la Résistance au poison",
-      "code": "poison_study.daily.resistance_weight",
-      "description": "Apprendre l’Empoisonnement des armes au Labo d’alchimie (Idan, 2026-11-03 : « Ça doit dépendre d’intelligence, de dextérité (pour pas en mettre partout !) et de résistance au poison (au cas où on en met partout) ») : chaque matin, chance = 100 / (1 + e^(−(X − 100) / 20)) × (1 + 0,1 × niveau du Labo), au plus 95 % (constantes spell_study.daily.*), X = (Intelligence + Dextérité) / 2 + ce poids × Résistance au poison + bonus de l’Alchimiste. Labo niveau 1 : 10 % les moins doués 7 % (13 jours), médiane 14 % (7 jours), 10 % les meilleurs 31 % (3 jours).",
-      "formule": "Apprendre l’Empoisonnement des armes au Labo d’alchimie",
-      "valeur": 1,
-      "version": "V1"
-    },
-    {
-      "nom": "Apprendre l’empoisonnement — diviseur de l’Alchimiste",
-      "code": "poison_study.daily.master_divisor",
-      "description": "Apprendre l’Empoisonnement des armes (Idan, 2026-11-03) : l’Alchimiste ajoute à X sa Transmission du savoir / ce diviseur, s’il a lui-même l’aptitude. Transmission 48 : médiane 21 % (5 jours) au lieu de 14 %.",
-      "formule": "Apprendre l’Empoisonnement des armes au Labo d’alchimie",
-      "valeur": 5,
-      "version": "V1"
-    },
-    {
       "nom": "Bois — stock de départ",
       "code": "camp.resources.start_wood",
       "description": "Idan, 2026-12-30 : « Stock de départ : 1000 bois et 1000 pierre » (500 avant).",
@@ -3104,6 +3200,22 @@
       "description": "Voir camp.resources.worker_yield : 1 = linéaire ; 2 = deux fois plus fort, quatre fois plus de bois.",
       "formule": "Bois et pierre",
       "valeur": 2,
+      "version": "V1"
+    },
+    {
+      "nom": "Ouvrier — outil de référence",
+      "code": "camp.resources.tool_ref",
+      "description": "Bûcheron et mineur (Idan, 2027-01-01 : « un bonus / malus en fonction de la hachette et du pic de guerre. Genre au dessus / dessous de 50 ») : ce que rapporte chaque ouvrier × 1 + (valeur de l'outil − camp.resources.tool_ref) ÷ camp.resources.tool_divisor ; l'outil : camp-buildings.json, outil_travail (Hachette, Pic de guerre), sa valeur montrée (arme + catégorie). 50 ne change rien.",
+      "formule": "Bois et pierre",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Ouvrier — diviseur de l'outil",
+      "code": "camp.resources.tool_divisor",
+      "description": "Voir camp.resources.tool_ref : 100 = ×0,5 à 0, ×1,5 à 100.",
+      "formule": "Bois et pierre",
+      "valeur": 100,
       "version": "V1"
     },
     {
@@ -3248,6 +3360,54 @@
       "description": "Ajouter un emplacement de gemme : la chance × (ce nombre − tier) ÷ ce nombre ; T1 × 5/6 … T5 × 1/6 (Idan, 2026-12-31 : « On veut pouvoir lui ajouter un emplacement de gemmes. Peu importe le tier, le max est de 12. Les chances de succès diminuent en fonction du nombre de gemmes déjà présentes et du tier élevé de l'objet » ; « ok » aux propositions de JC).",
       "formule": "Ateliers du Village",
       "valeur": 6,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, jours",
+      "code": "camp.craft.copy_days",
+      "description": "Copier un manuel de sort chez l'Enchanteur : jours = ce nombre × (camp.craft.copy_skill_ref ÷ X)^camp.craft.copy_exponent ÷ (1 + camp.craft.copy_level_factor × niveau de l'atelier), arrondi au jour supérieur, entre 1 et ce nombre ; X = (Enchantement + Artisanat + école du sort) ÷ 2 (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 40,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, référence",
+      "code": "camp.craft.copy_skill_ref",
+      "description": "Copier un manuel : la valeur de X (la moitié d'Enchantement + Artisanat + école du sort) qui donne camp.craft.copy_days jours avant l'atelier (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 50,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, exposant",
+      "code": "camp.craft.copy_exponent",
+      "description": "Copier un manuel : la durée suit (référence ÷ X) à cette puissance : 18 jours pour une recrue moyenne, 1 ou 2 pour un maître (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 3,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, niveau de l'atelier",
+      "code": "camp.craft.copy_level_factor",
+      "description": "Copier un manuel : la durée ÷ (1 + ce nombre × niveau de l'atelier), comme le niveau d'une salle de l'École pour apprendre un sort ; deux fois plus vite au niveau 10 (Idan, 2027-01-01 : « Cela prend du temps calculé en fonction de leur compétence dans l'école de magie et de leur capacité d'enchantement » ; « Le niveau de l'atelier raccourci la copie. Par contre, la copie est trop rapide […] on peut multiplier par 2 le temps de copie »).",
+      "formule": "Ateliers du Village",
+      "valeur": 0.1,
+      "version": "V1"
+    },
+    {
+      "nom": "Enchanteur — copie, école au moins",
+      "code": "camp.craft.copy_school_min",
+      "description": "Copier un manuel : l'enchanteur doit avoir au moins ce niveau dans l'école du sort (Idan, 2027-01-01 : « Un sort à forcement une école. L'enchanteur qui doit le copié à à minima 1 dans l'école »).",
+      "formule": "Ateliers du Village",
+      "valeur": 1,
+      "version": "V1"
+    },
+    {
+      "nom": "Gemmes — valeur d'un fragment",
+      "code": "gems.fragment_value",
+      "description": "Le surplus de l'Enchanteur (divisé par 2, comme celui des ateliers) devient des fragments de gemmes magiques, au stock de la compagnie : un fragment pour ce nombre de PO (Idan, 2027-01-01 : « Il devient du fragment de gemmes magiques. Note le pour l'instant à 1 fragment = 1 PO. On définira ça après »).",
+      "formule": "Gemmes magiques",
+      "valeur": 1,
       "version": "V1"
     },
     {
@@ -3589,7 +3749,7 @@
     {
       "nom": "Renégociation — poids de l'écart",
       "code": "salary_review.chance.gap_weight",
-      "description": "Renégociation salariale (Idan, 2026-11-04 : « Quand un mercenaire gagne une étoile de réputation, il fait un test (entre salaire perçu et salaire théorique). En fonction de son intelligence, il vient demander un meilleur salaire au capitaine » ; « oui ») : chance de venir réclamer = 100 / (1 + e^(−Δ / échelle)), Δ = poids × écart + poids de l'Intelligence × (Intelligence − médiane) + décalage ; écart = salaire théorique ÷ salaire − 1 (rien s'il est assez payé).",
+      "description": "Renégociation salariale (Idan, 2026-11-04 : « Quand un mercenaire gagne une étoile de réputation, il fait un test (entre salaire perçu et salaire théorique). En fonction de son intelligence, il vient demander un meilleur salaire au capitaine » ; « oui ») : chance de venir réclamer = 100 / (1 + e^(−Δ / échelle)), Δ = poids × écart + poids de l'Intelligence × (Intelligence − médiane) + décalage ; écart = salaire théorique du jour ÷ ce qu'il valait quand son salaire a été fixé − 1 (Idan, 2027-01-01 : « le mercenaire ne doit pas se baser sur ce qu'il devrait avoir dans l'absolu ») ; rien s'il est déjà payé autant que son salaire théorique.",
       "formule": "Renégociation salariale",
       "valeur": 100,
       "version": "V1"

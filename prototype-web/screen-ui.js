@@ -424,6 +424,14 @@ function hudPlaceOf(scene){
     const name=document.querySelector?.('.hud-places [data-hud-scene="tavern"] .hud-nav-label')?.textContent||"Taverne";
     return {name,items,choose:key=>typeof openTavernPlace==="function"&&openTavernPlace(key)};
   }
+  // Le Village (Idan, 2027-01-01 : « il manque le bouton en bas à droite, à côté du chateau du village pour se balader
+  // dans les différentes salles ») : sa vue, puis ses bâtiments construits, dans l'ordre de son tableau (parchemins.json).
+  const village=typeof villageBuildings==="function"?villageBuildings():new Set();
+  if(scene==="village"||(scene==="building"&&typeof buildingPageCode!=="undefined"&&village.has(buildingPageCode))){
+    const rules=campaignRules(),name=document.querySelector?.('.hud-places [data-hud-scene="village"] .hud-nav-label')?.textContent||"Village";
+    const built=[...village].filter(code=>rules.buildingLevel(game.campaign,code)>0).map(code=>({key:code,label:rules.campBuildingRow(code)?.nom||code}));
+    return {name,items:[{key:"village",label:name},...built],choose:key=>typeof openBuildingPage==="function"&&openBuildingPage(key)};
+  }
   if(scene!=="building"||typeof buildingPageCode==="undefined") return null;
   if(buildingPageCode==="magic_school"&&typeof magicSchoolUi!=="undefined"){
     const items=magicSchoolUi.places(game.campaign);

@@ -310,6 +310,32 @@ assert.deepEqual([els["hud-place"].classes.has("is-active"),els["hud-place-name"
   [true,"École de magie",[["hall","Le hall"],["magic_room_fire","Salle du Feu"]]]);
 school.chooseHudPlace("magic_room_fire");
 assert.deepEqual(done.shift(),["salle","magic_room_fire"]);
+// Le Village (Idan, 2027-01-01 : « il manque le bouton en bas à droite, à côté du chateau du village pour se balader dans
+// les différentes salles ») : sa vue, puis ses bâtiments construits, dans l'ordre de son tableau ; chacun vers sa page.
+const vLevels={lumber_camp:1,miners_guild:1,blacksmith:0,tanner:2};
+const vNames={lumber_camp:"Cabane du bûcheron",miners_guild:"Guilde des mineurs",blacksmith:"Forgeron",tanner:"Tanneur"};
+const villageHud=code=>new Function("$","document","esc","game","builtCampBuildings","openBuildingPage","buildingPageCode",
+  "villageBuildings","campaignRules",
+  js.slice(js.indexOf("function toggleHudJournal("),js.indexOf("function setPauseOpen("))+"return {updateHudContext,chooseHudPlace};")(
+  el,{body,querySelector:()=>null},x=>String(x),fakeGame,()=>[],key=>done.push(["page",key]),code,()=>new Set(Object.keys(vLevels)),
+  ()=>({buildingLevel:(c,key)=>vLevels[key]||0,campBuildingRow:key=>({nom:vNames[key]})}));
+const placeItems=()=>[...els["hud-place-menu"].innerHTML.matchAll(/data-hud-place="(\w+)">([^<]+)</g)].map(m=>[m[1],m[2]]);
+body.dataset.campScene="village";
+const atVillage=villageHud("village");
+atVillage.updateHudContext();
+assert.deepEqual([els["hud-place"].classes.has("is-active"),els["hud-place-name"].textContent,placeItems()],
+  [true,"Village",[["village","Village"],["lumber_camp","Cabane du bûcheron"],["miners_guild","Guilde des mineurs"],["tanner","Tanneur"]]],
+  "pas le Forgeron, encore à construire");
+atVillage.chooseHudPlace("tanner");
+assert.deepEqual(done.shift(),["page","tanner"]);
+body.dataset.campScene="building";
+const atCabin=villageHud("lumber_camp");
+atCabin.updateHudContext();
+assert.deepEqual([els["hud-place-name"].textContent,placeItems().length],["Village",4],"dans la Cabane aussi");
+atCabin.chooseHudPlace("village");
+assert.deepEqual(done.shift(),["page","village"],"la vue du Village");
+villageHud("dispensary").updateHudContext();
+assert.ok(!els["hud-place"].classes.has("is-active"),"hors du Village, pas de bouton du Village");
 body.dataset.campScene="tavern";
 // Combat (Idan, 2026-11-14 : « juste commencer le combat, sinon grisé ») : grisé sans escouade arrivée ; une seule : sa
 // fenêtre « Commencer le combat » ; plusieurs : un menu.

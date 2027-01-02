@@ -67,25 +67,6 @@
         "outcome": "{prenom} n’est plus Maître des lames. Affinité {affinite}."
       }
     },
-    "alchemist": {
-      "origin": "Labo d’alchimie",
-      "panel": {
-        "appoint": "Nommer un Alchimiste",
-        "appoint_tip": "Il accepte toujours le poste, et son affinité avec vous monte. Il part toujours en mission."
-      },
-      "offer": {
-        "proposal": "Le Labo a besoin de quelqu’un pour surveiller l’Alambic. Vous avez le nez pour ça : ça vous dit ?",
-        "accepted": [
-          "Des fioles au camp, et quelques-unes dans mes poches pour la route ? J’accepte.",
-          "Quelqu’un doit bien empêcher ces apprentis de goûter à tout. Je prends le poste.",
-          "Enfin un endroit où l’odeur de chou est normale. Marché conclu."
-        ],
-        "outcome_accepted": "{prenom} prend le Labo d’alchimie en main. Affinité {affinite}."
-      },
-      "recall": {
-        "outcome": "{prenom} n’est plus Alchimiste. Affinité {affinite}."
-      }
-    },
     "pleasureMaster": {
       "origin": "Palais des plaisirs",
       "panel": {

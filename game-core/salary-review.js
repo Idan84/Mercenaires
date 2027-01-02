@@ -8,11 +8,15 @@
 //   salaire à son salaire théorique : la formule du recrutement (09 §4) avec ses valeurs du jour (réputation, prétentions,
 //   Intelligence, affinité avec le capitaine) ; assez payé : rien ;
 // - sinon, chance de venir réclamer = 100 / (1 + e^(−Δ/10)), Δ = 100 × écart + (Intelligence − 50) / 2 − 15, de 5 à 95 %
-//   (écart = théorique ÷ salaire − 1) ; s'il ne vient pas, rien avant sa prochaine étoile ;
+//   (écart ci-dessous) ; s'il ne vient pas, rien avant sa prochaine étoile ;
 // - s'il vient, c'est au bout d'1D20 jours (Idan, 2026-12-24 : « on rajoute un D20 ensuite qui donne un nombre de jour
 //   entre le moment ou il constate qu'il est sous payé et sa venue vers le capitaine. Ca permettra d'étaler... ») ; absent
 //   ce jour-là (mission, cachot) : le premier matin où il est au camp ; plus sous-payé ce jour-là : il ne vient pas ;
-// - il réclame son salaire théorique du jour où il vient ; la prime de mission ne bouge pas ;
+// - il ne réclame pas ce qu'il vaudrait dans l'absolu (Idan, 2027-01-01 : « le mercenaire ne doit pas se baser sur ce qu'il
+//   devrait avoir dans l'absolu... sinon, le gain sur la nego ne dure pas ») : son salaire actuel × (son salaire théorique
+//   du jour où il vient ÷ ce qu'il valait quand son salaire a été fixé, m.salaryWorth) ; écart = ce rapport − 1 ; un bon
+//   marché obtenu à l'embauche ou à la nomination dure ; déjà payé autant que son salaire théorique : assez payé ; la part
+//   du butin ne bouge pas ;
 // - la négociation (une scène au début de la journée, qui bloque le jeu) : Accepter, Proposer, Refuser ; jamais moins que son
 //   salaire actuel ; comme à la Taverne (14 §9, salaire seul) : il accepte, fait une contre-proposition ou rompt (il garde
 //   son salaire) ; mais la concession se compte sur l'augmentation qu'on lui refuse (Idan, 2026-11-04 : « Oui ») :
@@ -21,7 +25,9 @@
 //   après une rupture, la relance (persuasion.js) : Intimider ou Convaincre pour qu'il accepte la dernière offre (chance
 //   d'accepter cette offre + Intimidation ou Charisme ÷ 2, au plus 95 %) ; ratée : −10 × 2 (intimidé) ou × 0,5 (convaincu).
 //
-// Constantes : salary_review.* (formula-constants.json). État : m.salaryStars (le niveau d'étoiles déjà vu) ;
+// Constantes : salary_review.* (formula-constants.json). État : m.salaryStars (le niveau d'étoiles déjà vu) ; m.salaryWorth
+// (son salaire théorique quand son salaire a été fixé : le premier matin, puis à chaque augmentation ; officer-pay.js
+// l'efface à une nomination, il est remis le matin suivant) ;
 // state.company.salaryReviews (les demandes : asked false tant qu'il n'est pas venu, dueDay le jour de sa venue ; puis
 // en attente de la scène). Module pur.
 (function(root,factory){
@@ -68,12 +74,16 @@
 
     // Le niveau d'étoiles (1 à 15) d'une réputation. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     function starLevel(reputation){ return starRules?.personal(reputation)?.level||1; }
-    // Son salaire théorique, l'écart avec son salaire, sa chance de venir réclamer.
+    // Son salaire théorique ; ce qu'il valait quand son salaire a été fixé ; ce qu'il demande (son salaire × ce que sa
+    // valeur a pris depuis) ; l'écart ; sa chance de venir réclamer.
     const theoretical=(state,m)=>camp.salaryDemand(m,affinityOf(state,m));
-    function gap(state,m){
-      const salary=salaryOf(m);
-      return salary>0?theoretical(state,m)/salary-1:0;
-    }
+    function worthOf(state,m){ const w=Number(m.salaryWorth); return w>0?w:theoretical(state,m); }
+    function ensureWorth(state,m){ if(!(Number(m.salaryWorth)>0)) m.salaryWorth=theoretical(state,m); }
+    function ratio(state,m){ const w=worthOf(state,m); return w>0?theoretical(state,m)/w:1; }
+    const demandOf=(state,m)=>Math.round(salaryOf(m)*ratio(state,m));
+    // Déjà payé autant que ce qu'il vaut aujourd'hui : assez payé, il ne demande rien (choix de JC).
+    const underpaid=(state,m)=>salaryOf(m)>0&&salaryOf(m)<theoretical(state,m);
+    function gap(state,m){ return underpaid(state,m)?ratio(state,m)-1:0; }
     function requestChance(state,m){
       const g=gap(state,m);
       if(!(g>0)) return 0;
@@ -105,8 +115,8 @@
         const m=memberOf(state,entry.id);
         if(state.day<entry.dueDay||away(m)) continue;
         m.salaryStars=starLevel(m.reputation);
-        const demand=theoretical(state,m),current=salaryOf(m);
-        if(!(demand>current)){ close(state,entry); report.dropped.push({id:m.id,demand,current}); continue; }
+        const demand=demandOf(state,m),current=salaryOf(m);
+        if(!(demand>current)||!underpaid(state,m)){ close(state,entry); report.dropped.push({id:m.id,demand,current}); continue; }
         Object.assign(entry,{asked:true,day:state.day,demand,current,salary:demand});
         report.requests.push({id:m.id,mercenary:m,demand,current,chance:entry.chance,roll:entry.roll,delay:entry.delay});
       }
@@ -116,6 +126,8 @@
         // Son niveau de départ, dès le premier matin, même s'il est déjà parti en mission (une recrue signée la veille
         // d'un départ) : l'étoile gagnée en route sera testée à son retour au camp (09-reputation §6).
         if(!Number.isFinite(m.salaryStars)) m.salaryStars=starLevel(m.reputation);
+        // Ce qu'il vaut quand son salaire est fixé (à l'embauche, à une nomination) : le matin suivant.
+        ensureWorth(state,m);
         // Au cachot, en mission, ou repéré en train de déserter : plus tard.
         if(away(m)||pendingOf(state,m.id)||waitingOf(state,m.id)) continue;
         const level=starLevel(m.reputation),before=m.salaryStars;
@@ -136,7 +148,8 @@
     function settle(state,m,entry,salary,affinityDelta,extra={}){
       close(state,entry);
       const before=salaryOf(m);
-      if(salary>before) m.contract={...(m.contract||{}),dailySalary:salary};
+      // Augmenté : ses prochaines demandes partent de ce qu'il vaut aujourd'hui ; refusé, il garde l'ancien point de départ.
+      if(salary>before){ m.contract={...(m.contract||{}),dailySalary:salary}; m.salaryWorth=theoretical(state,m); }
       shift(m,affinityDelta);
       if(salary>before) History?.record(m,state.day,"salary_raise",{from:before,to:salary});
       else History?.record(m,state.day,"salary_refused",{});
@@ -203,7 +216,7 @@
       return settle(state,m,entry,entry.current,C.refused,{outcome:"refused"});
     }
 
-    return {constants:C,starLevel,theoretical,gap,requestChance,pending,pendingOf,waiting,waitingOf,canAdvance,morning,accept,refuse,offer,retryChance,retry,giveUp};
+    return {constants:C,starLevel,theoretical,worthOf,demandOf,gap,requestChance,pending,pendingOf,waiting,waitingOf,canAdvance,morning,accept,refuse,offer,retryChance,retry,giveUp};
   }
 
   return {createSalaryReviewRules};

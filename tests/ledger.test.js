@@ -76,12 +76,12 @@ const reference=Object.fromEntries(Object.entries(files).map(([k,f])=>[k,JSON.pa
 }
 
 // 3. Les sources : la mission partagée entre les envoyés (sa récompense, l'or du coffre, la valeur du butin), la garde du
-// corps de même, la Maison des plaisirs, le bois et la pierre ; la prime et l'entretien de sa monture.
+// corps de même, la Maison des plaisirs, le bois et la pierre ; la part du butin et l'entretien de sa monture.
 {
   const src=fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8");
   for(const re of [
     /const loot=\(pending\.items\|\|\[\]\)\.reduce\(\(s,it\)=>s\+\(Number\(itemValues\?\.value\(it\)\)\|\|0\),0\);/,
-    /ledgerRules\.share\(rosterOf\(state\)\.filter\(m=>expedition\.memberIds\.includes\(m\.id\)\),"missions",report\.gold\+loot,state\.day,expedition\.sent\|\|expedition\.memberIds\.length\);/,
+    /ledgerRules\.share\(rosterOf\(state\)\.filter\(m=>expedition\.memberIds\.includes\(m\.id\)\),"missions",report\.gains,state\.day,expedition\.sent\|\|expedition\.memberIds\.length\);/,
     /ledgerRules\.share\(rosterOf\(state\)\.filter\(m=>expedition\.memberIds\.includes\(m\.id\)\),"bodyguard",expedition\.paid,state\.day,expedition\.sent\|\|expedition\.memberIds\.length\);/,
     /memberIds:ids,sent:ids\.length,signedDay:state\.day,departDay:state\.day\+1,arriveDay/,
     /kind:"bodyguard",offer,memberIds:ids,sent:ids\.length/,

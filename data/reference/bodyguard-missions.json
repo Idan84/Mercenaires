@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "bodyguard-missions",
-  "description": "Missions de garde du corps (Idan, 2026-10-25 ; formules de JC validées) : une offre à la fois à la Taverne, valable 3 à 6 jours ; 1 à 3 mercenaires d'une réputation minimale, pour 3 à 21 jours ; paiement d'avance ; pas de combat ; au retour, chacun tire 50 % rentré, 25 % fatigué (1D3 jours), 25 % blessé (1D3 jours) ; prime de mission au retour ; un peu de réputation pour chacun et pour la compagnie. Paiement par mercenaire = W × (forfait + jours × (base + (jours − 3) / diviseur)), arrondi à 10 PO, où W est le salaire de référence du niveau demandé : 10 × Réputation du niveau suivant / 30 (au-delà de 15 étoiles : × 1,25). Textes de JC, à retoucher librement : {prenom}, {client}, {n}, {jours} ; {masculin|féminin}.",
+  "description": "Missions de garde du corps (Idan, 2026-10-25 ; formules de JC validées) : une offre à la fois à la Taverne, valable 3 à 6 jours ; 1 à 3 mercenaires d'une réputation minimale, pour 3 à 21 jours ; paiement d'avance ; pas de combat ; au retour, chacun tire 50 % rentré, 25 % fatigué (1D3 jours), 25 % blessé (1D3 jours) ; pas de part du butin (Idan, 2027-01-01 : « pas de prime pour les nouvelles garde du corps... ») ; un peu de réputation pour chacun et pour la compagnie. Paiement par mercenaire = W × (forfait + jours × (base + (jours − 3) / diviseur)), arrondi à 10 PO, où W est le salaire de référence du niveau demandé : 10 × Réputation du niveau suivant / 30 (au-delà de 15 étoiles : × 1,25). Textes de JC, à retoucher librement : {prenom}, {client}, {n}, {jours} ; {masculin|féminin}.",
   "mercenaires": {
     "min": 1,
     "max": 3

@@ -119,27 +119,27 @@ const barnUi=(()=>{
 
   // La ligne du hall : tous les compagnons animaux de l'Intendance.
   parcheminUi.brique("montures",({c})=>({
-    html:dormitoryRow({attr:`data-barn-mounts="" aria-pressed="${open&&!tame&&!family}"`,icon:null,title:TITRE,sub:count(mounts(c).length),chevron:true}),
+    html:dormitoryRow({attr:`data-barn-mounts="" aria-pressed="${open&&!tame&&!family}"`,icon:"compagnons",title:TITRE,sub:count(mounts(c).length),chevron:true}),
     fenetre:open&&!tame?ledger(c):""
   }));
   // « Apprivoiser » au hall : tous les compagnons à apprivoiser ; grisé sans compagnon.
   parcheminUi.brique("apprivoiser",({c})=>{
     const n=untamed(c).length;
-    return {html:dormitoryRow({attr:`data-barn-tame="" aria-pressed="${open&&tame&&!family}"`,icon:null,title:TAME,sub:tameCount(n),
+    return {html:dormitoryRow({attr:`data-barn-tame="" aria-pressed="${open&&tame&&!family}"`,icon:"apprivoiser",title:TAME,sub:tameCount(n),
       chevron:true,disabled:!n}),fenetre:open&&tame?ledger(c):""};
   });
   // Le raccourci d'une salle bâtie : les compagnons de sa famille, grisé sans compagnon.
   parcheminUi.brique("montures_salle",({c,row,level})=>{
     if(!level||!row.entraine) return "";
     const n=mounts(c,row.entraine).length;
-    return {html:dormitoryRow({attr:`data-barn-mounts="${esc(row.entraine)}" aria-pressed="${open&&!tame&&family===row.entraine}"`,icon:null,
+    return {html:dormitoryRow({attr:`data-barn-mounts="${esc(row.entraine)}" aria-pressed="${open&&!tame&&family===row.entraine}"`,icon:"compagnons",
       title:TITRE,sub:count(n),chevron:true,disabled:!n}),fenetre:open&&!tame?ledger(c):""};
   });
   // « Apprivoiser » dans une salle bâtie : les compagnons de sa famille ; grisé sans compagnon.
   parcheminUi.brique("apprivoiser_salle",({c,row,level})=>{
     if(!level||!row.entraine) return "";
     const n=untamed(c,row.entraine).length;
-    return {html:dormitoryRow({attr:`data-barn-tame="${esc(row.entraine)}" aria-pressed="${open&&tame&&family===row.entraine}"`,icon:null,
+    return {html:dormitoryRow({attr:`data-barn-tame="${esc(row.entraine)}" aria-pressed="${open&&tame&&family===row.entraine}"`,icon:"apprivoiser",
       title:TAME,sub:tameCount(n),chevron:true,disabled:!n}),fenetre:open&&tame?ledger(c):""};
   });
 

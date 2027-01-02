@@ -129,14 +129,16 @@
       m.reputation=(Number(m.reputation)||0)+amount;
       if(m.reputationBreakdown) m.reputationBreakdown.careerDelta=m.reputationCareerDelta;
     }
-    // Des points d'XP par nom de caractéristique ou de compétence ({Force: 5, Hachette: 5}), au format de progression.js :
-    // une arme, une catégorie ou un style gagné fait reculer les autres, comme au combat et à l'entraînement
-    // (progression.martialSpread). Ce qu'il n'a pas est ignoré. La cause va à l'onglet Évolution.
+    // Des points d'XP par nom de caractéristique, de résistance ou de compétence ({Force: 5, Hachette: 5, « Résistance au
+    // poison »: 5}), au format de progression.js : une arme, une catégorie ou un style gagné fait reculer les autres, comme
+    // au combat et à l'entraînement (progression.martialSpread). Ce qu'il n'a pas est ignoré. La cause va à l'onglet
+    // Évolution.
     function gainNamedXp(m,gains,cause){
       if(!m||!gains||!progression) return;
       const xp={};
       for(const [name,value] of Object.entries(gains)){
         if(m.stats&&name in m.stats){ (xp.stats||(xp.stats={}))[name]=value; continue; }
+        if(m.resistances&&name in m.resistances){ (xp.resistances||(xp.resistances={}))[name]=value; continue; }
         const group=Object.keys(m.skills||{}).find(g=>name in (m.skills[g]||{}));
         if(group) ((xp.skills||(xp.skills={}))[group]||(xp.skills[group]={}))[name]=value;
       }
@@ -197,6 +199,26 @@
     // Un officier blessé garde son poste, sans son effet (Idan, 2026-12-30 : « Blessé l'empêche d'avoir les gains de son
     // rôle » ; « Oui ! » pour les officiers) : le médecin, le directeur, les maîtres.
     const onDuty=m=>m&&m.recovery?.kind!=="wounded"?m:null;
+    // L'intendant (Idan, 2027-01-01 : « Celui qui a le poste d'intendant gagne une compétence : Détection des objets :
+    // Chaque objet du coffre a son niveau d'intendance / 10 % de chance de gagner un tier (sauf s'il n'existe pas de tier
+    // supérieur pour cet objet). Il gagne 5xp d'intendance par jour ») : en poste et pas blessé.
+    const STEWARD={detectionDivisor:Tables.constant(reference,"steward.detection.divisor",10),
+      xpPerDay:Tables.constant(reference,"steward.xp.per_day",5)};
+    const stewardOnDuty=state=>onDuty(intendantOf(state));
+    // Au retour de l'escouade, les objets du coffre arrivent à l'Intendance (pas le butin des morts) : ceux qu'il repère
+    // gagnent un tier (item-value.js, hasTierAbove). Rien ne l'annonce : le joueur ne voit jamais le tier.
+    function detectChestItems(state,items){
+      const steward=stewardOnDuty(state);
+      const chance=Math.max(0,Number(steward?.skills?.camp?.Intendance)||0)/STEWARD.detectionDivisor;
+      if(!steward||!itemValues||!(chance>0)) return [];
+      const found=[];
+      for(const item of items){
+        if(!itemValues.hasTierAbove(item)||!(random()*100<chance)) continue;
+        item.tier=Number(item.tier)+1;
+        found.push(item);
+      }
+      return found;
+    }
     const medicSkill=state=>Math.max(0,Number(onDuty(medicOf(state))?.skills?.camp?.["Médecine"])||0);
     function medicCareFactor(state){ return onDuty(medicOf(state))?Math.max(0,1-medicSkill(state)/MEDIC.divisor):1; }
     function medicRenown(state){ return onDuty(medicOf(state))?Math.round(MEDIC.renown*medicSkill(state)):0; }
@@ -416,23 +438,6 @@
       return changed;
     }
 
-    // Primes de mission divisées par deux (Idan, 2026-10-25 : « les temps sont durs ») : dans une partie commencée avant,
-    // les contrats signés et les négociations en cours à la Taverne, une seule fois.
-    function ensureHalvedMissionBonuses(state){
-      if(state.company.missionBonusHalved) return false;
-      const half=value=>Math.round((Number(value)||0)/2);
-      for(const m of rosterOf(state)) if(m.contract&&m.contract.missionBonus!=null) m.contract.missionBonus=half(m.contract.missionBonus);
-      for(const candidate of state.tavern?.candidates||[]){
-        const n=candidate.negotiation;
-        if(!n) continue;
-        n.bonus=half(n.bonus);
-        if(n.refused) n.refused.bonus=half(n.refused.bonus);
-        if(n.agreed) n.agreed.bonus=half(n.agreed.bonus);
-      }
-      state.company.missionBonusHalved=true;
-      return true;
-    }
-
     function ensureStartingStock(state){
       const company=state.company;
       const captain=rosterOf(state).find(m=>m.id===company.captainId);
@@ -548,10 +553,10 @@
     }
 
     // L'escouade initiale est sous contrat (décision Idan, 2026-10-04), aux conditions qu'elle demande :
-    // salaire demandé et prime de mission demandée (09-reputation §4 et §6). Le capitaine n'a pas de contrat.
+    // salaire demandé et part du butin demandée (09-reputation §4 et §6). Le capitaine n'a pas de contrat.
     function giveInitialContract(state,mercenary){
       if(mercenary.contract||mercenary.id===state.company.captainId) return false;
-      mercenary.contract={dailySalary:Number(mercenary.salary)||0,missionBonus:tavern.missionBonusDemand(mercenary),signedDay:state.day,initial:true};
+      mercenary.contract={dailySalary:Number(mercenary.salary)||0,missionShare:tavern.missionShareDemand(mercenary),signedDay:state.day,initial:true};
       return true;
     }
 
@@ -661,15 +666,14 @@
           captainId:captain.id,
           roster:[captain,...squad],
           intendantId:null,
-          // Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12 ; old-steward.js) : là dès le premier jour, il part
-          // quand un mercenaire devient intendant.
+          // Cruxor Limortel, l'ancien intendant (Idan, 2026-11-12 ; old-steward.js) : là dès le premier jour. Il est
+          // mercenaire et intendant dès le jour 1 (enlistOldSteward, plus bas).
           oldSteward:{since:1,retiredDay:null},
           medicId:null,
           directorId:null,
           doctoreId:null,
           veteranId:null,
           bladeMasterId:null,
-          alchemistId:null,
           pleasureMasterId:null,
           trainerId:null,
           // Les bâtiments déjà là au début (camp-buildings.json, niveau_depart ; Idan, 2026-12-30 : la Cabane et la Guilde).
@@ -683,7 +687,6 @@
             ...generator.createStartingGlovesStock(captain),...generator.createStartingPantsStock(captain),
             ...generator.createStartingRingStock(captain),...generator.createStartingHelmetStock(captain),
             ...(generator.createStartingPotionStock?generator.createStartingPotionStock(captain):[])],
-          missionBonusHalved:true,
           startingArmors:true,
           startingBoots:true,
           startingBelts:true,
@@ -715,6 +718,15 @@
       // Les progrès partent d'ici : le capitaine et l'escouade de départ.
       if(progressRules) for(const m of state.company.roster) progressRules.start(m,state.day);
       if(ledgerRules) for(const m of state.company.roster) ledgerRules.start(m,state.day);
+      // Cruxor (Idan, 2027-01-01 : « L'intendant est un officier et cruxor rejoint toutes les compagnies dès le jour 1 !
+      // Salaire à 10 PO et 1% ! ») : mercenaire dès le jour 1, et intendant ; l'ancien intendant hors compagnie
+      // (old-steward.js, person) n'apparaît plus.
+      const cruxor=enlistOldSteward(state,{initial:true});
+      if(cruxor){
+        state.company.intendantId=cruxor.id;
+        state.company.intendantSince=state.day;
+        state.company.oldSteward.retiredDay=state.day;
+      }
       return state;
     }
 
@@ -1076,15 +1088,20 @@
       buildingLevel,directorOf:state=>onDuty(directorOf(state)),expeditionOf,awayOf:(state,id)=>awayOf(state,id),busyElsewhere:elsewhere("spell"),
       trainingRoomOf:(state,m)=>trainingRoomOf(state,m)}}):null;
     // Apprendre un port d'armure à l'Académie, l'Empoisonnement des armes au Labo d'alchimie (Idan, 2026-11-03 ; règles :
-    // armor-study.js) : dans la salle principale, sans y prendre de place (Idan, 2026-12-30) ; en mission, en pause.
+    // armor-study.js) : sans y prendre de place (Idan, 2026-12-30) ; en mission, en pause. L'armure : il s'entraîne à
+    // l'Académie, le Vétéran aide. Le poison (Idan, 2027-01-01 : « on le reserve à un mec qui bosse dans le labo » ; plus
+    // de maître) : il travaille au Labo (work, son travail), et continue pendant qu'il apprend.
     const holderOfPost=key=>state=>Posts?Posts.holderOf(state,Posts.postByKey(key)):null;
     // Le maître à son poste, pour son effet : pas blessé.
     const masterOnDuty=key=>state=>onDuty(holderOfPost(key)(state));
-    const aptitudeRules=(course,masterKey)=>ArmorStudy?ArmorStudy.createAptitudeStudyRules({reference,random,affinity,progression,course,camp:{
-      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),masterOf:masterOnDuty(masterKey),busyElsewhere:elsewhere(course),
-      trainingBuildingOf:(state,m)=>trainingBuildingOf(state,m)}}):null;
-    const armorStudy=aptitudeRules("armor","veteran");
-    const poisonStudy=aptitudeRules("poison","alchemist");
+    const workPlaceOf=work=>(state,m)=>CHORE_RULES()[work]?.entryOf(state,m?.id)?CHORE_RULES()[work].HALL:null;
+    const aptitudeRules=(course,{master=null,work=null}={})=>ArmorStudy?ArmorStudy.createAptitudeStudyRules({reference,random,affinity,progression,course,camp:{
+      buildingLevel,expeditionOf,awayOf:(state,id)=>awayOf(state,id),masterOf:master?masterOnDuty(master):()=>null,
+      // Son travail ne le retient pas : il y apprend.
+      busyElsewhere:work?(state,id)=>agenda?agenda.elsewhere([course,work],state,id):null:elsewhere(course),
+      placeOf:work?workPlaceOf(work):(state,m)=>trainingBuildingOf(state,m)}}):null;
+    const armorStudy=aptitudeRules("armor",{master:"veteran"});
+    const poisonStudy=aptitudeRules("poison",{work:"alchemy"});
     // Apprivoiser une monture à la Grange du dresseur (Idan, 2026-11-07 ; règles : taming.js) : le Dresseur aide ; parti en
     // mission, l'élève est en pause (Idan, 2026-12-01).
     const tamingRules=Taming?Taming.createTamingRules({reference,random,progression,camp:{
@@ -1104,6 +1121,7 @@
       leaveRole:(state,id)=>{ const m=rosterOf(state).find(x=>x.id===id); if(m&&Roles) Roles.vacate(state,m,{keep:"work:"+course}); },
       busyElsewhere:(state,id)=>dungeonRules?.busyReason(state,id)||null,
       masterOf:masterOnDuty("pleasureMaster"),drawItem:(matiere,tier)=>drawCraftItem(matiere,tier),
+      drawPotion:tier=>drawPotion(tier),
       // La fabrication (Idan, 2026-12-31) : la matière cachée d'un objet, et un objet neuf de ce modèle à ce tier.
       matterOf:item=>matterOf(item),
       createItem:(type,name,tier)=>typeof generator?.createItemByName==="function"?generator.createItemByName(type,name,tier):null,
@@ -1113,6 +1131,8 @@
     const miners=campWorkRules("mine");
     // Palais des plaisirs (Idan, 2026-11-04) : on y fait travailler des mercenaires, qui rapportent de l'or.
     const palaceWorkers=campWorkRules("palace");
+    // Le Labo d'alchimie (Idan, 2027-01-01 : « juste un travail comme bûcherons ou mineurs ») : ses alchimistes.
+    const alchemists=campWorkRules("alchemy");
     // Les ateliers du Village et leur métier (Idan, 2026-12-30 ; lumber.js, CRAFTS) : Forgeron, Tanneur, Bijoutier,
     // Couturier, Pyrotechnicien, Ébéniste.
     const craftWorkers=Lumber?Object.fromEntries(Lumber.CRAFTS.map(code=>[code,campWorkRules(code)])):{};
@@ -1133,6 +1153,24 @@
       if(!list.length||typeof generator?.createItemByName!=="function") return null;
       const pick=list[Math.min(list.length-1,Math.floor(random()*list.length))];
       const item=generator.createItemByName(pick.type,pick.name,tier);
+      return item?{tier,value:itemValues?itemValues.value(item):0,item}:null;
+    }
+    // La potion que prépare le Labo (Idan, 2027-01-01 : « On ne choisit rien sur les potions et les poisons, c'est au
+    // hasard » ; « Tier pas fixe. Un haut labo peut faire tous les tiers, au hasard ») : l'une des potions et fioles
+    // (potions.json), à chances égales, d'un tier tiré entre 1 et celui du Labo (le plus haut d'une potion au plus).
+    let POTION_TOP=null;
+    function drawPotion(maxTier){
+      const list=(reference?.potions?.rows||[]).filter(r=>r.nom);
+      if(!list.length||typeof generator?.createItemByName!=="function") return null;
+      // Les tiers des potions (potions.js, TIERS), chargé avant ce module dans le jeu.
+      if(POTION_TOP==null){
+        const Potions=globalThis.MercenairesPotions||(typeof require==="function"?require("./potions.js"):null);
+        POTION_TOP=Math.max(1,...(Potions?.createPotionRules({reference}).TIERS||[1]));
+      }
+      const top=Math.max(1,Math.min(Number(maxTier)||1,POTION_TOP));
+      const pick=list[Math.min(list.length-1,Math.floor(random()*list.length))];
+      const tier=Math.min(top,1+Math.floor(random()*top));
+      const item=generator.createItemByName("potion",pick.nom,tier);
       return item?{tier,value:itemValues?itemValues.value(item):0,item}:null;
     }
     // L'ordre d'inscription est celui des raisons affichées.
@@ -1429,7 +1467,8 @@
     }
     const guardAgenda={busyReason:(state,id)=>guardContractOf(state,{id})?guardReason(rosterOf(state).find(x=>x.id===id)):null};
     agenda?.add("dungeon",dungeonRules).add("guard",guardAgenda).add("spell",spellStudy).add("armor",armorStudy).add("poison",poisonStudy).add("taming",tamingRules)
-      .add("lumber",lumberjacks,{chore:true}).add("mine",miners,{chore:true}).add("palace",palaceWorkers,{chore:true});
+      .add("lumber",lumberjacks,{chore:true}).add("mine",miners,{chore:true}).add("palace",palaceWorkers,{chore:true})
+      .add("alchemy",alchemists,{chore:true});
     for(const [code,rules] of Object.entries(craftWorkers)) agenda?.add(code,rules,{chore:true});
     // Ce qui le retient demain (mission, garde du corps : au jour J, on organise J+1) ; une corvée, tant qu'on ne l'a pas
     // retiré (Idan, 2026-11-04).
@@ -1438,7 +1477,7 @@
     // bref qui sont au camp, faut qu'ils puissent partir le lendemain sans les retirer » ; « En pause ») : un apprentissage
     // ou un dressage attend son retour (spell-study.js, armor-study.js, taming.js) ; sa corvée et sa salle aussi (Idan,
     // 2026-12-30). Seul le Cachot retient un mercenaire.
-    const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers,...craftWorkers});
+    const CHORE_RULES=()=>({lumber:lumberjacks,mine:miners,palace:palaceWorkers,alchemy:alchemists,...craftWorkers});
     function missionBlocker(state,m){ return m&&dungeonRules?dungeonRules.busyReason(state,m.id)||null:null; }
     // Son activité au camp, pour le cartouche de l'écran de mission : {key, reason, chore} ou null.
     function campActivityOf(state,m){
@@ -1654,6 +1693,8 @@
       // La Cabane et ses bûcherons : du bois ; la Guilde et ses mineurs : de la pierre.
       const lumber=lumberjacks?lumberjacks.morning(state):null;
       const mine=miners?miners.morning(state):null;
+      // Les alchimistes du Labo : l'XP du travail, et les potions de leur cagnotte pour l'Intendance (lumber.js).
+      const alchemy=alchemists?alchemists.morning(state):null;
       // Le bois et la pierre de ses corvées, et leur valeur au prix du jour (Idan, 2026-12-10 : « Mets 1 PO par unité pour
       // l'instant. On ajustera plus tard »).
       if(ledgerRules) for(const done of [lumber,mine]) for(const w of done?.workers||[]) if(w.mercenary){
@@ -1669,8 +1710,13 @@
         if(ledgerRules) ledgerRules.addEarned(w.mercenary,"craft",w.gold,state.day);
         for(const item of w.items||[]) (w.mercenary.items||(w.mercenary.items=[])).push({...item,owner:w.mercenary.id,slot:null});
       }
+      // Le Labo : sa part dans la cagnotte, comme l'or d'un atelier (Artisanat).
+      if(ledgerRules) for(const w of alchemy?.workers||[]) if(w.mercenary) ledgerRules.addEarned(w.mercenary,"craft",Number(w.gold)||0,state.day);
       // Dans un atelier, chacun la sienne : la compétence du métier selon ce qu'il forge (lumber.js).
-      for(const done of [lumber,mine,palace,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
+      for(const done of [lumber,mine,palace,alchemy,...Object.values(crafts)]) for(const w of done?.workers||[]) if(w.mercenary) gainNamedXp(w.mercenary,w.xp||done.xp,"travail");
+      // L'intendant : son XP d'Intendance du jour, notée « Travail » comme celle des ouvriers.
+      const steward=stewardOnDuty(state);
+      if(steward&&STEWARD.xpPerDay>0) gainNamedXp(steward,{Intendance:STEWARD.xpPerDay},"travail");
       // Le Cachot : −2 d'affinité par jour pour chaque prisonnier.
       const dungeon=dungeonRules?dungeonRules.morning(state):null;
       // Demandes au lieutenant (Idan, 2026-10-25) : le résultat tombe le lendemain matin.
@@ -1715,7 +1761,7 @@
         const gains=progressRules.highlights(m,state.day,1,5);
         if(gains.length) progress.push({id:m.id,mercenary:m,gains});
       }
-      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,crafts,guard,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
+      return {day:state.day,progress,recovered,salaries,tavern:tavernReport,offersLost,expeditions,built,buildings,lieutenants:lieutenantReports,mana,merchant,village,school,study,armorStudy:armor,poisonStudy:poison,lumber,mine,palace,alchemy,crafts,guard,dungeon,desertion,mutiny,usurer,salaryReview,stable,taming:tamingReport,canteen};
     }
 
     // Recharge du mana (doc 12 ; Idan, 2026-10-25) : chaque jour, pour les membres présents au camp, pas pour ceux qui sont
@@ -1883,6 +1929,13 @@
       if(slot){ slot.offer=expedition.offer; slot.emptyUntil=null; delete slot.takenId; }
       return {ok:true,expedition,returned:Boolean(slot)};
     }
+    // Le chef de mission (Idan, 2027-01-01 : « Donner un intéret supplementaire aux officiers (lieutenant et tous les postes
+    // nommés) en obligeant un chef de mission, le capitaine ou un officier à minima ») : une mission du tableau ne part pas
+    // sans le capitaine ou un officier (roles.js : lieutenant, intendant, médecin, directeur de l'École, maîtres). Ni les
+    // chasses ni les gardes du corps (« Chasses et Garde du corps ne sont pas des missions pour moi »).
+    const LEADER_REASON="Il faut le capitaine ou un officier pour partir.";
+    const canLead=(state,m)=>Boolean(m)&&(m.id===state?.company?.captainId||Boolean(Roles?.officerKeyOf(state,m)));
+    const needsLeader=offer=>Boolean(offer)&&!offer.hunt&&offer.kind!=="bodyguard";
     function departExpedition(state,memberIds,offerId=null){
       const offer=boardOffer(state,{id:offerId,kind:"cleanup"});
       if(!offer) return {ok:false,reason:offerId==null?"Aucun contrat au tableau.":"Ce contrat n’est plus au tableau."};
@@ -1895,6 +1948,7 @@
       if(wounded) return {ok:false,reason:wounded.name+(she?" est blessée : elle":" est blessé : il")+" doit d’abord guérir."};
       const blocked=ids.map(id=>missionBlocker(state,{id})).find(Boolean);
       if(blocked) return {ok:false,reason:blocked};
+      if(needsLeader(offer)&&!rosterOf(state).some(m=>ids.includes(m.id)&&canLead(state,m))) return {ok:false,reason:LEADER_REASON};
       // Départ le lendemain matin, puis les jours de marche.
       const expedition={id:offer.id,offer,memberIds:ids,sent:ids.length,signedDay:state.day,departDay:state.day+1,arriveDay:state.day+1+offer.distance,status:"scheduled"};
       expeditionsOf(state).push(expedition);
@@ -1902,43 +1956,52 @@
       return {ok:true,expedition};
     }
     // Fin du combat : les morts quittent l'expédition, les autres prennent le chemin du retour. La renommée perdue sur un
-    // échec compte tout de suite ; l'or, les objets et les primes attendent le retour. result : missions.outcome(...),
-    // bonuses : [{id, bonus}] dues aux survivants (applyMissionAftermath, deferBonuses).
-    function completeExpeditionCombat(state,expeditionId,{result,bonuses=[]}={}){
+    // échec compte tout de suite ; l'or, les objets et les parts du butin attendent le retour. result : missions.outcome(...),
+    // shares : [{id, share}] les parts des survivants (applyMissionAftermath, report.shares).
+    function completeExpeditionCombat(state,expeditionId,{result,shares=[]}={}){
       const expedition=expeditionsOf(state).find(e=>e.id===expeditionId);
       if(!expedition||!result) return null;
       const roster=new Set(rosterOf(state).map(m=>m.id));
       expedition.memberIds=expedition.memberIds.filter(id=>roster.has(id));
       if(result.renown) state.company.missionRenown=(Number(state.company.missionRenown)||0)+result.renown;
       expedition.pending={victory:result.victory,reward:result.reward,chestGold:result.chestGold,items:[...result.loot,...result.chestItems],
-        bonuses:bonuses.map(b=>({id:b.id,bonus:b.bonus})),mounts:[...(result.mounts||[])]};
+        chestIds:result.chestItems.map(it=>it.id),shares:shares.map(b=>({id:b.id,share:b.share})),mounts:[...(result.mounts||[])]};
       expedition.status="returning";
       expedition.returnDay=state.day+expedition.offer.distance;
       return expedition.memberIds.length?{expedition}:finishExpedition(state,expedition);
     }
-    // Retour au camp : l'or (récompense et coffre) et les objets rejoignent la compagnie, les primes sont versées aux
-    // survivants encore dans la compagnie. Personne ne rentre : rien n'arrive.
+    // Les parts du butin (Idan, 2027-01-01 : elles remplacent la prime ; « Je dirais oui sur tout, y compris la valeur du
+    // butin. Ca peut obliger à le revendre pour avoir de la treso » ; versées aux survivants, « Evidemment ! ») : chacun sa
+    // part, en % de ce que la mission rapporte, sur une même note (au prorata si la caisse ne suffit pas ; debts.js).
+    // shares : [{id, share}] ; gains : les PO de la mission. La part de chacun est dans son livre (ledger.js, « bonus »).
+    function payShares(state,shares,gains){
+      const due=shares.map(s=>({creditor:rosterOf(state).find(m=>m.id===s.id),share:Number(s.share)||0}))
+        .filter(s=>s.creditor).map(s=>({creditor:s.creditor,share:s.share,amount:TavernModule.shareAmount(s.share,gains),kind:"bonus"}))
+        .filter(l=>l.amount>0);
+      const bill=settleBill(state,due);
+      if(ledgerRules) for(const l of bill.lines){ ledgerRules.addDue(l.creditor,"bonus",l.amount,state.day); ledgerRules.addPaid(l.creditor,l.amount-(Number(l.missing)||0),state.day); }
+      return {paid:bill.paid,owed:bill.owed,gains,lines:bill.lines.map(l=>({mercenary:l.creditor,share:l.share,amount:l.amount,owed:Number(l.missing)||0}))};
+    }
+    // Retour au camp : l'or (récompense et coffre) et les objets rejoignent la compagnie, les parts du butin sont versées
+    // aux survivants encore dans la compagnie. Personne ne rentre : rien n'arrive.
     function finishExpedition(state,expedition){
-      const pending=expedition.pending||{},back=expedition.memberIds.length>0,roster=new Set(rosterOf(state).map(m=>m.id));
-      const report={expedition,gold:0,items:0,bonusPaid:0};
+      const pending=expedition.pending||{},back=expedition.memberIds.length>0;
+      const report={expedition,gold:0,items:0,sharePaid:0};
       if(back){
         report.gold=(Number(pending.reward)||0)+(Number(pending.chestGold)||0);
         state.company.gold+=report.gold;
         if(!Array.isArray(state.company.stock)) state.company.stock=[];
+        const chest=new Set(pending.chestIds||[]);
+        report.detected=detectChestItems(state,(pending.items||[]).filter(it=>chest.has(it.id)));
         state.company.stock.push(...(pending.items||[]));
         report.items=(pending.items||[]).length;
-        // Les primes des survivants encore là, sur une même note (au prorata si la caisse ne suffit pas ; debts.js).
-        const due=(pending.bonuses||[]).filter(b=>roster.has(b.id)).map(b=>({creditor:rosterOf(state).find(m=>m.id===b.id),amount:b.bonus,kind:"bonus"}));
-        const bill=settleBill(state,due);
-        report.bonusPaid=bill.paid;
-        report.bonusOwed=bill.owed;
-        // Son livre : la récompense, l'or du coffre et la valeur du butin, partagés entre les mercenaires envoyés ; sa prime
-        // (due, et ce qui a été versé).
-        if(ledgerRules){
-          const loot=(pending.items||[]).reduce((s,it)=>s+(Number(itemValues?.value(it))||0),0);
-          ledgerRules.share(rosterOf(state).filter(m=>expedition.memberIds.includes(m.id)),"missions",report.gold+loot,state.day,expedition.sent||expedition.memberIds.length);
-          for(const l of bill.lines){ ledgerRules.addDue(l.creditor,"bonus",l.amount,state.day); ledgerRules.addPaid(l.creditor,l.amount-(Number(l.missing)||0),state.day); }
-        }
+        // Ce que la mission rapporte : la récompense, l'or du coffre et la valeur du butin (item-value.js), coffre compris
+        // après la Détection de l'intendant. Son livre : partagé entre les mercenaires envoyés.
+        const loot=(pending.items||[]).reduce((s,it)=>s+(Number(itemValues?.value(it))||0),0);
+        report.gains=report.gold+loot;
+        if(ledgerRules) ledgerRules.share(rosterOf(state).filter(m=>expedition.memberIds.includes(m.id)),"missions",report.gains,state.day,expedition.sent||expedition.memberIds.length);
+        const paid=payShares(state,pending.shares||[],report.gains);
+        Object.assign(report,{sharePaid:paid.paid,shareOwed:paid.owed,shares:paid.lines});
         // Les montures capturées rentrent avec l'escouade : une place aux Écuries chacune, sinon relâchées.
         if(stableRules&&pending.mounts?.length) report.mounts=stableRules.admit(state,pending.mounts);
       }
@@ -2033,10 +2096,11 @@
       takeBoardOffer(state,offer);
       return {ok:true,expedition,gold:offer.payment};
     }
-    // Retour : chacun tire son sort (rentré, fatigué, blessé), gagne un peu de réputation et touche sa prime ; la
-    // compagnie gagne un peu de renommée.
+    // Retour : chacun tire son sort (rentré, fatigué, blessé) et gagne un peu de réputation ; la compagnie gagne un peu de
+    // renommée. Pas de part du butin (Idan, 2027-01-01 : « pas de prime pour les nouvelles garde du corps... ») : le
+    // paiement du contrat reste à la compagnie.
     function finishBodyguard(state,expedition){
-      const results=[],bonuses=[];
+      const results=[];
       for(const id of expedition.memberIds){
         const m=rosterOf(state).find(x=>x.id===id);
         if(!m) continue;
@@ -2045,20 +2109,15 @@
         if(back.issue==="blesse") m.recovery={kind:"wounded",daysLeft:woundDaysFor(m,back.days,state),sinceDay:state.day};
         const reputation=bodyguard.reputationGain(back.issue);
         addCareerReputation(m,reputation);
-        const bonus=Number(m.contract?.missionBonus)||0;
-        if(bonus>0) bonuses.push({creditor:m,amount:bonus,kind:"bonus"});
         // Les jours de repos réels (dortoir, Bains, Dispensaire, médecin) ; 0 si le dortoir efface la fatigue.
         const days=back.issue==="blesse"?m.recovery.daysLeft:back.issue==="fatigue"?(m.recovery?.daysLeft||0):back.days;
         History.record(m,state.day,"bodyguard",{issue:back.issue,days,client:expedition.offer.client});
-        results.push({mercenary:m,issue:back.issue,days,reputation,bonus});
+        results.push({mercenary:m,issue:back.issue,days,reputation});
       }
-      // Les primes, sur une même note (au prorata si la caisse ne suffit pas ; debts.js).
-      const bill=settleBill(state,bonuses);
-      for(const l of bill.lines){ const r=results.find(x=>x.mercenary===l.creditor); if(r) r.owed=l.missing; }
       const renown=results.length?bodyguard.renownGain():0;
       if(renown) state.company.missionRenown=(Number(state.company.missionRenown)||0)+renown;
       state.expeditions=expeditionsOf(state).filter(e=>e!==expedition);
-      return {expedition,results,bonusPaid:bill.paid,bonusOwed:bill.owed,renown};
+      return {expedition,results,renown};
     }
 
     // AdvanceTime(5) = cinq résolutions successives d'une journée. Seul un nombre entier de jours ≥ 0 est accepté.
@@ -2083,7 +2142,7 @@
       // Au jour J, on organise J+1 (Idan, 2026-11-02 : « on recrute immédiatement, mais on paye le salaire à j+1 et elle
       // peut partir en mission ou faire des actions concrètes à j+1. Seul l'équipement est immédiat ») : il rejoint la
       // compagnie tout de suite (on l'équipe, on planifie sa journée de demain) ; un poste attend le lendemain matin.
-      mercenary.contract={dailySalary:agreed.salary,missionBonus:agreed.bonus,signedDay:state.day,joinDay:state.day+1};
+      mercenary.contract={dailySalary:agreed.salary,missionShare:agreed.share,signedDay:state.day,joinDay:state.day+1};
       rosterOf(state).push(mercenary);
       History.record(mercenary,state.day,"joined",{initial:false});
       // Ses progrès partent de sa signature (progress-history.js).
@@ -2102,7 +2161,7 @@
     // renégocié. L'aptitude Immortel : ses jets de mort en mission sont toujours réussis, ses blessures durent deux fois
     // plus (mission-end.js). Données : old-steward.json,
     // mercenaire. Une seule fois : null s'il est déjà là ou s'il n'y a pas de quoi le créer.
-    function enlistOldSteward(state){
+    function enlistOldSteward(state,{initial=false}={}){
       const D=reference?.oldSteward,M=D?.mercenaire,old=state?.company?.oldSteward;
       if(!M||!generator?.createMercenary||!old||old.memberId!=null) return null;
       const id=state.nextId++;
@@ -2138,9 +2197,11 @@
         const armor=m.items.find(item=>item.itemType==="armor");
         m.equipment={...m.equipment,slots,...(armor?{armorClass:armor.category}:{})};
       }
-      m.contract={dailySalary:Number(M.salaire)||0,missionBonus:Number(M.prime)||0,signedDay:state.day,joinDay:state.day,fixedSalary:true};
+      // Sa part du butin (Idan, 2027-01-01 : « Salaire à 10 PO et 1% ! » ; doc 09 §6).
+      m.contract={dailySalary:Number(M.salaire)||0,missionShare:Number(M.part_du_butin)||0,
+        signedDay:state.day,joinDay:state.day,fixedSalary:true};
       rosterOf(state).push(m);
-      History.record(m,state.day,"joined",{initial:false,oldSteward:true});
+      History.record(m,state.day,"joined",{initial,oldSteward:true});
       if(progressRules) progressRules.start(m,state.day);
       if(ledgerRules) ledgerRules.start(m,state.day);
       old.memberId=m.id;
@@ -2203,12 +2264,12 @@
 
     // Bilan de fin de mission appliqué à la compagnie (10-mission-time §7 et §8, décisions Idan du 2026-10-03) :
     // les morts quittent la compagnie, les blessés et les fatigués deviennent indisponibles,
-    // la prime de mission de chaque survivant sous contrat est payée, et la mort du capitaine met fin à la partie.
-    // aftermath : résultat de MercenairesMissionEnd.resolveMissionEnd. Les participants hors compagnie sont ignorés.
-    // Un bilan déjà appliqué ne crédite pas une seconde fois l'XP, la réputation ni les primes.
+    // la part du butin de chaque survivant sous contrat est notée (report.shares), et la mort du capitaine met fin à la
+    // partie. aftermath : résultat de MercenairesMissionEnd.resolveMissionEnd. Les participants hors compagnie sont ignorés.
+    // Un bilan déjà appliqué ne crédite pas une seconde fois l'XP ni la réputation.
+    // Les parts sont versées au retour de l'escouade, sur ce que la mission rapporte (completeExpeditionCombat, puis
+    // finishExpedition ; doc 17) ; une mission sans expédition ne rapporte rien.
     const appliedAftermaths=new WeakMap();
-    // options.deferBonuses : les primes ne sont pas versées tout de suite (report.bonusesDue) ; une expédition les verse au
-    // retour de l'escouade (doc 17).
     // Nos montures en fin de mission (Idan, 2026-11-07 : « elle a la même fiche qu'un mercenaire ») : results de
     // resolveMissionEnd ; leur repos se compte comme celui de nos mercenaires (Dispensaire, médecin, bains chauds).
     // Renommer un mercenaire librement (Idan, 2026-11-07 : « renommer un mercenaire ou un animal librement »).
@@ -2230,11 +2291,11 @@
         fatigueDays:days=>fatigueDaysFor(days,state,{dormitory:false}),
         learn:(sheet,progress)=>progression?progression.apply(sheet,progression.gains(progress,sheet,{stars})):[]}):null;
     }
-    // options.duel : le Défi du capitaine (applyDuel) — ni prime, ni réputation, ni « retour de mission » dans l'historique.
+    // options.duel : le Défi du capitaine (applyDuel) — ni part, ni réputation, ni « retour de mission » dans l'historique.
     function applyMissionAftermath(state,aftermath,options={}){
       if(appliedAftermaths.has(aftermath)) return appliedAftermaths.get(aftermath);
       const duel=Boolean(options.duel);
-      const report={deaths:[],wounded:[],fatigued:[],bonuses:[],bonusPaid:0,bonusesDue:[],gameOver:false,progression:[],heritage:[]};
+      const report={deaths:[],wounded:[],fatigued:[],shares:[],gameOver:false,progression:[],heritage:[]};
       // Classement du début de mission : les morts d'une même mission sont pondérés sur ce même classement,
       // quel que soit l'ordre des résultats (Idan, 2026-10-20).
       const renownBefore=companyRenown(state);
@@ -2305,18 +2366,10 @@
         // (un duel s'écrit à part).
         if(!duel) History.recordMission(mercenary,state.day,{progress:result.progress,wounded:result.wounded,days,
           nearDeath:result.death&&!result.dead?Number(result.death.p)||0:0});
-        // §8 — La prime de mission individuelle n'est payée que si le mercenaire revient ; pas à celui qui a fui hors de
-        // la carte (Idan, 2026-10-24, doc 17 §8).
-        const bonus=result.offMap||duel?0:Number(mercenary.contract?.missionBonus)||0;
-        if(bonus>0&&options.deferBonuses) report.bonusesDue.push({id:mercenary.id,mercenary,bonus});
-        else if(bonus>0) report.bonuses.push({mercenary,bonus});
-      }
-      // Les primes, sur une même note (au prorata si la caisse ne suffit pas ; debts.js) : la part impayée est due.
-      if(report.bonuses.length){
-        const bill=settleBill(state,report.bonuses.map(b=>({creditor:b.mercenary,amount:b.bonus,kind:"bonus"})));
-        report.bonusPaid=bill.paid;
-        report.bonusOwed=bill.owed;
-        report.bonuses=report.bonuses.map((b,i)=>({...b,owed:bill.lines[i]?.missing||0}));
+        // §8 — La part du butin n'est due qu'au survivant ; pas à celui qui a fui hors de la carte (Idan, 2026-10-24,
+        // doc 17 §8).
+        const share=result.offMap||duel?0:TavernModule.contractShare(mercenary);
+        if(share>0) report.shares.push({id:mercenary.id,mercenary,share});
       }
       if(aftermath.captainDead){
         state.gameOver={day:state.day,reason:"captain-dead"};
@@ -2357,12 +2410,12 @@
       busyReason,
       departScheduled,
       canAdvanceDay,
-      departExpedition,cancelExpedition,
-      completeExpeditionCombat,
+      departExpedition,cancelExpedition,LEADER_REASON,canLead,needsLeader,
+      completeExpeditionCombat,payShares,
       dormitoryFree,
       dormitoryUsed,
       campBuildingRow,campBuildingCodes,campRoomCodes,buildingLevel,placesAt,buildingPlaces,buildingPlacesAt,schoolRooms,trainingRooms,captainTraining,setCaptainTraining,
-      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardContractStats,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,craftWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
+      villageMarket:villageRules,roleOf,roleName,hasRole,roleNames,guardRules,villageLevel,guardContracts,guardContractOf,guardContractStats,guardOffer,guardChance,canAssignGuard,assignGuard,withdrawGuard,checkGuard,guardMorning,guardClient,trainingRoomOf,roomAssignees,roomPlacesUsed,canAssignTraining,assignTraining,removeTraining,runSchoolDay,schoolDayOf,schoolEntryOf,roomAllows,schoolTraining,spellStudy,armorStudy,poisonStudy,lumberjacks,miners,palaceWorkers,alchemists,craftWorkers,dungeonRules,canteenRules,desertionRules,memorialRules,duelRules,canChallenge,applyDuel,cellarRules,applyCellarFight,debtRules,mutinyRules,applyMutinyFight,usurerRules,applyUsurerFight,salaryReviewRules,stableRules,tamingRules,socialPolicy:social,agenda,studyBusy,buildingWork,roomInWork,nextBuildingLevel,startBuilding,campBuildingEffects,
       buildMaterials,withSlaves,buildShortfall,
       woundDaysFor,fatigueDaysFor,recoveryDaysFor,dormitoryFatigueCut,enlistOldSteward,
       dormitoryPlaces,
@@ -2395,7 +2448,6 @@
       ensureAvatars,
       ensureRenamedNames,
       ensureStartingStock,
-      ensureHalvedMissionBonuses,
       ensureTwoHandedGrips,
       ensureOneHandedStyle,
       ensureArmorPorts,

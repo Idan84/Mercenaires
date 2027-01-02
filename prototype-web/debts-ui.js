@@ -33,7 +33,7 @@ function logDebts(report){
   for(const m of stable?.released||[]) tavernLog(debtFill(copy.released,{nom:typeof mountName==="function"?mountName(m):m.name,
     e:typeof mountWords==="function"?mountWords(m).e:""}),"bad");
 }
-// Les primes impayées d'une fin de mission ou d'un retour (report.bonusOwed).
+// Les parts du butin impayées d'un retour (report.shareOwed).
 function bonusDebtLine(owed,list=[]){
   if(!(owed>0)) return "";
   return debtFill(debtCopy().log?.bonus,{montant:fmt(owed),noms:debtNames(list)});

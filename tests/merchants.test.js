@@ -13,6 +13,7 @@ const {createAffinityRules}=require("../game-core/affinity.js");
 const {createItemValues}=require("../game-core/item-value.js");
 const {createTavernRules}=require("../game-core/tavern.js");
 const {createCampaignRules,serializeCampaign,restoreCampaign}=require("../game-core/campaign.js");
+const {createPotionRules}=require("../game-core/potions.js");
 
 const ROOT=path.resolve(__dirname,"..");
 // Les référentiels du jeu, comme le navigateur les charge (prototype-web/reference-data.js).
@@ -21,6 +22,7 @@ const block=source.slice(source.indexOf("REFERENCE_FILES"),source.indexOf("};",s
 const files=Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*"([\w.-]+\.json)"/gm)].map(m=>[m[1],m[2]]));
 assert.equal(files.merchants,"merchants.json","merchants.json chargé par le jeu");
 const reference=Object.fromEntries(Object.entries(files).map(([key,file])=>[key,JSON.parse(fs.readFileSync(path.join(ROOT,"data","reference",file),"utf8"))]));
+const potionRules=createPotionRules({reference});
 
 let seed=29;
 const random=()=>((seed=(seed*16807)%2147483647)/2147483647);
@@ -340,8 +342,10 @@ const defaultAlignment=m=>reference.alignmentGeneration.culture_overrides[m.cult
 for(const m of merchantRows){
   assert.ok(reference.cultures.rows.some(c=>c.nom===m.culture&&String(c.peuples).includes(m.peuple)),m.nom+" : culture de son peuple");
   assert.equal(m.alignement,defaultAlignment(m),m.nom+" : alignement par défaut de sa culture");
-  // Les montures (Idan, 2026-11-07 : Amar le destrier, Ysolwen la licorne) viennent en plus.
-  const gear=m.vend.filter(v=>v.type!=="mount");
+  // Les montures (Idan, 2026-11-07 : Amar le destrier, Ysolwen la licorne) viennent en plus ; les trois fioles de poison
+  // (paralysante, démanaïsante, affaiblissante ; 2027-01-01) comptent pour une, comme l'ancienne Fiole de poison.
+  const vials=m.vend.filter(v=>v.type==="potion"&&/^Fiole /.test(v.objet));
+  const gear=m.vend.filter(v=>v.type!=="mount"&&!vials.slice(1).includes(v));
   assert.ok(gear.length>=6&&gear.length<=7,m.nom+" : autant d'objets que les autres");
   for(const v of m.vend){
     // Une ligne de manuels : tous les sorts de l'école de sa culture (Idan, 2026-10-31).
@@ -354,7 +358,9 @@ for(const m of merchantRows){
     }
     for(const tier of [2,3,4]){
       const it=generator.createItemByName(v.type,v.objet,tier);
-      assert.equal(it?.name,v.objet,m.nom+" : "+v.objet);
+      // Une potion prend le nom de son tier (Idan, 2027-01-01 : Petite, normale, Grande, Énorme) ; son modèle reste.
+      if(v.type==="potion") assert.equal(it?.templateId,"potion:"+reference.potions.rows.find(p=>p.nom===v.objet)?.code,m.nom+" : "+v.objet);
+      else assert.equal(it?.name,v.objet,m.nom+" : "+v.objet);
       assert.ok(values.value(it)>0,v.objet+" T"+tier+" a une valeur");
     }
   }
@@ -371,7 +377,8 @@ for(let i=0;i<2500;i++){
   if(!m.arrived) continue;
   seen[m.arrived.id]=(seen[m.arrived.id]||0)+1;
   const sells=new Set(merchantRows.find(r=>r.id===m.arrived.id).vend.map(v=>v.type==="manual"?"manual|"+v.ecole:v.type+"|"+v.objet));
-  for(const a of twoProbe.market.visit.stock) assert.ok(sells.has(a.item.itemType==="manual"?"manual|"+a.item.school:a.item.itemType+"|"+a.item.name),m.arrived.id+" : "+a.item.name);
+  const listed=item=>item.itemType==="potion"?potionRules.row(item).nom:item.name;
+  for(const a of twoProbe.market.visit.stock) assert.ok(sells.has(a.item.itemType==="manual"?"manual|"+a.item.school:a.item.itemType+"|"+listed(a.item)),m.arrived.id+" : "+a.item.name);
 }
 const passes=Object.values(seen).reduce((a,b)=>a+b,0);
 for(const m of merchantRows) assert.ok(Math.abs((seen[m.id]||0)/passes-1/merchantRows.length)<0.02,"autant de passages : "+JSON.stringify(seen));

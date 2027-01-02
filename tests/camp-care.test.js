@@ -182,5 +182,6 @@ assert.match(company(),/data-camp-build="baths" disabled>Améliorer : niveau 4<\
 ui.logCampBuildings([{kind:"building",code:"baths",name:"Bains chauds",level:3}]);
 assert.deepEqual(log.at(-1),{message:"Bains chauds : niveau 3 terminé (fatigue réduite de 3 jours · mana récupéré par jour +15 %).",kind:"turn"});
 const news=fs.readFileSync(path.join(ROOT,"prototype-web","day-news-ui.js"),"utf8");
-assert.match(news,/for\(const b of report\.buildings\|\|\[\]\) entries\.push\(\{tone:"good",icon:"build",text:b\.name\+" niveau "\+fmt\(b\.level\)\}\);/);
+// Avec la blague « Big Mac » (Idan, 2027-01-01 ; tests/build-joke.test.js) et le lieu pour ses vignettes.
+assert.match(news,/for\(const b of report\.buildings\|\|\[\]\) entries\.push\(\{tone:"good",icon:"build",text:b\.name\+" niveau "\+fmt\(b\.level\),/);
 console.log("Dispensaire et Bains chauds : barème, chantiers, blessures, fatigue, mana, Ma Compagnie — OK");

@@ -61,7 +61,7 @@ assert.equal(P.pageOf("ludus_force").cle,"salle_entrainement");
 // Puis l'Académie, le Labo, la Grange, le Palais (Idan, 2026-12-26 : « comme le Ludus ») et le Cachot ; pas encore la
 // Cabane, la Guilde ni la Cave.
 for(const code of ["survival_academy","alchemy_lab","pleasure_palace"]) assert.equal(P.pageOf(code).cle,"batiment_entrainement",code);
-for(const code of ["survival_fire","alchemy_traps","pleasure_backroom"]) assert.equal(P.pageOf(code).cle,"salle_entrainement",code);
+for(const code of ["survival_fire","blade_dual","pleasure_backroom"]) assert.equal(P.pageOf(code).cle,"salle_entrainement",code);
 // La Grange a ses pages (Idan, 2026-12-26 : la bibliothèque des montures ; barn-ui.js) : le hall, puis ses salles.
 assert.equal(P.pageOf("trainer_barn").cle,"grange");
 for(const code of ["trainer_stables","trainer_kennel","trainer_aviary","trainer_pit"]) assert.equal(P.pageOf(code).cle,"salle_grange",code);
@@ -73,7 +73,7 @@ assert.equal(P.pageOf("cellar"),null);
 // Puis les sept ateliers (Idan, 2026-12-30 : « ajouter les pages Ebeniste / Forgeron / Pyrotechnicien / Couturier /
 // Enchanteur/ Bijoutier / Tanneur ») : la page atelier ; au niveau 1 dès le début. Ceux qui ont un métier (Idan,
 // 2026-12-30 : « L'atelier a 10 niveaux » ; « Le prix des 10 niveaux : parfait ») : 10 niveaux au prix de la Cabane ;
-// l'Enchanteur, sans prix ni niveau suivant. Les six de métier ont leur page (Idan, 2026-12-30 : « je te laisse faire
+// l'Enchanteur aussi depuis qu'il a son métier (Idan, 2027-01-01). Les sept ont leur page (Idan, 2026-12-30 : « je te laisse faire
 // les pages en mode premaquette ») : ceux qui y travaillent (« À l’atelier ») et l'amélioration, comme la Cabane.
 const ATELIERS=["cabinetmaker","blacksmith","pyrotechnist","tailor","enchanter","jeweler","tanner"];
 assert.deepEqual([P.pageOf("village").cle,P.pageOf("village").tableau],["village",["lumber_camp","miners_guild","alchemy_lab",...ATELIERS]]);
@@ -82,7 +82,7 @@ for(const code of ATELIERS){
   const row=byCode.get(code);
   assert.equal(P.pageOf(code).cle,row.metier?"atelier_metier":"atelier",code);
   assert.deepEqual([row.niveau_depart,row.niveaux,row.prix_base,row.requiert,row.lieu],
-    row.metier?[1,10,byCode.get("lumber_camp").prix_base,null,null]:[1,1,null,null,null],code);
+    row.metier?[null,10,byCode.get("lumber_camp").prix_base,null,null]:[1,1,null,null,null],code);
 }
 
 // Le rendu : l'en-tête, les briques dans l'ordre, le menu, puis les panneaux et les fenêtres.
@@ -105,10 +105,8 @@ assert.doesNotMatch(html,/batiment-menu/);
 // à la Construction ; aucune page n'a plus de brique de description.
 assert.doesNotMatch(html,/batiment-phrase|Le cochon est graissé/);
 for(const page of data.rows) assert.ok(!JSON.stringify(page.briques||[]).match(/"(phrase|description_salle)"/),page.nom||page.id);
-// L'atelier sans métier (l'Enchanteur) : son titre, rien d'autre (pas de sous-titre de niveau).
-levels.enchanter=1;
-assert.match(P.render(P.pageOf("enchanter"),{c:{},code:"enchanter"}),
-  /^<aside class="dorm-sheet parchemin batiment-sheet">\s*<header><p class="titre-carte" tabindex="-1">Enchanteur<\/p><\/header>\s*<\/aside>$/);
+// L'Enchanteur a maintenant son métier (Idan, 2027-01-01) : la page des ateliers ; plus de page sans métier.
+assert.equal(data.rows.some(page=>page.cle==="atelier"),false);
 // Un atelier de métier : son titre et son niveau, puis l'amélioration (« À l’atelier » vient de lumber-ui.js).
 levels.blacksmith=1;
 assert.match(P.render(P.pageOf("blacksmith"),{c:{},code:"blacksmith"}),
@@ -125,13 +123,14 @@ Object.assign(rules,{palaceWorkers:{HALL:"pleasure_palace",slots:()=>2,entriesOf
 Object.assign(ctx,{presenceButton:(key,title,sub)=>`<button data-presence-open="${key}">${title} · ${sub}</button>`,
   presenceSheet:(key,{title,places,cards,empty})=>`<aside class="presence">${title} ${places.used}/${places.total} ${cards.join("")||empty}</aside>`,
   presenceCard:(m,{detail})=>`<div class="carte-m">${m.name} ${detail}</div>`,
-  MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js")});
+  campPresence:{open:null,page:0,pick:null},MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js")});
 for(const f of ["lumber-ui.js","dungeon-ui.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT,"prototype-web",f),"utf8"),ctx);
 const campagne={day:4,company:{roster:[{id:"a",name:"Aldo"}]}};
 levels.pleasure_palace=1;levels.dungeon=1;
 html=P.render(P.pageOf("pleasure_palace"),{c:campagne,code:"pleasure_palace"});
 assert.match(html,/<button data-presence-open="work:pleasure_palace">Au Palais · 1 mercenaire<\/button>/,"ceux qui travaillent au Palais");
-assert.match(html,/<aside class="presence">Au Palais 1\/2 <div class="carte-m">Aldo dès demain<\/div><\/aside>/);
+// Chaque carte a sa croix pour le retirer (lumber-ui.js, campWorkPresence).
+assert.match(html,/<aside class="presence">Au Palais 1\/2 <div class="presence-slot"><div class="carte-m">Aldo dès demain<\/div>\s*<button type="button" class="presence-retirer" data-course="palace" data-work-withdraw="a"[^>]*>×<\/button><\/div><\/aside>/);
 assert.doesNotMatch(html,/À l’entraînement/,"le hall du Palais n'apprend rien");
 html=P.render(P.pageOf("dungeon"),{c:campagne,code:"dungeon"});
 assert.match(html,/<nav class="batiment-menu" aria-label="Le Cachot"><button data-presence-open="dungeon">Au cachot · 1 mercenaire<\/button><button disabled>Avoir une discussion approfondie<\/button><\/nav>/,

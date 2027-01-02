@@ -61,7 +61,8 @@ for(const s of spells){
   assert.ok(exists("prototype-web/assets/"+s.icone.replace(/\.webp$/,"-large.webp")),s.nom+" : grande icône");
   assert.ok(exists("prototype-web/assets/pictos/ecole-"+s.ecole.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()+".webp"),s.ecole+" : logo");
 }
-assert.match(ui,/item\?\.itemType==="manual"\?" gear-tile--art gear-tile--manual":/,"la case d'un manuel : sans cadre de tier");
+assert.match(ui,/const bare=item\?\.itemType==="manual"\|\|item\?\.itemType==="mount";/,"la case d'un manuel ou d'un compagnon");
+assert.match(ui,/art\?bare\?` gear-tile--art gear-tile--bare gear-tile--/,"la case d'un manuel : sans cadre de tier");
 assert.doesNotMatch(ui,/gear-school/,"ni logo d'école sur la case");
 
 // Le texte d'un manuel : son effet en formule plutôt que « 0 à 0 » (Idan, 2026-12-24).

@@ -17,13 +17,15 @@
 //   niveau du bâtiment), au plus 95 % ;
 //   armure : X = (Force + Endurance) / 2 − 10 par cran au-delà de la légère + Transmission du savoir du Vétéran / 5 s'il a
 //   lui-même ce port ;
-//   empoisonnement : X = (Intelligence + Dextérité) / 2 + Résistance au poison + Transmission du savoir de l'Alchimiste / 5
-//   s'il a lui-même l'aptitude.
+//   empoisonnement (Idan, 2027-01-01 : « on le reserve à un mec qui bosse dans le labo » ; « en fonction de leur
+//   intelligence et de leur niveau d'alchimie » ; plus de maître) : X = (Intelligence + Alchimie) / 2, Alchimie la valeur
+//   montrée (Alchimie + Artisanat, skill-categories.js) ; seul un alchimiste du Labo l'apprend, et il y travaille
+//   pendant ce temps.
 //   Réussi : il a l'aptitude (pour une armure, ce port et ceux d'en dessous).
 // - Le faire sortir avant la fin : rien n'est acquis.
 // - Affinité avec le capitaine, comme pour un sort : +5 à l'entrée, −2 s'il refuse, +10 quand il sait, −10 si on le fait
-//   sortir. Le maître du bâtiment gagne 20 XP de Transmission du savoir par élève et par jour.
-// Constantes : spell_study.* (les mêmes que pour un sort), armor_study.daily.*, poison_study.daily.*.
+//   sortir. Le maître du bâtiment (le Vétéran) gagne 20 XP de Transmission du savoir par élève et par jour.
+// Constantes : spell_study.* (les mêmes que pour un sort), armor_study.daily.*.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
   const history=node?require("./history.js"):root.MercenairesHistory;
@@ -41,10 +43,11 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(History,ArmorPorts,Persuasion,OldSteward,Words,Odds,Agenda){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
+  // Alchimie et sa catégorie Artisanat (skill-categories.js) : la valeur montrée.
+  const SkillCategories=globalThis.MercenairesSkillCategories||require("./skill-categories.js");
   const TRANSMISSION="Transmission du savoir";
   const POISONER="Empoisonnement des armes";
   const stat=(m,name)=>Number(m?.stats?.[name])||0;
-  const resistance=(m,name)=>Number(m?.resistances?.[name])||0;
   const martial=m=>m?.skills?.martial||((m.skills||(m.skills={})).martial={});
 
   // Ce qu'on apprend : le bâtiment, ce qui reste à apprendre, la valeur de base du test, ce que sait le maître, ce qu'on
@@ -66,17 +69,20 @@
         };
       }},
     poison:{hall:"alchemy_lab",store:"poisonStudies",offerDay:"poisonStudyOfferDay",kind:"poison_study",
-      text:{build:"Il faut d’abord construire le Labo d’alchimie.",known:"Il sait déjà empoisonner une arme.",
-        place:"{Il|Elle} doit s’entraîner au Labo d’alchimie.",
-        planned:"Il entre au Labo d’alchimie demain matin.",
+      // Le Labo à construire : la phrase de son travail (lumber.js, chargé après ce module : lue au moment du refus).
+      text:{get build(){ return (globalThis.MercenairesLumber||require("./lumber.js")).COURSES.alchemy.text.noHall; },
+        known:"Il sait déjà empoisonner une arme.",
+        place:"{Il|Elle} doit travailler au Labo d’alchimie.",
+        planned:"Il commence l’empoisonnement au Labo demain matin.",
         active:"Il apprend à empoisonner une arme au Labo d’alchimie."},
-      setup:k=>{
-        const weight=k("poison_study.daily.resistance_weight",1);
+      setup:()=>{
+        const alchemy=m=>SkillCategories.shownValue("craft","Alchimie",(g,n)=>Number(m?.skills?.[g]?.[n])||0)||0;
         return {
-          divisor:k("poison_study.daily.master_divisor",5),
+          divisor:null,
           next:m=>m?.skills?.martial?.[POISONER]===true?null:POISONER,
-          base:m=>(stat(m,"Intelligence")+stat(m,"Dextérité"))/2+weight*resistance(m,"Résistance au poison"),
-          masterKnows:master=>master?.skills?.martial?.[POISONER]===true,
+          base:m=>(stat(m,"Intelligence")+alchemy(m))/2,
+          // Pas de maître (Idan, 2027-01-01 : « Le poste n'est plus un poste de maître »).
+          masterKnows:()=>false,
           grant:m=>{ martial(m)[POISONER]=true; }
         };
       }}
@@ -84,7 +90,8 @@
 
   // camp : { buildingLevel(state, code), masterOf(state) (le maître du bâtiment ;
   //          veteranOf, l'ancien nom), expeditionOf(state, id), busyElsewhere(state, id) → raison ou null (un autre
-  //          apprentissage) } (campaign.js). course : "armor" (par défaut) ou "poison".
+  //          apprentissage), placeOf(state, m) → le bâtiment où il s'entraîne ou travaille } (campaign.js). course :
+  //          "armor" (par défaut) ou "poison".
   function createAptitudeStudyRules({reference,random=Math.random,affinity=null,progression=null,camp,course="armor"}={}){
     const oldSteward=OldSteward?OldSteward.createOldSteward({reference}):null;
     const COURSE=COURSES[course];
@@ -103,10 +110,11 @@
         learned:k("spell_study.affinity.learned",10),stopped:k("spell_study.affinity.stopped",-10)}
     };
     const masterOf=state=>(camp.masterOf||camp.veteranOf)?.(state)||null;
-    // Un sous-rôle de l'entraînement (Idan, 2026-12-30 : « Pour les armures, il s'entraine à l'academie. Pour le poison,
-    // il doit travailler comme alchimiste ») : il s'entraîne dans ce bâtiment (sa salle principale ou une aile). Sans
-    // camp.trainingBuildingOf (hors du jeu), pas de condition.
-    const inHall=(state,m)=>!camp.trainingBuildingOf||camp.trainingBuildingOf(state,m)===HALL;
+    // Là où il doit être (Idan, 2026-12-30 : « Pour les armures, il s'entraine à l'academie. Pour le poison, il doit
+    // travailler comme alchimiste ») : camp.placeOf(state, m), le bâtiment où il s'entraîne (armure : sa salle principale
+    // ou une aile) ou celui où il travaille (poison : le Labo). Sans camp.placeOf (hors du jeu), pas de condition.
+    const placeOf=camp.placeOf||camp.trainingBuildingOf;
+    const inHall=(state,m)=>!placeOf||placeOf(state,m)===HALL;
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
     const captainOf=state=>memberOf(state,state.company.captainId);

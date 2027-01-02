@@ -260,7 +260,8 @@ assert.match(company(),/data-construction-list="upgrade" aria-pressed="true"/);
 assert.match(list(),/^<div class="dorm-sheet parchemin dorm-build-sheet construction-liste">\s*<p class="titre-carte" tabindex="-1">Bâtiments à améliorer<\/p>\s*<button type="button" class="sheet-close croix" data-construction-list-close aria-label="Fermer la liste">×<\/button>\s*<label class="build-slaves"/);
 // En grand (Idan, 2026-12-31) : le Dortoir, l'image de sa dernière qualité (« effet Big Mac »), le bouton capitaine.
 assert.match(list(),/<article class="construction-carte"><img class="construction-image" src="assets\/dormitory\/dortoir-10\.jpg"[^>]*><div class="construction-texte"><h3>Dortoir<\/h3><p>Niveau 0 · 0 \/ 25 places occupées<\/p><\/div><div class="construction-prix"><\/div><button type="button" class="cap-btn cap-btn--plein construction-bouton" data-open-dormitory-build>Améliorer<\/button><\/article>/);
-assert.match(list(),/data-construction-step="-1" aria-label="Précédents" disabled>‹<\/button>[\s\S]*data-construction-step="1" aria-label="Suivants" disabled>›<\/button>/,"une seule page : les deux flèches grisées");
+// Les flèches dorées du kit (Idan, 2027-01-01 : « On reprend les fleches dorées qu'on utilise partout ! »).
+assert.match(list(),/data-construction-step="-1" aria-label="Précédents" disabled><img src="assets\/kit\/fleches\/gauche\.webp" alt=""><\/button>[\s\S]*data-construction-step="1" aria-label="Suivants" disabled><img src="assets\/kit\/fleches\/droite\.webp" alt=""><\/button>/,"une seule page : les deux flèches grisées");
 assert.doesNotMatch(list(),/data-dorm-expand|data-dorm-quality/,"les chantiers du Dortoir se lancent au Dortoir");
 ui.chooseConstructionList("upgrade");
 assert.equal($("construction-list").hidden,true,"un second clic la ferme");
@@ -268,7 +269,7 @@ assert.equal(styles["--dormitory-bg"],'url("https://jeu.test/assets/dormitory/do
 // Le Dortoir : Mes mercenaires puis Construction, qui ouvre à droite les chantiers et la chambre VIP, grisée (à venir).
 assert.equal(build(),"","le parchemin Construction est fermé");
 assert.equal($("dormitory-build").hidden,true);
-assert.match(sheet(),/data-destination="Mes mercenaires">[\s\S]*?data-dorm-build aria-pressed="false">\s*<span class="dorm-row-icon"><span class="image-attente" aria-hidden="true"><\/span><\/span>\s*<span class="dorm-row-text"><b>Construction<\/b><small>Aucun chantier<\/small><\/span>/);
+assert.match(sheet(),/data-destination="Mes mercenaires">[\s\S]*?data-dorm-build aria-pressed="false">\s*<span class="dorm-row-icon"><img class="dorm-icon dorm-icon--construction" src="assets\/dormitory\/icones\/construction.webp"[^>]*><\/span>\s*<span class="dorm-row-text"><b>Construction<\/b><small>Aucun chantier<\/small><\/span>/);
 assert.doesNotMatch(sheet(),/data-dorm-expand|data-dorm-quality|data-dorm-quarter|data-build-slaves/,"les chantiers sont dans le parchemin Construction");
 ui.setDormitoryBuild(true);
 assert.equal($("dormitory-build").hidden,false);

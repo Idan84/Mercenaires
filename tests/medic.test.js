@@ -81,7 +81,7 @@ assert.equal(rules.woundDaysFor(wounded,1,state),1,"au moins 1 jour");
 const renown=rules.companyRenown(state);
 assert.equal(renown.parts.medic,50);
 state.company.medicId=null;
-assert.equal(rules.companyRenown(state).total,renown.total-50);
+assert.ok(Math.abs(rules.companyRenown(state).total-(renown.total-50))<1e-9,"moins sa Médecine");
 state.company.medicId=doc.id;
 
 // XP : 10 XP de Médecine par jour que la blessure a duré, à la guérison.

@@ -367,11 +367,6 @@
         "hideZero": true
       },
       {
-        "key": "alchemistDays",
-        "label": "Jours à la tête du Labo",
-        "hideZero": true
-      },
-      {
         "key": "pleasureMasterDays",
         "label": "Jours à la tête du Palais",
         "hideZero": true
@@ -409,55 +404,57 @@
         }
       },
       "steward": {
-        "accord": "Devient {l’intendant|l’intendante} de la compagnie."
+        "accord": "Devient {l’intendant|l’intendante} de la compagnie.",
+        "refus": "Refuse, pour de bon, de devenir {l’intendant|l’intendante}."
       },
       "recall": {
         "accord": "Perd son poste d’intendant après {jours}."
       },
       "medic": {
-        "accord": "Devient {le médecin|la médecin} de la compagnie."
+        "accord": "Devient {le médecin|la médecin} de la compagnie.",
+        "refus": "Refuse, pour de bon, de devenir {le médecin|la médecin}."
       },
       "medic_recall": {
         "accord": "Perd son poste de médecin après {jours}."
       },
       "director": {
-        "accord": "Prend la direction de l’École de magie."
+        "accord": "Prend la direction de l’École de magie.",
+        "refus": "Refuse, pour de bon, de prendre la direction de l’École de magie."
       },
       "director_recall": {
         "accord": "Perd son poste de directeur de l’École de magie après {jours}."
       },
       "doctore": {
-        "accord": "Devient {le|la} Doctore du Ludus."
+        "accord": "Devient {le|la} Doctore du Ludus.",
+        "refus": "Refuse, pour de bon, de devenir {le|la} Doctore du Ludus."
       },
       "doctore_recall": {
         "accord": "Perd son poste de Doctore après {jours}."
       },
       "veteran": {
-        "accord": "Devient le Vétéran de l’Académie de la survie."
+        "accord": "Devient le Vétéran de l’Académie de la survie.",
+        "refus": "Refuse, pour de bon, de devenir le Vétéran de l’Académie de la survie."
       },
       "veteran_recall": {
         "accord": "Perd son poste de Vétéran après {jours}."
       },
       "bladeMaster": {
-        "accord": "Devient le Maître des lames du Cercle."
+        "accord": "Devient le Maître des lames du Cercle.",
+        "refus": "Refuse, pour de bon, de devenir le Maître des lames du Cercle."
       },
       "bladeMaster_recall": {
         "accord": "Perd son poste de Maître des lames après {jours}."
       },
-      "alchemist": {
-        "accord": "Devient l’Alchimiste du Labo d’alchimie."
-      },
-      "alchemist_recall": {
-        "accord": "Perd son poste d’Alchimiste après {jours}."
-      },
       "pleasureMaster": {
-        "accord": "Devient le Maître des plaisirs du Palais."
+        "accord": "Devient le Maître des plaisirs du Palais.",
+        "refus": "Refuse, pour de bon, de devenir le Maître des plaisirs du Palais."
       },
       "pleasureMaster_recall": {
         "accord": "Perd son poste de Maître des plaisirs après {jours}."
       },
       "trainer": {
-        "accord": "Devient le Dresseur de la Grange du dresseur."
+        "accord": "Devient le Dresseur de la Grange du dresseur.",
+        "refus": "Refuse, pour de bon, de devenir le Dresseur de la Grange du dresseur."
       },
       "trainer_recall": {
         "accord": "Perd son poste de Dresseur après {jours}."
@@ -708,6 +705,7 @@
     "corvee_lumber": "Bûcheronner",
     "corvee_mine": "La mine",
     "corvee_palace": "Le Palais des plaisirs",
+    "corvee_alchemy": "Le Labo d’alchimie",
     "corvee_blacksmith": "Chez le Forgeron",
     "corvee_tanner": "Chez le Tanneur",
     "corvee_jeweler": "Chez le Bijoutier",
@@ -790,6 +788,7 @@
       "lumber": "{prenom} ferait {un bon bûcheron|une bonne bûcheronne}.",
       "mine": "{prenom} ferait {un bon mineur|une bonne mineuse}.",
       "palace": "{prenom} ferait des merveilles au Palais des plaisirs.",
+      "alchemy": "{prenom} ferait {un bon|une bonne} alchimiste.",
       "blacksmith": "{prenom} ferait {un bon forgeron|une bonne forgeronne}.",
       "tanner": "{prenom} ferait {un bon tanneur|une bonne tanneuse}.",
       "jeweler": "{prenom} ferait {un bon bijoutier|une bonne bijoutière}.",

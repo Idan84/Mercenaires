@@ -340,7 +340,7 @@ function logExpeditionReport(report){
   for(const r of report.returned){
     const e=r.expedition;
     tavernLog(e.memberIds.length
-      ?"L’escouade "+offerPlace(e.offer,"du")+" est rentrée"+(r.gold?" : +"+fmt(r.gold)+" PO":"")+(r.items?", "+r.items+" objet"+(r.items>1?"s":"")+" à l’Intendance":"")+(r.bonusPaid?", primes versées "+fmt(r.bonusPaid)+" PO":"")+(r.bonusOwed?", "+fmt(r.bonusOwed)+" PO de primes restent dues":"")+"."
+      ?"L’escouade "+offerPlace(e.offer,"du")+" est rentrée"+(r.gold?" : +"+fmt(r.gold)+" PO":"")+(r.items?", "+r.items+" objet"+(r.items>1?"s":"")+" à l’Intendance":"")+(r.sharePaid?", parts du butin versées "+fmt(r.sharePaid)+" PO":"")+(r.shareOwed?", "+fmt(r.shareOwed)+" PO de parts restent dues":"")+"."
       :"Personne ne revient "+offerPlace(e.offer,"du")+".",r.gold?"gear":"info");
     if(typeof logStableArrivals==="function") logStableArrivals(r.mounts);
   }
@@ -349,7 +349,7 @@ function logExpeditionReport(report){
 }
 
 // Retour de garde du corps (Idan, 2026-10-25 : une ligne par mercenaire ; 2026-12-30 : dans le bulletin du matin, pas
-// dans une fenêtre à part) : sa phrase, et le détail (le client, fatigué ou blessé, réputation, prime). Le bulletin
+// dans une fenêtre à part) : sa phrase, et le détail (le client, fatigué ou blessé, réputation). Le bulletin
 // (day-news-ui.js, dayDigest) et le journal de bord les reprennent.
 function bodyguardReturnLine(r){
   return MercenairesRecruitDialogue.fillFor(r.mercenary,bodyguardTexts()[r.issue]||"");
@@ -358,7 +358,7 @@ function bodyguardReturnLines(report){
   const state=r=>(r.issue==="blesse"?"Blessé":"Fatigué")+(MercenairesRecruitDialogue.isFemale(r.mercenary)?"e":"");
   const client="Garde du corps : "+String(report.expedition?.offer?.client||"").toLocaleLowerCase("fr");
   return (report.results||[]).map(r=>({mercenary:r.mercenary,issue:r.issue,text:bodyguardReturnLine(r),
-    detail:[client,r.days?`${state(r)} ${r.days} jour${r.days>1?"s":""}`:"",r.reputation?`réputation +${fmt(r.reputation)}`:"",r.bonus?`prime ${fmt(r.bonus)} PO${r.owed?` (${fmt(r.owed)} PO dues)`:""}`:""].filter(Boolean).join(" · ")}));
+    detail:[client,r.days?`${state(r)} ${r.days} jour${r.days>1?"s":""}`:"",r.reputation?`réputation +${fmt(r.reputation)}`:""].filter(Boolean).join(" · ")}));
 }
 function logBodyguardReturn(report){
   for(const line of bodyguardReturnLines(report)) tavernLog(line.text,"turn");

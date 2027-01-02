@@ -119,11 +119,13 @@ function plaquesDe(tags,{max=12,mesure=null}={}){
 
 // ---- Les pictos peuple / culture / ascendance (picto-ui.js : pictoPath, PICTO_OPTIQUE) ----
 const ficheSlug=n=>String(n??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+// kind : celui des pictos du jeu (picto-ui.js) ; au survol, la même bulle que partout (Idan, 2027-01-01 : « Il manque le
+// détail au survol quand on passe sur les pictos de peuple, culture et ascendance ») : Peuple, son nom, sa description.
 function pictosDe(m,optiques={}){
   const o=k=>{const x=optiques[k];return x?`--picto-s:${x.s};--picto-sy:${x.sy??1};--picto-dy:${x.dy}%`:"";};
-  const l=[{type:"peuple",nom:m.peuple,src:`assets/pictos/peuple-${ficheSlug(m.peuple)}.webp`}];
-  if(m.culture) l.push({type:"culture",nom:m.culture,src:`assets/pictos/culture-${ficheSlug(m.culture)}.webp`,optique:o(ficheSlug(m.culture))});
-  if(m.ascendance) l.push({type:"ascendance",nom:m.ascendance,src:`assets/pictos/ascendance-${ficheSlug(m.ascendance)}.webp`,goutte:true});
+  const l=[{type:"peuple",kind:"people",nom:m.peuple,src:`assets/pictos/peuple-${ficheSlug(m.peuple)}.webp`}];
+  if(m.culture) l.push({type:"culture",kind:"culture",nom:m.culture,src:`assets/pictos/culture-${ficheSlug(m.culture)}.webp`,optique:o(ficheSlug(m.culture))});
+  if(m.ascendance) l.push({type:"ascendance",kind:"ascendance",nom:m.ascendance,src:`assets/pictos/ascendance-${ficheSlug(m.ascendance)}.webp`,goutte:true});
   return l;
 }
 
@@ -176,7 +178,7 @@ function ficheVue(m,{onglets=[],actif=null,mesure=null,optiques={}}={}){
   return {...m,
     reputation:{...rep,metal_fr:metal,liste:Array.from({length:5},(_,i)=>({plein:i<rep.etoiles,metal}))},
     affinite:aff?{...aff,liste:Array.from({length:10},(_,i)=>({plein:i<aff.coeurs}))}:null,
-    salaire_txt:ficheNombre(m.salaire),prime_txt:ficheNombre(m.prime),etat,role:m.role||null,de_prenom:ficheDe(m.prenom),
+    salaire_txt:ficheNombre(m.salaire),etat,role:m.role||null,de_prenom:ficheDe(m.prenom),
     pictos:pictosDe(m,optiques),colonnes_tags,
     tags:plaquesDe(m.tags||[],{mesure:mesure?texte=>mesure(texte)*TAG_LIGNE/largeur:null}),
     au_camp:ficheAuCamp(etat),

@@ -121,5 +121,11 @@ console.log(JSON.stringify({ok:true,pictos:files.length},null,2));
   assert.match(commun,/#picto-tip\{position:fixed;/);
   for(const page of ["index.html","creation-capitaine.html"]) assert.match(fs.readFileSync(path.join(WEB,page),"utf8"),/href="commun\.css"/,page);
   // Une bulle vide ne s'ouvre pas ; la bulle se trouve aussi dans les blocs de la fiche complète (shadow DOM).
-  assert.match(fs.readFileSync(path.join(WEB,"picto-ui.js"),"utf8"),/composedPath[^;]*matches\?\.\('\[data-bulle\]:not\(\[data-bulle=""\]\)'\)/);
+  const tips=fs.readFileSync(path.join(WEB,"picto-ui.js"),"utf8");
+  assert.match(tips,/const tipPathOf=event=>event\.composedPath/);
+  assert.match(tips,/tipPathOf\(event\)\.find\(n=>n\?\.matches\?\.\('\[data-bulle\]:not\(\[data-bulle=""\]\)'\)\)/);
+  assert.match(tips,/tipPathOf\(event\)\.find\(n=>n\?\.matches\?\.\("\.picto\[data-picto-name\]"\)\)/);
+  // D'un picto à son voisin du même bloc, le survol ne remonte pas jusqu'au document (Idan, 2027-01-01 : les pictos
+  // d'Origines de l'En bref) : chaque bloc de la fiche écoute aussi.
+  assert.match(fs.readFileSync(path.join(WEB,"full-sheet-ui.js"),"utf8"),/attachShadow\(\{mode:"open"\}\);\n  if\(typeof listenTips==="function"\) listenTips\(root\);/);
 }

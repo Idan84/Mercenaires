@@ -140,7 +140,7 @@ Décisions d'Idan du 2026-11-06 : « Ce qu'il fait sur le terrain × comment il 
 - **Les grades sont des titres, eux aussi** (Idan, 2026-11-29 : « Une femme est lieutenant ou capitaine », « ce sont
   des titres. Donc au masculin / neutre », « Madame le président ») : Capitaine et Lieutenant, pour une femme comme
   pour un homme. **Les postes s'accordent** (Idan, 2026-12-27 : « on garde l'accord pour les postes ») : Intendante,
-  Médecin, Directrice de l'École, Doctore ; le Vétéran, le Maître des lames, l'Alchimiste, le Maître des plaisirs et le
+  Médecin, Directrice de l'École, Doctore ; le Vétéran, le Maître des lames, le Maître des plaisirs et le
   Dresseur restent au masculin (Idan, 2026-12-27 : « Garder le masculin »). Leurs noms, sous toutes leurs formes :
   la table des postes (`camp-posts.js`). Un **adjectif**, lui, s'accorde (« Courageuse ») : dans les répliques,
   *{vieux|vieille}*, *{né|née}* restent accordés.
@@ -261,5 +261,8 @@ Rempart, Archer, Arbalétrier, Guetteur, Mage de Foudre (« en herbe » pour pre
 - L'étalonnage (étalon, seuils, mesure) se fait sur 4 000 recrues ; il est à refaire quand la génération, le combat, les
   sorts ou les sous-catégories changent. L'équipement et la progression suivent tout seuls : les mesures passent par les
   règles du combat.
+- Comme l'aura, mesurée chez tous comme s'ils étaient capitaines, les sources de la ceinture (poison de la fiole,
+  potions de soins) se mesurent chez tous comme s'ils portaient la fiole ou une Potion de soins (T2) : depuis les douze
+  potions (2027-01-01), une recrue en porte trop rarement une pour poser des seuils.
 - **Garde-fous** (Idan, 2026-10-31) : la publication bloque si un sort ou une créature n'a pas de rôle (sauf Purge et
   Célérité, sans rôle), ou si l'étalonnage n'est plus celui que donnent les règles.

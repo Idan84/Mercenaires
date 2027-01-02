@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "combat-states",
-  "description": "Les pictos d’état au-dessus des socles de la vue ISO (Chatty, assets-src/Pions/etats/ ; tableau validé par Idan, 2026-12-29 : « Valider le tableau »). Un picto par état, dans la couleur de sa famille (la palette de Chatty) ; quatre au plus par pion, dans l’ordre des familles (le néfaste d’abord, puis la situation, le bénéfique, la nature), puis dans l’ordre des lignes. Ce qui allume chaque état : game-core/combat-states.js.",
+  "description": "Les pictos d’état au-dessus des socles de la vue ISO (Chatty, assets-src/Pions/etats/ ; tableau validé par Idan, 2026-12-29 : « Valider le tableau »). Un picto par état, dans la couleur de sa famille (la palette de Chatty) ; quatre au plus par pion, dans l’ordre des familles (le néfaste d’abord, puis la situation, le bénéfique, la nature), puis dans l’ordre des lignes. Ce qui allume chaque état : game-core/combat-states.js. Les poisons (Idan, 2027-01-01 ; poisons.json) : un état par poison, cumulables, empoisonne_<code du poison>, chacun dans la couleur de son poison (Chatty, Idan84/Mercenaires#1171 : jaune, bleu, vert) au lieu de celle de la famille.",
   "familles": [
     {
       "code": "nefaste",
@@ -41,117 +41,153 @@
     {
       "source": "Picto (prototype-web/assets/pions/etats/)",
       "key": "picto"
+    },
+    {
+      "source": "Couleur (null : celle de la famille)",
+      "key": "couleur"
     }
   ],
-  "row_count": 18,
+  "row_count": 20,
   "rows": [
     {
-      "code": "empoisonne",
-      "nom": "Empoisonné",
+      "code": "empoisonne_paralysing",
+      "nom": "Empoisonné (paralysant)",
       "famille": "nefaste",
-      "picto": "poisoned"
+      "picto": "poisoned_paralysing",
+      "couleur": "#FFD65A"
+    },
+    {
+      "code": "empoisonne_mana_drain",
+      "nom": "Empoisonné (démanaïsant)",
+      "famille": "nefaste",
+      "picto": "poisoned_mana_drain",
+      "couleur": "#61C8FF"
+    },
+    {
+      "code": "empoisonne_weakening",
+      "nom": "Empoisonné (affaiblissant)",
+      "famille": "nefaste",
+      "picto": "poisoned_weakening",
+      "couleur": "#82E66B"
     },
     {
       "code": "endormi",
       "nom": "Endormi",
       "famille": "nefaste",
-      "picto": "asleep"
+      "picto": "asleep",
+      "couleur": null
     },
     {
       "code": "incapable",
       "nom": "Incapable d’agir",
       "famille": "nefaste",
-      "picto": "incapacitated"
+      "picto": "incapacitated",
+      "couleur": null
     },
     {
       "code": "immobilise",
       "nom": "Immobilisé",
       "famille": "nefaste",
-      "picto": "immobilized"
+      "picto": "immobilized",
+      "couleur": null
     },
     {
       "code": "en_feu",
       "nom": "En feu",
       "famille": "nefaste",
-      "picto": "burning"
+      "picto": "burning",
+      "couleur": null
     },
     {
       "code": "malus",
       "nom": "Malus",
       "famille": "nefaste",
-      "picto": "debuff"
+      "picto": "debuff",
+      "couleur": null
     },
     {
       "code": "sentinelle",
       "nom": "En sentinelle",
       "famille": "situation",
-      "picto": "sentry"
+      "picto": "sentry",
+      "couleur": null
     },
     {
       "code": "encercle",
       "nom": "Encerclé",
       "famille": "situation",
-      "picto": "surrounded"
+      "picto": "surrounded",
+      "couleur": null
     },
     {
       "code": "a_terre",
       "nom": "À terre",
       "famille": "situation",
-      "picto": "prone"
+      "picto": "prone",
+      "couleur": null
     },
     {
       "code": "en_fuite",
       "nom": "En fuite",
       "famille": "situation",
-      "picto": "fleeing"
+      "picto": "fleeing",
+      "couleur": null
     },
     {
       "code": "fatigue",
       "nom": "Fatigué ou essoufflé",
       "famille": "situation",
-      "picto": "fatigued"
+      "picto": "fatigued",
+      "couleur": null
     },
     {
       "code": "bonus",
       "nom": "Bonus",
       "famille": "benefique",
-      "picto": "buff"
+      "picto": "buff",
+      "couleur": null
     },
     {
       "code": "regeneration",
       "nom": "Régénération",
       "famille": "benefique",
-      "picto": "regeneration"
+      "picto": "regeneration",
+      "couleur": null
     },
     {
       "code": "arme_enchantee",
       "nom": "Arme enchantée ou empoisonnée",
       "famille": "benefique",
-      "picto": "enchanted_weapon"
+      "picto": "enchanted_weapon",
+      "couleur": null
     },
     {
       "code": "volant",
       "nom": "Volant",
       "famille": "nature",
-      "picto": "flying"
+      "picto": "flying",
+      "couleur": null
     },
     {
       "code": "mort_vivant",
       "nom": "Mort-vivant",
       "famille": "nature",
-      "picto": "undead"
+      "picto": "undead",
+      "couleur": null
     },
     {
       "code": "cache",
       "nom": "Caché",
       "famille": "nature",
-      "picto": "hidden"
+      "picto": "hidden",
+      "couleur": null
     },
     {
       "code": "invocation",
       "nom": "Invocation",
       "famille": "nature",
-      "picto": "summoned"
+      "picto": "summoned",
+      "couleur": null
     }
   ]
 }

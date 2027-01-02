@@ -49,7 +49,8 @@ const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>
   random:()=>dice.length?dice.shift():0.999});
 // Le contrat de garde du corps (Idan, 2026-12-30), juste après le Cachot.
 assert.deepEqual(rules.agenda.keys(),["dungeon","guard","spell","armor","poison","taming","lumber","mine","palace",
-  "blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"],"puis les six ateliers (Idan, 2026-12-30)");
+  "alchemy","blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","enchanter"],
+  "puis les sept ateliers (Idan, 2026-12-30 ; l'Enchanteur, 2027-01-01)");
 const captain=generator.createCaptain({id:1});
 const state=rules.createCampaign({captain,squad:[2,3,4,5,6].map(id=>generator.createMercenary({id,captain}))});
 state.company.intendantId=null;
@@ -62,17 +63,18 @@ for(const m of [a,b,c,d,e]){
   delete m.skills.martial["Empoisonnement des armes"];
 }
 // a : une armure, b : l'empoisonnement, c : bûcheron, d : mineur, e : un sort (inscrit directement). Un apprentissage est
-// un sous-rôle de l'entraînement (Idan, 2026-12-30) : a s'entraîne à l'Académie, b au Labo d'alchimie.
+// un sous-rôle de l'entraînement (Idan, 2026-12-30) : a s'entraîne à l'Académie ; b travaille au Labo d'alchimie, seul
+// lieu de l'empoisonnement (Idan, 2027-01-01).
 dice=[0,0,0,0];
 assert.equal(rules.armorStudy.canStudy(state,a).reason,"Il doit s’entraîner à l’Académie de la survie.");
 assert.equal(rules.assignTraining(state,a.id,"survival_academy").ok,true);
-assert.equal(rules.assignTraining(state,b.id,"alchemy_lab").ok,true);
+assert.equal(rules.alchemists.send(state,b.id).ok,true);
 assert.equal(rules.armorStudy.offer(state,a.id).accepted,true);
 assert.equal(rules.poisonStudy.offer(state,b.id).accepted,true);
 assert.equal(rules.lumberjacks.send(state,c.id).ok,true);
 assert.equal(rules.miners.send(state,d.id).ok,true);
 state.company.camp.studies.push({id:"study-test",status:"planned",studentId:e.id,spellCode:"x",room:"magic_room_fire"});
-const reasons=new Map([[a,"Il entre à l’Académie de la survie demain matin."],[b,"Il entre au Labo d’alchimie demain matin."],
+const reasons=new Map([[a,"Il entre à l’Académie de la survie demain matin."],[b,"Il commence l’empoisonnement au Labo demain matin."],
   [c,"Il part bûcheronner demain matin."],[d,"Il descend à la mine demain matin."],[e,"Il entre à l’École de magie demain matin."]]);
 const studies={armor:m=>rules.armorStudy.canStudy(state,m),poison:m=>rules.poisonStudy.canStudy(state,m)};
 const works={lumber:m=>rules.lumberjacks.canSend(state,m),mine:m=>rules.miners.canSend(state,m)};
@@ -101,17 +103,20 @@ assert.equal(rules.miners.canSend(state,c).ok,true);
 assert.equal(rules.lumberjacks.withdraw(state,c.id).ok,true);
 assert.equal(rules.studyBusy(state,c),null);
 assert.equal(rules.armorStudy.canStudy(state,c).reason,"Il doit s’entraîner à l’Académie de la survie.");
-assert.equal(rules.poisonStudy.canStudy(state,c).reason,"Il doit s’entraîner au Labo d’alchimie.");
+assert.equal(rules.poisonStudy.canStudy(state,c).reason,"Il doit travailler au Labo d’alchimie.");
 assert.deepEqual(rules.miners.canSend(state,c).ok,true);
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
-assert.equal(rules.departExpedition(state,[c.id,d.id,e.id]).ok,true,"il part en mission demain matin");
+assert.equal(rules.departExpedition(state,[c.id,d.id,e.id,state.company.captainId]).ok,true,"il part en mission demain matin");
 assert.equal(rules.expeditionOf(state,c.id)?.status,"scheduled");
 
 // 3. campaign.js ne relie plus les activités deux à deux.
 const campaign=fs.readFileSync(path.join(ROOT,"game-core","campaign.js"),"utf8");
 assert.doesNotMatch(campaign,/aptitudeBusy|workBusy|lumberBusy|other\(\)\?\.tomorrowReason/);
 // Sorts, apprentissages, apprivoisement ; le Travail ne regarde que le cachot (il remplace le rôle, roles.js).
-assert.equal((campaign.match(/busyElsewhere:elsewhere\(/g)||[]).length,3,"sorts, apprentissages, apprivoisement");
+// L'empoisonnement : tout sauf le Labo, où il apprend en travaillant (Idan, 2027-01-01).
+assert.equal((campaign.match(/busyElsewhere:elsewhere\(/g)||[]).length,2,"sorts, apprivoisement");
+assert.match(campaign,/busyElsewhere:work\?\(state,id\)=>agenda\?agenda\.elsewhere\(\[course,work\],state,id\):null:elsewhere\(course\),/);
+assert.deepEqual(rules.agenda.elsewhere(["poison","alchemy"],state,b.id),null,"ni son apprentissage ni son travail");
 assert.match(campaign,/busyElsewhere:\(state,id\)=>dungeonRules\?\.busyReason\(state,id\)\|\|null,/);
 const index=fs.readFileSync(path.join(ROOT,"prototype-web","index.html"),"utf8");
 assert.ok(index.indexOf('<script src="/core/agenda.js">')>0&&index.indexOf('<script src="/core/agenda.js">')<index.indexOf('<script src="/core/campaign.js">'));

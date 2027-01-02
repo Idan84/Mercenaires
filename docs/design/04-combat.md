@@ -445,8 +445,8 @@ contact, non.
      pas deviner s'il a tout vu (`game-core/scout-report.js`). **Capturé** : « {Prénom} ne reviendra pas ce soir. Ils
      l'ont sûrement pris. Si vous gagnez, vous le retrouverez. »
   3. **La décision** : **Y aller** ou **Rebrousser chemin** : contrat perdu (renommée de l'échec, −30), sans combat, sans
-     mort, sans récompense ; au retour, ni prime, ni fatigue, ni réputation (Idan, 2026-12-04 : « ils ont juste fait une
-     rando ! »). Parti seul et capturé : « Continuer », la mission est perdue.
+     mort, sans récompense ; au retour, ni part du butin, ni fatigue, ni réputation (Idan, 2026-12-04 : « ils ont juste
+     fait une rando ! »). Parti seul et capturé : « Continuer », la mission est perdue.
   4. **Y aller, revenu** : la carte s'affiche, le grand message **« Phase de placement »** apparaît au centre puis
      s'efface ; on **glisse** les nôtres (ou on les clique, puis leur case) sur la **bande de 4 cases** autour de la carte
      (ni décor infranchissable, ni case prise) ; les seuls ennemis qu'il a vus sont sur la carte, repérés. Le **bouton

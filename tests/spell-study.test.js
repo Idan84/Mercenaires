@@ -37,7 +37,9 @@ const random=()=>((seed=(seed*16807)%2147483647)/2147483647);
 const generator=createGenerator(reference,{random,nameGenerator:(people,id)=>people+" "+id});
 const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,progression,affinity,random});
 const captain=generator.createCaptain({id:1});
-const state=rules.createCampaign({captain,squad:[2,3,4,5,6].map(id=>generator.createMercenary({id,captain}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const state=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4,5,6].map(id=>generator.createMercenary({id,captain}))}));
 const [, mage, teacher, other, fourth, fifth]=state.company.roster;
 for(const m of state.company.roster) m.spells=[];
 
@@ -301,7 +303,7 @@ for(let i=0;i<40&&!accepted2?.accepted;i++){ state.day+=1; accepted2=campaignStu
 assert.equal(accepted2.accepted,true);
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 // Il part quand même en mission (Idan, 2026-12-01 : « sans les retirer pour lancer la mission ») : on annule ici.
-{ const leaving=rules.departExpedition(state,[fourth.id,fifth.id]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
+{ const leaving=rules.departExpedition(state,[fourth.id,fifth.id,state.company.captainId]); assert.equal(leaving.ok,true,leaving.reason); rules.cancelExpedition(state,leaving.expedition.id); }
 state.missionBoard=null;
 assert.equal(rules.missionBlocker(state,fourth),null,"rien ne le retient, garde du corps comprise (canGuard)");
 const restored=restoreCampaign(serializeCampaign(state)).state;

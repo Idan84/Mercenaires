@@ -50,8 +50,10 @@ const STARS=reference.reputationStars.rows;
 const nextStar=m=>{ const next=STARS.find(r=>r.niveau===review.starLevel(m.reputation)+1); m.reputation=Number(next.reputation_min); };
 assert.deepEqual([92,93,140,209,18100].map(x=>review.starLevel(x)),[1,2,3,4,15],"seuils × 1,5 (Idan, 2026-11-08)");
 
-// Le premier matin note les étoiles de chacun, sans test ; ensuite, seulement une étoile de plus.
+// Le premier matin note les étoiles de chacun et ce qu'il vaut (m.salaryWorth), sans test ; ensuite, seulement une étoile
+// de plus.
 assert.deepEqual(morning().tests,[]);
+assert.ok([a,b,c,d].every(m=>m.salaryWorth===review.theoretical(state,m)),"ce qu'il vaut, noté le premier matin");
 assert.equal(captain.salaryStars,undefined,"le capitaine n'a pas de contrat");
 assert.ok([a,b,c,d].every(m=>Number.isFinite(m.salaryStars)));
 assert.deepEqual(morning().tests,[]);
@@ -60,8 +62,11 @@ assert.deepEqual(morning().tests,[]);
 a.stats.Intelligence=53;
 a.contract.dailySalary=30; // bien en dessous de ce qu'il vaut : une étoile de plus suffit à le faire réclamer
 nextStar(a);
-const gap=review.gap(state,a);
+const gap=review.gap(state,a),worthA=a.salaryWorth;
 assert.ok(gap>0,"une étoile de plus : il se trouve sous-payé");
+// L'écart : ce que sa valeur a pris depuis que son salaire a été fixé (Idan, 2027-01-01 : « le mercenaire ne doit pas se
+// baser sur ce qu'il devrait avoir dans l'absolu... »).
+assert.ok(Math.abs(gap-(review.theoretical(state,a)/worthA-1))<1e-12);
 const expected=Math.max(5,Math.min(95,100/(1+Math.exp(-(100*gap+(53-50)/2-15)/10))));
 assert.equal(review.requestChance(state,a),expected);
 assert.equal(review.theoretical(state,a),generator.salaryDemand(a,affinity.memberAffinity(captain,a).total));
@@ -82,18 +87,20 @@ assert.equal(rules.canAdvanceDay(state).ok,true,"en attendant sa venue, le jeu a
 for(let i=1;i<6;i++){ r=morning(); assert.deepEqual([r.tests,r.requests],[[],[]],"jour "+i); }
 r=morning();
 assert.equal(state.day,noticed+6);
-assert.deepEqual(r.requests.map(x=>[x.id,x.demand,x.current,x.delay]),[[a.id,review.theoretical(state,a),salary(a),6]]);
+assert.deepEqual(r.requests.map(x=>[x.id,x.demand,x.current,x.delay]),[[a.id,Math.round(30*review.theoretical(state,a)/worthA),30,6]]);
+assert.ok(r.requests[0].demand<review.theoretical(state,a),"pas ce qu'il vaudrait dans l'absolu : le bon marché dure");
 assert.deepEqual([review.pending(state).length,review.waiting(state).length],[1,0]);
 assert.deepEqual(morning().tests,[],"pas d'étoile de plus, pas de test");
 // Une demande attend : impossible de passer au jour suivant.
 const blocked=rules.canAdvanceDay(state);
 assert.deepEqual([blocked.ok,blocked.salaryReview],[false,a.id]);
 
-// Accepter : il obtient tout ce qu'il demande, +5 ; la prime ne bouge pas.
-const bonus=a.contract.missionBonus,demand=review.pendingOf(state,a.id).demand,before=aff(a);
+// Accepter : il obtient tout ce qu'il demande, +5 ; la part du butin ne bouge pas.
+const share=a.contract.missionShare,demand=review.pendingOf(state,a.id).demand,before=aff(a);
 const granted=review.accept(state,a.id);
-assert.deepEqual([granted.ok,salary(a),aff(a)-before,a.contract.missionBonus,review.pending(state).length],[true,demand,5,bonus,0]);
+assert.deepEqual([granted.ok,salary(a),aff(a)-before,a.contract.missionShare,review.pending(state).length],[true,demand,5,share,0]);
 assert.deepEqual(a.history.log.at(-1),{...a.history.log.at(-1),kind:"salary_raise",from:granted.from,to:demand});
+assert.equal(a.salaryWorth,review.theoretical(state,a),"augmenté : ses prochaines demandes partent d'aujourd'hui");
 assert.equal(rules.canAdvanceDay(state).ok,true);
 
 // Au cachot, en mission : pas de test ; il viendra le premier matin où il est au camp.
@@ -136,7 +143,7 @@ assert.deepEqual([o.outcome,salary(d),aff(d)-was],["accepted",keep+3,0],"d'accor
 // aucune augmentation, 5 % ; la moitié, 49 % ; les trois quarts, 74 %.
 {
   const m=generator.createMercenary({id:90,captain});
-  Object.assign(m,{salaryPretension:30,contract:{dailySalary:47,missionBonus:70}});
+  Object.assign(m,{salaryPretension:30,contract:{dailySalary:47,missionShare:2}});
   Object.assign(m.stats,{Intelligence:50,"Volonté":50});
   const resistance=createTavernRules({random:()=>0.999,reference}).negotiationResistance(m,affinity.memberAffinity(captain,m).total);
   m.affinityAcquired=4*(resistance-40)+(Number(m.affinityAcquired)||0);
@@ -267,6 +274,7 @@ assert.ok(scene.demand.length>=3&&scene.you.refuse.length>=3&&scene.merc.counter
   const [,x,y]=camp.company.roster;
   const day=()=>{ camp.day+=1; return review.morning(camp); };
   day();
+  const worthX=x.salaryWorth;
   for(const m of [x,y]){ nextStar(m); m.contract.dailySalary=Math.max(1,Math.round(review.theoretical(camp,m)/2)); }
   dice=[0,0.1,0,0.1]; // tous deux réclament ; D20 : 3 jours
   const t=day();
@@ -284,7 +292,8 @@ assert.ok(scene.demand.length>=3&&scene.you.refuse.length>=3&&scene.merc.counter
   camp.expeditions=[];
   const back=day();
   assert.deepEqual(back.tests,[],"l'étoile gagnée en attendant ne fait pas d'autre test");
-  assert.deepEqual(back.requests.map(e=>[e.id,e.demand]),[[x.id,review.theoretical(camp,x)]],"il vient à son retour");
+  assert.deepEqual(back.requests.map(e=>[e.id,e.demand]),[[x.id,Math.round(salary(x)*review.theoretical(camp,x)/worthX)]],
+    "il vient à son retour : son salaire × ce que sa valeur a pris, les deux étoiles comprises");
   assert.equal(x.salaryStars,review.starLevel(x.reputation));
 }
 

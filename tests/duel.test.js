@@ -88,7 +88,7 @@ assert.equal(fallen.cause.kind,"challenged");
 assert.ok(rules.memorialRules.describe(fallen).cause.includes(cap.name));
 assert.equal(fallen.profile.history.log.at(-1).kind,"duel");
 assert.deepEqual(cap.history.log.at(-1),{day:state.day,kind:"duel_fought",opponent:a.name,role:"captain",outcome:"killed"});
-assert.equal(report.bonusPaid,0,"pas de prime");
+assert.deepEqual(report.shares,[],"pas de part du butin");
 assert.ok(report.progression.every(p=>p.reputation===null),"pas de réputation");
 
 // b) Victoire, b épargné (Chaotique mauvais) : +5 × écart, les bons +10, b +50 ; jet de blessure seul.
@@ -128,10 +128,10 @@ const game={campaign:camp,captain:lead,referenceData:reference};
 const engine=createCombatEngine(reference,{});
 const mission=fs.readFileSync(path.join(ROOT,"prototype-web","mission.js"),"utf8");
 const api=new Function("game","$","esc","fmt","renderAvatar","combatEngine","MercenairesProgression","MercenairesMissionEnd",
-  "MercenairesMagic","MercenairesMissionTerrain","campaignRules",
+  "MercenairesMagic","MercenairesMissionTerrain","campaignRules","signed",
   mission+"\nreturn {startCaptainDuel,surrenderMissionDuel,chooseDuelVerdict,checkMissionEnd,duelButtonHtml,MISSION_MAP};")
   .call(null,game,$,v=>String(v??""),v=>String(Math.round(Number(v)||0)),()=>"",()=>engine,Progression,MissionEnd,
-    {createMagicRules},MissionTerrain,()=>arena);
+    {createMagicRules},MissionTerrain,()=>arena,v=>(v>0?"+":"")+String(Math.round(v)).replace("-","−"));
 const [boss,rival,third]=camp.company.roster;
 assert.match(api.duelButtonHtml(rival),/data-duel-challenge="102"|data-duel-challenge="101"/);
 assert.equal(api.duelButtonHtml(boss),"","pas de bouton sur sa propre fiche");

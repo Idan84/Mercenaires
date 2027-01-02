@@ -5,13 +5,16 @@
 // va sans refus (Idan, 2026-12-30 : « pas de refus de corvées ») : la boîte de dialogue des échanges dit son accord. Puis
 // « Bûcherons (2 / 3) » : chacun (« dès demain », ce qu'il rapporte), et « Retirer ». Le journal du matin dit le bois et la
 // pierre de la journée (Idan, 2026-11-18).
-// Règles : game-core/lumber.js ; textes : lumber-dialogue.json, mine-dialogue.json, palace-dialogue.json.
+// Règles : game-core/lumber.js ; textes : lumber-dialogue.json, mine-dialogue.json, palace-dialogue.json,
+// alchemy-dialogue.json.
 // Les ateliers de métier du Village (Idan, 2026-12-30 ; pré-maquette) : leurs règles dans craftWorkers, un texte commun
 // (craft-dialogue.json) où {chez} et {atelier} viennent de camp-buildings.json.
 const CAMP_WORKS={
   lumber:{rules:"lumberjacks",copy:"lumberDialogue"},
   mine:{rules:"miners",copy:"mineDialogue"},
-  palace:{rules:"palaceWorkers",copy:"palaceDialogue"}
+  palace:{rules:"palaceWorkers",copy:"palaceDialogue"},
+  // Le Labo d'alchimie (Idan, 2027-01-01 : « juste un travail comme bûcherons ou mineurs »).
+  alchemy:{rules:"alchemists",copy:"alchemyDialogue"}
 };
 for(const code of (typeof MercenairesLumber!=="undefined"?MercenairesLumber.CRAFTS:[])||[]) CAMP_WORKS[code]={craft:code,copy:"craftDialogue"};
 // Le bois ou la pierre d'une journée : ce que rapportent les ouvriers d'aujourd'hui, × le bâtiment et le Village
@@ -41,11 +44,12 @@ function campWorkCopy(course){
 let campWorkOpen=null;
 // Ce qu'on dit d'un ouvrier : il commence demain, ce qu'il rapporte.
 // Dans un atelier : ce qu'il rapportera demain, sa part des débouchés (Idan, 2026-12-31 : « Ce qu'il rapporte ») ;
-// rien s'il n'y travaille pas demain (en mission, blessé).
+// rien s'il n'y travaille pas demain (en mission, blessé). Au Labo, ses chances de fabriquer une potion demain
+// (lumber.js, potionChance ; Idan, 2027-01-01 : « on marque % de fabriquer un potion (on calcule en T1) »).
 const workNotes=(rules,c,entry,m,copy)=>{
-  const gold=rules.metier?rules.craftEarnings(c,m):0;
-  // Une fabrication dans sa file (craft-ui.js) : demain, il ne rapporte rien.
-  return [entry.startDay>c.day?copy.starting:"",entry.crafts?.length?copy.crafting:"",
+  const gold=rules.metier?(rules.course==="alchemy"?rules.potionChance(c,m):rules.craftEarnings(c,m)):0;
+  // Une fabrication dans sa file (craft-ui.js) : demain, il ne rapporte rien ; chez l'Enchanteur, il copie un manuel.
+  return [entry.startDay>c.day?copy.starting:"",entry.crafts?.length?(rules.copies?copy.copying:copy.crafting):"",
     rules.resource?String(copy.worker_output||"").replace("{n}",fmt(rules.workerOutput(c,m)))
       :gold>0?String(copy.worker_output||"").replace("{n}",fmt(gold)):""].filter(Boolean);
 };
@@ -80,27 +84,59 @@ function campWorkHtml(c,course){
 // Ceux qui travaillent au lieu, dans son parchemin (Idan, 2026-12-26 : le Palais, « proche du module les mercenaires
 // présents (juste une variante) ») : le bouton et le parchemin ouvert à droite, comme « À l'entraînement »
 // (camp-buildings-ui.js, presenceButton et presenceSheet) ; chacun avec ce que dit l'ancienne carte (dès demain, ce qu'il
-// rapporte). On l'y envoie et on l'en retire par le menu Discuter de sa fiche.
+// rapporte) et sa petite croix pour l'en retirer. Affecter (Idan, 2027-01-01 : « Il manque un bouton Assigner dans
+// toutes les salles du village ! ») : le bouton des salles d'entraînement (trainingAssignButton), en bas du parchemin,
+// grisé quand c'est plein ; il ouvre le registre dans le même parchemin, le capitaine d'abord, puis du meilleur au moins
+// bon dans ce que demande le travail ; une carte grisée dit pourquoi. Il y va sans refus (sendCampWorker, son accord).
+// La croix du registre revient aux ouvriers.
+// Ce qu'il vaut pour ce travail : ce qu'il rapporterait en bois ou en pierre, sinon son métier (la valeur montrée, ui.js).
+function workValue(rules,c,m){
+  if(rules.resource) return Math.round(rules.workerOutput(c,m));
+  const skill=rules.metier?.competence,shown=skill&&typeof shownNamedValue==="function"?shownNamedValue(m,skill):NaN;
+  return Math.round(Number.isFinite(shown)?shown:Number(rules.craftSkill?.(m))||0);
+}
+function workValueText(rules,value,copy){
+  if(rules.resource) return String(copy.worker_output||"").replace("{n}",fmt(value));
+  return rules.metier?.competence?rules.metier.competence+" "+fmt(value):"";
+}
+function campWorkPickCards(c,rules,course,copy){
+  const captain=c.company.captainId,working=new Set(rules.entriesOf(c).map(e=>e.id));
+  return rolePickList(c,c.company.roster.filter(m=>!m.dungeon&&!working.has(m.id)))
+    .map(m=>({m,value:workValue(rules,c,m)})).sort((a,b)=>(b.m.id===captain)-(a.m.id===captain)||b.value-a.value)
+    .map(({m,value})=>{
+      const check=rules.canSend(c,m);
+      return registerEntry(m,"data-work-send","Affecter",check.ok?rolePickName(c,m):check.reason,workValueText(rules,value,copy),
+        !check.ok,false,`data-course="${esc(course)}"`);
+    });
+}
 function campWorkPresence(c,code){
   const course=Object.keys(CAMP_WORKS).find(k=>campWorkRules(k)?.HALL===code),rules=course?campWorkRules(course):null;
   if(!c||!rules||!(rules.slots(c)>0)) return null;
   const copy=campWorkCopy(course).panel||{};
   // Sa propre clé (work:…) : la Cabane et la Guilde ont aussi « À l'entraînement » (Idan, 2026-12-30).
-  const entries=rules.entriesOf(c),n=entries.length,nobody="Personne aujourd’hui",key="work:"+code;
+  const entries=rules.entriesOf(c),n=entries.length,nobody="Personne aujourd’hui",key="work:"+code,slots=rules.slots(c);
+  const places={used:n,total:slots};
   const cards=entries.map(entry=>{
     const m=c.company.roster.find(x=>x.id===entry.id);
     if(!m) return "";
     const notes=workNotes(rules,c,entry,m,copy);
-    return presenceCard(m,{detail:notes.join(" · ")});
+    return `<div class="presence-slot">${presenceCard(m,{detail:notes.join(" · ")})}
+      <button type="button" class="presence-retirer" data-course="${esc(course)}" data-work-withdraw="${esc(m.id)}" aria-label="${esc(copy.withdraw||"")} ${esc(m.name)}">×</button></div>`;
   }).filter(Boolean);
-  return {html:presenceButton(key,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),
-    panneau:presenceSheet(key,{title:copy.title||"",places:{used:n,total:rules.slots(c)},cards,empty:nobody})};
+  const full=n>=slots;
+  const assign=`<button type="button" class="cap-btn cap-btn--plein presence-affecter" data-work-pick="${esc(key)}"${full?' disabled data-bulle="Plus de place."':""}>Affecter</button>`;
+  const panneau=campPresence.pick===key
+    ?presenceSheet(key,{title:"Affecter",places,cards:campWorkPickCards(c,rules,course,copy),empty:"Personne à affecter.",
+      close:'data-work-pick=""',filter:true})
+    :presenceSheet(key,{title:copy.title||"",places,cards,empty:nobody,foot:assign});
+  return {html:presenceButton(key,copy.title||"",n?`${fmt(n)} mercenaire${n>1?"s":""}`:nobody),panneau};
 }
 if(typeof parcheminUi!=="undefined") parcheminUi.brique("ouvriers",({c,code,level})=>level?campWorkPresence(c,code):"");
 
 function lumberHtml(c){ return campWorkHtml(c,"lumber"); }
 function mineHtml(c){ return campWorkHtml(c,"mine"); }
 function palaceHtml(c){ return campWorkHtml(c,"palace"); }
+function alchemyHtml(c){ return campWorkHtml(c,"alchemy"); }
 
 // La boîte de dialogue des échanges : la demande, son accord.
 const talkSay=(who,text,you)=>`<p class="talk-say talk-say--${you?"you":"merc"}"><b>${esc(who)}</b><span>« ${esc(text)} »</span></p>`;
@@ -122,6 +158,8 @@ function sendCampWorker(memberId,course){
   if(!m) return;
   const result=campWorkRules(course).send(game.campaign,m.id);
   if(!result.ok){ tavernLog(result.reason,"warn"); return; }
+  // Affecté depuis le registre du parchemin : on revient à ses ouvriers.
+  if(typeof campPresence!=="undefined"){ campPresence.pick=null;campPresence.page=0; }
   saveGame();
   renderGame();
   if(m.id===game.campaign.company.captainId){ tavernLog(campWorkCopy(course).panel?.captain||"","gear"); return; }
@@ -138,9 +176,18 @@ function withdrawCampWorker(memberId,course){
 
 // Journal du matin : le bois ou la pierre de la journée ; au Palais et dans un atelier, l'or de la journée. Les objets
 // du surplus d'un atelier ne sont annoncés nulle part (Idan, 2026-12-31 : « on le marque nulle part. C'est un peu une
-// surprise au joueur s'il fait attention »).
+// surprise au joueur s'il fait attention »). Au Labo, les potions que paie sa cagnotte, comme l'or d'un atelier.
+const potionList=items=>{
+  const counts=new Map();
+  for(const item of items) counts.set(item.name,(counts.get(item.name)||0)+1);
+  return [...counts].map(([name,n])=>n>1?`${fmt(n)} × ${name}`:name).join(", ");
+};
 function logCampWork(report,course){
   const copy=campWorkCopy(course).log||{};
+  if(report?.potions){
+    if(report.potions.length) tavernLog(String(copy.brewed||"").replace("{potions}",potionList(report.potions)),"turn");
+    return;
+  }
   if(report?.gold!=null){
     if(report.workers.length) tavernLog(String(copy.earned||"").replace("{or}",fmt(report.gold)),"turn");
     // L'objet fabriqué ce matin (craft-ui.js), lui, est annoncé.
@@ -153,6 +200,8 @@ function logCampWork(report,course){
 
 function initializeCampWork(){
   document.addEventListener("click",event=>{
+    const pick=event.target.closest?.("[data-work-pick]");
+    if(pick){ campPresence.pick=pick.dataset.workPick||null;campPresence.page=0;renderBuildingPage();return; }
     const send=event.target.closest?.("[data-work-send]");
     if(send){ sendCampWorker(send.dataset.workSend,send.dataset.course); return; }
     const withdraw=event.target.closest?.("[data-work-withdraw]");

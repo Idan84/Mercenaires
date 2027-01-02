@@ -154,6 +154,9 @@
 #company-journal .summary p{max-height:59px}
 #company-journal .charges{font-size:23px;text-align:center;padding:12px 0 0;border-top:1px solid #986d36}
 #company-journal .people{margin:18px 0 0}
+/* Un chantier terminé : le lieu à son dernier niveau, puis sa version actuelle (Idan, 2027-01-01, la blague « Big Mac »). */
+#company-journal .chantier{display:flex;justify-content:center;gap:20px;margin:22px auto 0}
+#company-journal .chantier img{width:300px;aspect-ratio:16/9;object-fit:cover;border:2px solid #986d36;border-radius:6px;box-shadow:0 3px 8px #3b22114d}
 #company-journal .tile strong{min-width:0;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #company-journal .tile small{max-height:48px;white-space:normal;overflow-wrap:anywhere}
 #company-journal .tile b{white-space:nowrap;color:var(--jade)}

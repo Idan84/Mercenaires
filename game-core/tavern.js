@@ -45,6 +45,16 @@
   //   galerie et les lieutenants.
   function contractSalary(m){ return Number(m?.contract?.dailySalary)||0; }
   function dailySalaryOf(m){ return Number(m?.contract?.dailySalary??m?.salary)||0; }
+  // Sa part du butin (Idan, 2027-01-01 : elle remplace la prime de mission), en % : celle de son contrat (0 sans contrat).
+  function contractShare(m){ return Number(m?.contract?.missionShare)||0; }
+  // Au 0,1 % près, à partir de 0,1 % (Idan, 2027-01-01 : « Elles se négocient au 0.1% prêt à partir de 0.1 »).
+  const SHARE_STEP=0.1,SHARE_MIN=0.1;
+  function roundShare(value){
+    const x=Math.round((Number(value)||0)/SHARE_STEP)*SHARE_STEP;
+    return Math.max(SHARE_MIN,Math.round(x*1000)/1000);
+  }
+  // Ce que rapporte une part : share % de gains (PO), à la pièce.
+  function shareAmount(share,gains){ return Math.max(0,Math.round((Number(gains)||0)*(Number(share)||0)/100)); }
 
   // options : { random, reference } ; reference = référentiels de data/reference/ (formulaConstants).
   function createTavernRules(options={}){
@@ -57,7 +67,12 @@
     const SLOTS_PER_LEVEL=Tables.constant(options.reference,"tavern.slots.per_renown_level",1);
     // Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
     const starRules=Stars?Stars.createStarRules({reference:options.reference}):null;
-    const MISSION_BONUS_MULTIPLIER=Tables.constant(options.reference,"tavern.mission_bonus.salary_multiplier",1.5);
+    const SHARE_STARS_DIVISOR=Tables.constant(options.reference,"tavern.mission_share.stars_divisor",3);
+    // Le salaire et la part pèsent 65 % et 35 % de l'offre (14 §9) ; l'un compense l'autre, jusqu'à ce multiple de ce
+    // qu'il demande (Idan, 2027-01-01 : « Augmenter le montant de la prime permet de faire baisser le salaire quotidien
+    // dans la nego et reciproquement »).
+    const SALARY_WEIGHT=0.65,SHARE_WEIGHT=0.35;
+    const RATIO_MAX=Tables.constant(options.reference,"tavern.negotiation.component_ratio_max",2);
     // Affinité avec le capitaine (14 §9 ; Idan, 2026-10-20) : une bonne affinité adoucit la négociation.
     const AFFINITY_RESISTANCE=Tables.constant(options.reference,"tavern.negotiation.affinity_coefficient",0.25);
     function d100(){ return Random.d100(random); }
@@ -70,13 +85,15 @@
       return clamp(2+0.10*(Number(m.reputation)||0)-0.10*(Number(m.salary)||0),2,35);
     }
 
-    // §8 — Prime de mission demandée (PLAYTEST), payée seulement si le mercenaire revient de mission.
-    // Coefficient de la prime : 3, divisé par deux par Idan le 2026-10-25 (« les temps sont durs ») :
-    // tavern.mission_bonus.salary_multiplier.
-    function missionBonusDemand(m){
+    // §8 — Sa part du butin demandée (Idan, 2027-01-01 : « formule variable mais qui tourne autour de nombre d'étoiles /3 % .
+    // Mais ça peut etre plus ou moins en fonction de nos criteres habituels » ; « Il n'y a pas de limite fixe à 5%. Ca peut
+    // etre plus... ») : ses étoiles ÷ 3 %, × les facteurs de l'ancienne prime (Courage, prétentions), au 0,1 % près.
+    // Versée au retour, aux survivants (doc 09 §6).
+    function missionShareDemand(m){
       const courageFactor=clamp(1.5-stat(m,"Courage")/100,0.5,1.5);
       const pretensionFactor=1+((Number(m.salaryPretension)||0)-35)/200;
-      return Math.round(MISSION_BONUS_MULTIPLIER*(Number(m.salary)||0)*courageFactor*pretensionFactor);
+      const stars=starRules?.personal(m.reputation)?.level||1;
+      return roundShare(stars/SHARE_STARS_DIVISOR*courageFactor*pretensionFactor);
     }
 
     // §6 — Informations visibles avant entretien : profil CAC / Distance / Magie et prédilection.
@@ -92,7 +109,7 @@
         profile:type,predilection,
         reputation:Math.round(Number(m.reputation)||0),
         salary:Number(m.salary)||0,
-        missionBonus:missionBonusDemand(m)
+        missionShare:missionShareDemand(m)
       };
     }
 
@@ -158,7 +175,7 @@
       if(!candidate.negotiation){
         candidate.negotiation={
           salary:Number(candidate.mercenary.salary)||0,
-          bonus:missionBonusDemand(candidate.mercenary),
+          share:missionShareDemand(candidate.mercenary),
           refused:null,
           rounds:0,
           agreed:null
@@ -172,46 +189,65 @@
       return clamp(0.50*(Number(m.salaryPretension)||0)+0.25*stat(m,"Intelligence")+0.25*stat(m,"Volonté")-AFFINITY_RESISTANCE*(Number(affinity)||0),0,100);
     }
 
+    // Une composante de l'offre rapportée à ce qu'il demande (au plus RATIO_MAX) ; la valeur de l'offre, pondérée.
     function componentRatio(offer,current){
-      return current<=0?1:Math.min(offer/current,1);
+      return current<=0?1:Math.min(offer/current,RATIO_MAX);
     }
+    function offerValue(salary,share,ask){
+      return SALARY_WEIGHT*componentRatio(salary,ask.salary)+SHARE_WEIGHT*componentRatio(share,ask.share);
+    }
+    // Sa contre-proposition après un refus : elle garde `factor` de l'écart de valeur entre l'offre et sa demande ; la
+    // composante offerte au-dessus de sa demande est gardée telle quelle et fait baisser l'autre (« et reciproquement ») ;
+    // jamais sous l'offre du joueur. ask : sa demande en cours ({salary, share}).
+    function counterOffer(offer,ask,factor){
+      const ratio=offerValue(offer.salary,offer.share,ask),target=ratio+factor*(1-ratio);
+      const move=(o,a,round)=>Math.max(o,round(o+factor*(a-o)));
+      if(offer.share>=ask.share&&ask.salary>0){
+        const rest=(target-SHARE_WEIGHT*componentRatio(offer.share,ask.share))/SALARY_WEIGHT;
+        return {salary:Math.max(offer.salary,Math.ceil(ask.salary*rest-1e-9)),share:offer.share};
+      }
+      if(offer.salary>=ask.salary&&ask.share>0){
+        const rest=(target-SALARY_WEIGHT*componentRatio(offer.salary,ask.salary))/SHARE_WEIGHT;
+        return {salary:offer.salary,share:Math.max(offer.share,ceilShare(ask.share*rest))};
+      }
+      return {salary:move(offer.salary,ask.salary,x=>Math.ceil(x)),share:move(offer.share,ask.share,ceilShare)};
+    }
+    const ceilShare=x=>roundShare(Math.ceil((Number(x)||0)/SHARE_STEP-1e-9)*SHARE_STEP);
 
-    // §9 — Négociation du contrat (salaire journalier + prime de mission).
+    // §9 — Négociation du contrat (salaire journalier + part du butin). offer : {salary (PO par jour), share (%)}.
     // Résultat : accepted | invalid | left | counter. context.affinity : affinité avec le capitaine.
     function makeOffer(candidate,offer,context={}){
       const n=negotiationState(candidate),m=candidate.mercenary;
       if(n.agreed) return {outcome:"accepted",agreed:n.agreed,already:true};
       const salary=Math.max(0,Math.round(Number(offer?.salary)||0));
-      const bonus=Math.max(0,Math.round(Number(offer?.bonus)||0));
+      const share=roundShare(offer?.share);
 
       // Règle anti-spam : après un refus, aucune composante ne peut descendre sous l'offre refusée.
-      if(n.refused&&(salary<n.refused.salary||bonus<n.refused.bonus)){
+      if(n.refused&&(salary<n.refused.salary||share<n.refused.share)){
         return {outcome:"invalid",reason:"Une nouvelle offre ne peut pas être inférieure à l'offre déjà refusée.",floor:{...n.refused}};
       }
 
       n.rounds+=1;
-      // Acceptation automatique, composante par composante.
-      if(salary>=n.salary&&bonus>=n.bonus){
-        n.agreed={salary,bonus};
+      // Acceptation automatique : l'offre vaut sa demande (une part plus grosse compense un salaire plus bas, et l'inverse).
+      const ratio=offerValue(salary,share,n);
+      if(ratio>=1-1e-9){
+        n.agreed={salary,share};
         return {outcome:"accepted",agreed:n.agreed,automatic:true};
       }
 
-      const ratio=0.65*componentRatio(salary,n.salary)+0.35*componentRatio(bonus,n.bonus);
       const concession=100*(1-ratio);
       const resistance=negotiationResistance(m,context.affinity);
       const {accepted,quit,...rolls}=negotiationRound(m,concession,resistance,{reference:options.reference,random});
       if(accepted){
-        n.agreed={salary,bonus};
+        n.agreed={salary,share};
         return {outcome:"accepted",agreed:n.agreed,...rolls,concession};
       }
 
-      n.refused={salary,bonus};
+      n.refused={salary,share};
       if(quit) return {outcome:"left",...rolls,concession};
 
-      // Contre-proposition : jamais inférieure à l'offre du joueur, composante par composante.
-      n.salary=Math.max(salary,Math.ceil(salary+rolls.factor*(n.salary-salary)));
-      n.bonus=Math.max(bonus,Math.ceil(bonus+rolls.factor*(n.bonus-bonus)));
-      return {outcome:"counter",counter:{salary:n.salary,bonus:n.bonus},...rolls,concession};
+      Object.assign(n,counterOffer({salary,share},n,rolls.factor));
+      return {outcome:"counter",counter:{salary:n.salary,share:n.share},...rolls,concession};
     }
 
     function removeCandidate(tavern,candidate){
@@ -224,7 +260,9 @@
       renownLevel,
       slotsFor,
       engagedElsewhereChance,
-      missionBonusDemand,
+      missionShareDemand,
+      offerValue,
+      counterOffer,
       visibleProfile,
       fillTavern,
       tavernMorning,
@@ -237,5 +275,5 @@
     };
   }
 
-  return {createTavernRules,negotiationRound,contractSalary,dailySalaryOf};
+  return {createTavernRules,negotiationRound,contractSalary,dailySalaryOf,contractShare,roundShare,shareAmount,SHARE_STEP,SHARE_MIN};
 });

@@ -35,12 +35,17 @@ let saved = 0, rendered = 0;
 const js = ["merc-card-ui","camp-buildings-ui","parchemin-ui","dispensary-ui","steward-ui"].map(name=>
   fs.readFileSync(path.join(ROOT,"prototype-web",name+".js"),"utf8")).join("\n");
 const logs = [];
+// Proposer le poste passe par la renégociation du salaire (lieutenant-ui.js, openPostTalk ; officer-pay.test.js) : ici,
+// la réponse d'un salaire fixe, nommé tout de suite, pour voir la réponse de l'Intendance.
+const postTalks = [];
+const openPostTalk = (id, key) => { postTalks.push([id, key]);
+  return {ok:true, fixed:true, result:ui.stewardRules().offer(game.campaign, id)}; };
 const ui = new Function("game","$","esc","fmt","renderAvatar","variantPhrase","MercenairesSteward","MercenairesRecruitDialogue","saveGame","renderGame",
-  "recruitDialogue","adviceStats","tavernCandidate","sheetStatValue","tavernLog","debtCopy",
+  "recruitDialogue","adviceStats","tavernCandidate","sheetStatValue","tavernLog","debtCopy","openPostTalk",
   js + "\nreturn {picks:()=>postPickerPage('steward','Nommer un intendant',0),renderStewardPanel,offerStewardship,openStewardTalk,stewardTalk,stewardRules:()=>stewardRulesCache,setRules:r=>{stewardRulesCache=r;}};")(
   game, $, esc, fmt, m => `<avatar ${m.id}>`, variantPhrase, {createStewardRules}, recruit, () => saved++, () => rendered++,
   () => ({keeper:{groups:[{groupe:"physique", label:"Physique"}]}}), () => ["Force"],
-  id => game.campaign.tavern.candidates.find(c => c.mercenary.id === id), (m, stat) => m.stats[stat], (text, kind) => logs.push([text, kind]), () => read("debts-copy.json"));
+  id => game.campaign.tavern.candidates.find(c => c.mercenary.id === id), (m, stat) => m.stats[stat], (text, kind) => logs.push([text, kind]), () => read("debts-copy.json"), openPostTalk);
 
 // Sans intendant : le nommer, sauf le capitaine ; une recrue du jour attend le lendemain matin.
 ui.renderStewardPanel();
@@ -63,6 +68,7 @@ assert.match(company.innerHTML, /<button type="button" class="cap-btn" data-post
 game.campaign.day = 5;
 ui.setRules(createStewardRules({reference, random:() => 0.999}));
 ui.offerStewardship("3");
+assert.deepEqual(postTalks, [[3, "steward"]], "elle renégocie son salaire");
 assert.equal(game.campaign.company.intendantId, 3);
 assert.equal(roster[2].affinityAcquired, 10);
 assert.match(elements["deal-talk-log"].innerHTML, /J’ai besoin de quelqu’un pour tenir l’Intendance/);

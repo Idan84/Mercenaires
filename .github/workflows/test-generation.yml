@@ -47,6 +47,8 @@ jobs:
       - run: node tests/tavern-scene.test.js
       - run: node tests/old-steward.test.js
       - run: node tests/cruxor-mercenary.test.js
+      - run: node tests/steward-detection.test.js
+      - run: node tests/officer-pay.test.js
       - run: node tests/tag-engine.test.js
       - run: node tests/company-tags.test.js
       - run: node tests/poison-stealth-rules.test.js
@@ -63,6 +65,7 @@ jobs:
       - run: node tests/rep-stars.test.js
       - run: node tests/quartermaster-ui.test.js
       - run: node tests/day-news-ui.test.js
+      - run: node tests/build-joke.test.js
       - run: node tests/contract-ui.test.js
       - run: node tests/equipment-silhouettes-ui.test.js
       - run: node tests/stars.test.js
@@ -123,6 +126,8 @@ jobs:
       - run: node tests/poison-study.test.js
       - run: node tests/lumber.test.js
       - run: node tests/crafts.test.js
+      - run: node tests/alchemy-lab.test.js
+      - run: node tests/enchanter.test.js
       - run: node tests/craft-recipes.test.js
       - run: node tests/guard-contracts.test.js
       - run: node tests/guard-campaign.test.js
@@ -165,6 +170,7 @@ jobs:
       - run: node tests/recruit-next-day.test.js
       - run: node tests/helmets.test.js
       - run: node tests/potions.test.js
+      - run: node tests/poisons.test.js
       - run: node tests/sling.test.js
       - run: node tests/auto-combat.test.js
       - run: node tests/lieutenants.test.js

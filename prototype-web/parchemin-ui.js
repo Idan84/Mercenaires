@@ -129,11 +129,16 @@ const parcheminUi=(()=>{
   // les lisent (camp-buildings-ui.js, campBuildingEffectText ; audit, Idan, 2026-12-27).
   const effectLines=(c,code)=>effects({c,code,row:rules().campBuildingRow(code)||{},level:rules().buildingLevel(c,code)});
   // Les visuels d'un lieu par niveau (Chatty, 2026-12-31, validés par Idan : la Cabane du bûcheron, la Guilde des
-  // mineurs, puis les six ateliers de métier) : le fond du bâtiment (fonds, 1664 × 936) et sa vignette au tableau
-  // (cartes, 480 × 270), de 01 à 10 ; au niveau 0, ou pour un lieu sans visuel, rien (la case d'attente).
-  const LEVEL_ART=new Set(["lumber_camp","miners_guild","cabinetmaker","blacksmith","tailor","tanner","jeweler","pyrotechnist"]);
-  const levelArt=(code,level,kind)=>LEVEL_ART.has(code)&&level>0
-    ?`assets/village/${kind}/${code}-${String(Math.min(Number(level),10)).padStart(2,"0")}.webp`:null;
+  // mineurs, les six ateliers de métier, puis le Labo d'alchimie et l'Enchanteur) : le fond du bâtiment (fonds, 1664 × 936) et sa
+  // vignette au tableau (cartes, 480 × 270), de 01 à 10 ; au niveau 0, ou pour un lieu sans visuel, rien (la case
+  // d'attente). Une seule source : l'image par niveau du lieu (camp-buildings.json, image_niveau, dans cartes/) ; son
+  // fond est la même, dans fonds/.
+  function levelArt(code,level,kind){
+    const pattern=rules().campBuildingRow(code)?.image_niveau||"";
+    if(!(Number(level)>0)||!pattern.startsWith("assets/village/cartes/")) return null;
+    const n=Math.min(Number(level),10);
+    return pattern.replace("/cartes/",`/${kind}/`).replace("{nn}",String(n).padStart(2,"0")).replace("{n}",String(n));
+  }
   // Le tableau du centre (Idan, 2026-12-30 : « On crée la vue pré carte interactive : Fond noir / Parchemin à gauche avec
   // ses boutons. Au centre, un tableau pour naviguer vers les salles. On remplacera ce tableau par les vues de chatty
   // petit à petit ») : les lieux de la page (tableau : le Village), sinon le bâtiment et ses salles ; chacun sa vignette

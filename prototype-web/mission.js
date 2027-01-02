@@ -898,11 +898,11 @@ function missionFatiguePercent(){
 // puis « comme premier tag, celui de la mission ! », les rôles, « Autres rôles » ; depuis le 2026-11-22 : les tags les
 // plus portés, doc 20 —, la galerie et ses flèches : « la
 // scroll bar : je ferais bien un bouton js pour descendre ») ; à droite, l'escouade (le compte, la croix pour retirer, les
-// fatigués, les primes, « Partir demain »). Seuls ceux qui peuvent partir sont dans la galerie : « tous ceux qui peuvent
+// fatigués, les parts du butin, « Partir demain »). Seuls ceux qui peuvent partir sont dans la galerie : « tous ceux qui peuvent
 // pas partir en mission sont déjà filtrés (blessés, autres missions…). Les fatigués sont là bien entendu » ; pas de picto
 // de combat (« on va le virer / refaire »). Un clic sur le portrait l'ajoute, sur le nom ouvre la fiche complète.
 // Mission Test : exactement 3 personnages. Contrat de la Taverne (doc 17) : de 1 à 20 mercenaires, au choix du joueur,
-// avec le coût des primes s'ils reviennent tous.
+// avec les parts du butin promises s'ils reviennent tous.
 function openMissionSelection(contract=null){
   // Garde du corps (Idan, 2026-10-25) : exactement le nombre demandé, du niveau de réputation demandé.
   if(contract&&contract.kind==="bodyguard") return openBodyguardSelection(contract);
@@ -978,14 +978,29 @@ const missionChoiceDays=n=>typeof missionDays==="function"?missionDays(n):n+" jo
 const MISSION_CHOICE_TABS=4;
 const missionSearchKey=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
+// Le chef de mission (Idan, 2027-01-01 : « Dans l'onglet de selection d'escouade, on fait un filtre Officiers. On précise
+// qu'il faut un officier pour partir en mission sinon le bouton lancer la mission est grisé ») : la règle est celle de
+// campaign.js (canLead, needsLeader) ; l'onglet « Officiers » montre le capitaine et les officiers. Ni les chasses ni les
+// gardes du corps.
+const MISSION_LEADER_FILTER="@officiers";
+function missionNeedsLeader(sel){
+  const rules=game.campaign?campaignRules():null;
+  return Boolean(sel?.contract&&!sel.bodyguard&&rules?.needsLeader?.(sel.contract));
+}
+function missionCanLead(c){
+  const rules=game.campaign?campaignRules():null;
+  return Boolean(rules?.canLead?.(game.campaign,c));
+}
+
 // La galerie, les tags et l'escouade.
 function renderMissionChoice(list,{error=""}={}){
   const sel=game.missionSelect;
   const lists=typeof mercenaryTagLists==="function"?mercenaryTagLists(list):new Map();
   const tagsOf=c=>(lists.get(c)||[]).map(t=>t.id);
+  const leads=missionNeedsLeader(sel);
   $("mission-select-list").innerHTML=list.map(c=>{
     const state=sel.state(c);
-    return `<label class="mission-pick" data-hover-card="${c.id}" data-tags="${esc(tagsOf(c).join(" "))}" data-name="${esc(missionSearchKey(c.name))}">
+    return `<label class="mission-pick" data-hover-card="${c.id}" data-tags="${esc(tagsOf(c).join(" "))}" data-name="${esc(missionSearchKey(c.name))}"${leads&&missionCanLead(c)?" data-leader":""}>
       <input type="checkbox" value="${c.id}" ${sel.order.includes(c.id)?"checked":""}>
       <span class="mission-pick-portrait">${renderAvatar(c,{variant:"compact",kind:"portrait"})}<i class="mission-pick-add" aria-hidden="true"></i></span>
       <button type="button" class="mission-pick-name" data-sheet-open="${c.id}" data-bulle="Voir la fiche">${esc(c.name)}</button>
@@ -999,7 +1014,8 @@ function renderMissionChoice(list,{error=""}={}){
   const order=[...count.keys()].sort((a,b)=>count.get(b)-count.get(a));
   const main=order.slice(0,MISSION_CHOICE_TABS),others=order.slice(MISSION_CHOICE_TABS);
   const tab=(id,label,extra="")=>`<button type="button" class="mission-tab${extra}" data-tag-filter="${esc(id)}" aria-pressed="${id===""}">${esc(label)}</button>`;
-  $("mission-select-tags").innerHTML=!order.length?"":tab("","Tous")
+  $("mission-select-tags").innerHTML=!order.length&&!leads?"":tab("","Tous")
+    +(leads?tab(MISSION_LEADER_FILTER,"Officiers"):"")
     +main.map(id=>tab(id,names.get(id))).join("")
     +(others.length?`<span class="mission-tabs-more"><button type="button" class="mission-tab mission-tab--more" aria-expanded="false" aria-haspopup="true">Autres compétences</button>
       <span class="mission-tabs-menu" hidden>${others.map(id=>tab(id,names.get(id))).join("")}</span></span>`:"");
@@ -1007,8 +1023,6 @@ function renderMissionChoice(list,{error=""}={}){
   $("mission-select-error").textContent=error;
   $("cancel-mission-select-btn").textContent=sel.detailId?"‹ Retour à l’annonce":"‹ Retour";
   $("start-mission-btn").textContent=sel.contract||sel.bodyguard?"Partir demain":"Lancer la mission";
-  // Au jour J, on organise J+1 (doc 16) : jusqu'au matin, « Annuler le départ » sur l'annonce.
-  $("mission-squad-note").textContent=sel.contract||sel.bodyguard?"D’ici demain matin, le départ peut encore être annulé.":"";
   updateMissionSelectionCount();
   $("mission-select-dialog").showModal();
   game.missionSelect.page=0;
@@ -1062,7 +1076,8 @@ function refreshMissionRoster(){
   let shown=0;
   document.querySelectorAll("#mission-select-list .mission-pick").forEach(card=>{
     const input=card.querySelector("input");
-    card.hidden=order.includes(Number(input?.value))||Boolean(tag)&&!card.dataset.tags.split(" ").includes(tag)||Boolean(search)&&!card.dataset.name.includes(search);
+    const outOfTab=tag===MISSION_LEADER_FILTER?!("leader" in card.dataset):Boolean(tag)&&!card.dataset.tags.split(" ").includes(tag);
+    card.hidden=order.includes(Number(input?.value))||outOfTab||Boolean(search)&&!card.dataset.name.includes(search);
     if(!card.hidden) shown++;
   });
   const empty=document.querySelector("#mission-select-list .mission-roster-empty");
@@ -1304,10 +1319,17 @@ function updateMissionSelectionCount(event){
   }
   const {min,max,contract,bodyguard,order:ids}=sel;
   $("mission-select-count").textContent=ids.length+" / "+max;
-  $("start-mission-btn").disabled=ids.length<min||ids.length>max;
+  const start=$("start-mission-btn");
+  start.disabled=ids.length<min||ids.length>max;
   renderMissionSquad();
   refreshMissionRoster();
   const chosen=ids.map(id=>allCharacters().find(c=>c.id===id)).filter(Boolean);
+  // Sans le capitaine ni un officier, le bouton est grisé, la règle dessous et au survol. Sinon, au jour J, on organise
+  // J+1 (doc 16) : jusqu'au matin, « Annuler le départ » sur l'annonce.
+  const reason=missionNeedsLeader(sel)&&!chosen.some(missionCanLead)?campaignRules().LEADER_REASON:"";
+  if(reason){ start.setAttribute("aria-disabled","true"); start.dataset.bulle=reason; }
+  else{ start.removeAttribute("aria-disabled"); delete start.dataset.bulle; }
+  $("mission-squad-note").textContent=reason||(contract||bodyguard?"D’ici demain matin, le départ peut encore être annulé.":"");
   // Les fatigués de l'escouade : ceux qui le seront encore au combat, ceux qui se reposent en route.
   const tired=chosen.filter(c=>c.recovery?.kind==="fatigued"),fatigue=$("mission-squad-fatigue");
   if(tired.length&&!bodyguard){
@@ -1317,15 +1339,16 @@ function updateMissionSelectionCount(event){
       +`<small>${[still?still+" encore fatigué"+(still>1?"s":"")+" au combat (−"+missionFatiguePercent()+" %)":"",rested?rested+" reposé"+(rested>1?"s":"")+" à l’arrivée":""].filter(Boolean).join(", ")}</small></span>`;
     fatigue.hidden=false;
   }else fatigue.hidden=true;
-  // Primes de mission versées au retour (doc 09 §6) : le joueur pèse ce que coûte une grosse escouade.
-  const bonus=chosen.reduce((sum,c)=>sum+(Number(c?.contract?.missionBonus)||0),0);
-  const amount=typeof goldAmount==="function"?goldAmount(bonus):fmt(bonus);
+  // Les parts du butin versées au retour (doc 09 §6 ; Idan, 2027-01-01 : elles remplacent les primes) : le joueur pèse ce
+  // que coûte une grosse escouade.
+  const share=chosen.reduce((sum,c)=>sum+(Number(c?.contract?.missionShare)||0),0);
   $("mission-select-cost").innerHTML=(contract||bodyguard)&&ids.length
-    ?`<img src="assets/hud/picto-or.webp" alt=""><span><b>${bonus?amount+" PO":"Aucune prime"}</b><small>${bonus?"Primes au retour":"au retour"}</small></span>`
+    ?`<img src="assets/hud/picto-or.webp" alt=""><span><b>${shareText(share)}</b><small>Parts du butin</small></span>`
     :"";
 }
 
 function startMissionFromSelection(){
+  if($("start-mission-btn").getAttribute("aria-disabled")==="true") return;
   const {min,max,contract}=game.missionSelect||{min:3,max:3,contract:null};
   const ids=[...document.querySelectorAll("#mission-select-list input:checked")].map(x=>Number(x.value));
   if(ids.length<min||ids.length>max) return;
@@ -1390,15 +1413,20 @@ function missionWindedTag(u){
 // au survol »).
 function missionStateTags(u){
   const e=missionFeminine(u)?"e":"",magic=missionMagic();
-  const named=codes=>codes.map(code=>magic?.spell?.(code)?.nom||code).join(", ");
+  // Une potion (« potion:<code> ») : le nom de celle qu'il a bue (Petite potion de force…).
+  const potion=code=>u.statBuffs?.[code]?.label||Object.values(u.resistanceFloor||{}).find(f=>"potion:"+f.code===code)?.label;
+  const named=codes=>codes.map(code=>magic?.spell?.(code)?.nom||potion(code)||code).join(", ");
   const label={
-    empoisonne:"Empoisonné"+e,endormi:"Endormi"+e,incapable:[u.paralyzed&&"Paralysé"+e,u.frozen&&"Figé"+e],
+    endormi:"Endormi"+e,incapable:[u.paralyzed&&"Paralysé"+e,u.frozen&&"Figé"+e],
     immobilise:"Immobilisé"+e,en_feu:"En feu",sentinelle:"En sentinelle",encercle:"Encerclé"+e,a_terre:"Au sol",
     en_fuite:"En fuite",fatigue:[u.fatigued&&missionFatigueTag(u),missionWindedTag(u)],regeneration:"Régénération",
     arme_enchantee:[u.weaponEnchant&&"Arme enchantée",u.weaponPoison&&"Arme empoisonnée"],volant:"Volant"+e,
     mort_vivant:"Mort-vivant",cache:"Camouflé"+e,invocation:"Invocation"
   };
-  return missionCombatStates(u).flatMap(s=>s.effets.length?[s.nom+"\u00a0: "+named(s.effets)]:[].concat(label[s.code]??s.nom))
+  // Un état par poison (Idan, 2027-01-01) : son nom de la table (« Empoisonné (paralysant) »), accordé.
+  const poison=s=>s.code.startsWith("empoisonne_")&&s.nom.replace(/^Empoisonné/,"Empoisonné"+e);
+  return missionCombatStates(u).flatMap(s=>s.effets.length?[s.nom+"\u00a0: "+named(s.effets)]
+    :[].concat(poison(s)||label[s.code]||s.nom))
     .filter(Boolean);
 }
 function logMissionFatigue(units){
@@ -1609,7 +1637,7 @@ function retreatMissionExpedition(){
   const m=game.mission;
   if(!["deploy","scout"].includes(m?.phase)||!m.expeditionId||!game.campaign) return;
   const result={...missionRules().outcome(m.contract,{victory:false}),retreat:true,mounts:[]};
-  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,bonuses:[]});
+  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,shares:[]});
   m.over=true;m.winner="retreat";m.phase="player";m.deploySelected=null;
   const days=m.contract.distance;
   const text="L’escouade rebrousse chemin : le contrat est perdu, sans combat ni mort, et la renommée de la compagnie baisse ("
@@ -2389,7 +2417,7 @@ function checkMissionEnd(){
 
 // Fin de mission V1 (10-mission-time-and-unavailability.md §7) : seule votre équipe passe la chaîne
 // mort → blessure → fatigue. Le bilan est appliqué à la compagnie (morts définitives, indisponibilités,
-// primes de mission, Game Over si le capitaine meurt), puis la partie est sauvegardée ou effacée.
+// parts du butin notées, Game Over si le capitaine meurt), puis la partie est sauvegardée ou effacée.
 function resolveMissionAftermath(){
   const m=game.mission;
   const captainId=game.campaign?game.campaign.company.captainId:game.captain?.id;
@@ -2424,19 +2452,15 @@ function resolveMissionAftermath(){
     campaignRules().applyMountAftermath(game.campaign,lostAnimals.map(a=>({id:a.itemId,name:a.name,dead:true})),{stars:m.contract?.level||1});
     for(const a of lostAnimals) missionLog(a.name+" — perdu avec son maître, prisonnier de l’ennemi.","death");
   }
-  // Expédition : les primes sont versées au retour de l'escouade (doc 17).
+  // Les parts du butin des survivants sont versées au retour de l'escouade (doc 17 ; campaign.js, finishExpedition).
   // Multiplicateur d'étoiles (Idan, 2026-11-08) : toute l'XP de la mission selon son niveau.
-  const report=m.companyReport=campaignRules().applyMissionAftermath(game.campaign,m.aftermath,{deferBonuses:Boolean(m.expeditionId),stars:m.contract?.level||1});
+  const report=m.companyReport=campaignRules().applyMissionAftermath(game.campaign,m.aftermath,{stars:m.contract?.level||1});
   if(m.expeditionId!=null&&!report.gameOver&&typeof CampJournal!=="undefined")
     CampJournal.combat(m,victory);
   for(const h of report.heritage||[]) missionLog(h.name+" entre dans la mémoire de la compagnie.","death");
   // Réputation et renommée en étoiles : une ligne seulement quand le niveau change.
   const renownStars=report.renown&&starChange(starRules().company(report.renown.before),starRules().company(report.renown.after));
   if(renownStars) missionLog("Renommée de la compagnie : "+renownStars.text+".",renownStars.up?"gear":"bad");
-  if(report.bonusPaid) missionLog("Primes de mission versées : "+report.bonusPaid+" PO ("+report.bonuses.map(b=>b.mercenary.name+" "+(b.bonus-(b.owed||0))).join(", ")+").","gear");
-  // Les dettes (Idan, 2026-11-10 ; debts-ui.js) : la part des primes que la caisse n'a pas pu payer.
-  if(report.bonusOwed&&typeof bonusDebtLine==="function")
-    missionLog(bonusDebtLine(report.bonusOwed,report.bonuses.filter(b=>b.owed>0).map(b=>({name:b.mercenary.name,amount:b.owed}))),"bad");
   for(const {mercenary,changes,reputation} of report.progression||[]){
     for(const c of visibleProgressionChanges(changes)) missionLog(mercenary.name+" : "+c.name+" "+c.shownBefore+" → "+c.shownAfter+".",c.shownAfter>c.shownBefore?"gear":"bad");
     const repStars=reputation&&starChange(starRules().personal(reputation.before),starRules().personal(reputation.after));
@@ -2537,7 +2561,7 @@ function admitMissionMounts(captured){
 
 // Contrat (doc 17 §8) : victoire, la récompense, le coffre et l'équipement des morts des deux camps ; défaite, rien et la
 // renommée baisse. Les survivants rentrent en autant de jours qu'à l'aller (le trajet compte comme du repos, doc 10 §9) ;
-// l'or, les objets et les primes arrivent avec eux.
+// l'or, les objets et les parts du butin arrivent avec eux.
 function resolveContractOutcome(m,report,victory){
   const offer=m.contract,rules=missionRules(),company=game.campaign.company;
   const captain=company.roster.find(x=>x.id===company.captainId);
@@ -2556,12 +2580,13 @@ function resolveContractOutcome(m,report,victory){
     const text=c.name+" capturé"+c.detail+" : il rentre avec l’escouade, s’il reste une place "+at+".";
     missionLog(text,"gear"); tavernLog(text,"gear");
   }
-  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,bonuses:report.bonusesDue});
-  m.contractReturn=back?.expedition?{days:offer.distance,bonuses:report.bonusesDue.reduce((sum,b)=>sum+b.bonus,0)}:null;
+  const shares=report.shares||[];
+  const back=campaignRules().completeExpeditionCombat(game.campaign,m.expeditionId,{result,shares});
+  m.contractReturn=back?.expedition?{days:offer.distance,share:shares.reduce((sum,b)=>sum+(Number(b.share)||0),0)}:null;
   for(const line of contractResultLines(result,m.contractReturn)){ missionLog(line.text,line.kind); tavernLog(line.text,line.kind); }
 }
 function contractResultLines(result,trip=null){
-  const home=trip?{text:"Retour au camp dans "+trip.days+" jour"+(trip.days>1?"s":"")+(trip.bonuses?" ; primes dues à l’arrivée : "+fmt(trip.bonuses)+" PO.":"."),kind:"turn"}:null;
+  const home=trip?{text:"Retour au camp dans "+trip.days+" jour"+(trip.days>1?"s":"")+(trip.share?" ; parts du butin à l’arrivée : "+shareText(trip.share)+".":"."),kind:"turn"}:null;
   if(!result.victory) return [{text:"Contrat échoué : rien n’est payé et la renommée de la compagnie baisse ("+result.renown+").",kind:"bad"},home].filter(Boolean);
   // Une chasse (Idan, 2026-11-07) : la récompense seule (ni coffre ni butin), et l'équipement de nos morts s'il y en a.
   if(result.hunt){
@@ -2619,11 +2644,11 @@ function renderMissionAftermath(m){
     ?"Ces personnages ne font pas partie d’une compagnie : bilan non appliqué."
     :report.gameOver
       ?""
-      :m.duel?"Bilan du duel appliqué à la compagnie (ni prime ni réputation)."
-      :m.cellar?"Bilan de la bagarre appliqué à la compagnie (ni prime ni réputation)."
-      :m.mutiny?"Bilan de la mutinerie appliqué à la compagnie (ni prime ni réputation ; les dettes restent dues)."
-      :m.usurer?"Bilan du combat appliqué à la compagnie (ni prime ni réputation)."
-      :"Bilan appliqué à la compagnie. "+(m.expeditionId?"Primes versées au retour de l’escouade.":"Primes de mission versées : "+report.bonusPaid+" PO."+(report.bonusOwed?" "+fmt(report.bonusOwed)+" PO restent dues.":""))+missionRenownNote(report);
+      :m.duel?"Bilan du duel appliqué à la compagnie (ni part du butin ni réputation)."
+      :m.cellar?"Bilan de la bagarre appliqué à la compagnie (ni part du butin ni réputation)."
+      :m.mutiny?"Bilan de la mutinerie appliqué à la compagnie (ni part du butin ni réputation ; les dettes restent dues)."
+      :m.usurer?"Bilan du combat appliqué à la compagnie (ni part du butin ni réputation)."
+      :"Bilan appliqué à la compagnie. "+(m.expeditionId?"Parts du butin versées au retour de l’escouade.":"")+missionRenownNote(report);
   const contract=m.contractResult?`<ul class="mission-contract-result">${contractResultLines(m.contractResult,m.contractReturn).map(l=>`<li class="is-${l.kind}">${esc(l.text)}</li>`).join("")}</ul>`:"";
   return `${contract}<ul class="mission-aftermath">${rows}</ul>
     ${report?.gameOver?`<p class="aftermath-gameover">Le capitaine est mort : la partie est terminée et la sauvegarde est effacée.</p>`:""}
@@ -2782,7 +2807,7 @@ function logMissionAttackLines(a,d,result,kind){
   }
   missionLog(prefix+" : "+result.damage+" PV"+psychic+element+(result.psychic?"":missionResistanceNote(result))+". "+d.character.name+" reste à "+Math.max(0,result.targetHp)+" PV"+(result.targetHp<0?" ("+result.targetHp+" sous zéro)":"")+"."+critical+criticalWound,"damage");
   if(result.targetDown&&!d.decoy) missionLog(d.character.name+" est hors combat.","death");
-  if(result.poisonApplied) missionLog(d.character.name+" est empoisonné"+(missionFeminine(d)?"e":"")+" pour "+result.poison.turns+" tours ("+result.poison.amount+" PV par tour).","bad");
+  for(const code of result.poisonApplied||[]) missionLog(missionPoisonText(d,code),"bad");
   if(result.webbed&&d.alive) missionLog(d.character.name+" est pris"+(missionFeminine(d)?"e":"")+" dans la toile : pas de déplacement à sa prochaine activation.","bad");
   if(result.drain) missionLog("Drain de vie : "+a.character.name+" récupère "+result.drain.healed+" PV"
     +(result.drain.healed<result.drain.amount?" (sur "+result.drain.amount+")"+missionWitherNote(a):"")+".","magic");
@@ -2848,12 +2873,21 @@ function webMissionTarget(attacker,defender,result){
   defender.pinned={turns};
   result.webbed=true;
 }
-// Sarbacane (Idan, 2026-10-29) : la fléchette qui blesse empoisonne la cible (doc 12, Poison).
+// Poisons (doc 12 ; Idan, 2027-01-01) : chaque poison du coup qui blesse (sarbacane, piqûre, morsure, arme enduite) se
+// pose sur la cible ; une autre couleur s'ajoute, la même garde le plus fort et relance ses 3 tours.
 function poisonMissionTarget(attacker,defender,result){
-  if(!result?.poison||!defender.alive) return;
-  defender.poisoned={code:result.poison.source||"blowgun",turns:result.poison.turns,amount:result.poison.amount,sourceId:attacker.id};
-  result.poisonApplied=true;
+  if(!result?.poisons?.length||!defender.alive) return;
+  const engine=game.mission.engine;
+  result.poisonApplied=result.poisons.filter(p=>engine.applyPoison(defender,p,attacker.id)).map(p=>p.code);
 }
+// Un poison posé, dit au joueur : sa couleur, sa perte réelle (protection comprise) et sa durée ; jamais son tier.
+function missionPoisonText(unit,code){
+  const engine=game.mission.engine,row=engine.poisonRules.row(code),fx=unit.poisoned?.[code];
+  const loss=Math.round(engine.poisonLoss(unit,row.caracteristique)*100);
+  return unit.character.name+" est empoisonné"+(missionFeminine(unit)?"e":"")+" ("+row.nom.toLowerCase()+") : −"+loss+" % "
+    +MercenairesRecruitDialogue.de(row.caracteristique)+", "+missionTurns(fx?.turns??engine.POISON.turns)+".";
+}
+function missionTurns(n){ return n+" tour"+(n>1?"s":""); }
 
 function missionPercent(p){ return (Math.round((Number(p)||0)*10)/10).toLocaleString("fr-FR")+" %"; }
 
@@ -3380,6 +3414,16 @@ function handleMissionHexClick(q,r){
     return;
   }
 
+  const teleport=missionTeleportMode();
+  if(teleport){
+    if(useMissionPotion(u,teleport,{q,r})){
+      m.mode=null;
+      if(missionActiveUnitLost()) return;
+      renderMission();
+    }
+    return;
+  }
+
   if(m.mode==="venom"){
     if(clicked&&clicked.team!==u.team){
       m.mode=null;
@@ -3632,8 +3676,8 @@ function resolveMissionSpellNow(caster,target,code,extra={}){
     effect=out.amount>0;
     checkMissionEnd();
   }else if(spell.effet==="purge_poison"){
-    target.poisoned=false;
-    missionLog(name+" lance "+spell.nom+on+detail+" : le poison est éliminé.","magic");
+    game.mission.engine.purgePoison(target);
+    missionLog(name+" lance "+spell.nom+on+detail+" : tous les poisons sont éliminés.","magic");
   }else if(spell.effet==="transfert_pv"){
     // Lien de vie (Vie ; Idan, 2026-10-31) : le lanceur donne ce qu'il faut (au plus les dés, en gardant 1 PV), l'allié reçoit × 1,5.
     const link=target.withered?{given:0,received:0}:magic.lifeLink(caster,target,out.amount,out.transfer.factor);
@@ -4065,8 +4109,8 @@ function missionCreatureCharacter(arch,n){
     template:{nom:a.nom,domaine:"Armes naturelles",prise:"1 main",degats_pv_base:a.degats_pv_base,degats_type:a.degats_type||null,
       puissance_tranchante_base:Number(a.puissance_tranchante)||0,puissance_perforante_base:Number(a.puissance_perforante)||0,
       puissance_contondante_base:Number(a.puissance_contondante)||0,malus_vitesse_arme_base:0,bonus_charge_base:Number(a.bonus_charge)||1,contre_charge:false,
-      // Sangliers : charge plus forte ; araignées géantes : morsure empoisonnée (comme la sarbacane) et toile.
-      empoisonne:Boolean(a.empoisonne),immobilise:Number(a.immobilise)||0}};
+      // Sangliers : charge plus forte ; araignées géantes : morsure empoisonnée (poison : sa couleur) et toile.
+      empoisonne:Boolean(a.empoisonne),...(a.poison?{poison:a.poison}:{}),immobilise:Number(a.immobilise)||0}};
   return {id,name:n>1?arch.nom+" "+n:arch.nom,role:arch.nom,archetype:arch.code,undead:Boolean(arch.mort_vivant),
     avatar:arch.portrait?{portrait:"/assets/"+arch.portrait}:null,
     stats:{...arch.caracteristiques},resistances:{...arch.resistances},pvMax:arch.pv,
@@ -4120,7 +4164,10 @@ function summonMissionCreature(caster,spell,out,detail,{start=false}={}){
   const wanted=s.count?.count||1,cells=missionSummonCells(s.cell,wanted),group="pack-"+((m.summonSeq||0)+1);
   const units=cells.map(cell=>{
     const n=missionUnits().filter(u=>u.character.archetype===arch.code).length+1;
-    return addMissionSummon(caster,missionCreatureCharacter(arch,n),cell,{casterId:caster.id,code:s.code,upkeep:s.upkeep,group});
+    // La morsure d'araignée géante : les valeurs T1 de son poison × le facteur de l'invocateur (doc 12).
+    const character=missionCreatureCharacter(arch,n);
+    if(arch.attaque?.poison) character.venomFactor=missionMagic().effectFactor(caster,s.code);
+    return addMissionSummon(caster,character,cell,{casterId:caster.id,code:s.code,upkeep:s.upkeep,group});
   });
   const roll=s.count?.dice?" ("+s.count.dice+" : "+s.count.rolled+(s.count.bonus?", +"+s.count.bonus+" pour la Maîtrise":"")+")":"";
   const what=units.length>1?units.length+" "+arch.pluriel.toLowerCase()+" apparaissent"+roll+" ("+units[0].pvMax+" PV chacun)"
@@ -4356,9 +4403,17 @@ function tickMissionBuffs(unit){
   for(const [code,fx] of Object.entries(unit.statBuffs||{})){
     if(fx.turns>0){ fx.turns-=1; continue; }
     delete unit.statBuffs[code];
-    if(!fx.silent) missionLog((magic?.spell(code)?.nom||code)+" : l’effet prend fin pour "+name+".","magic");
+    if(!fx.silent) missionLog((fx.label||magic?.spell(code)?.nom||code)+" : l’effet prend fin pour "+name+".","magic");
     if((fx.stats||[]).includes("Constitution")) missionRefreshMaxHp(unit);
   }
+  // Potions de résistance et de peau de pierre (unit.resistanceFloor, combat-engine.js) : comme un bonus de sort.
+  const ended=new Set();
+  for(const [type,fx] of Object.entries(unit.resistanceFloor||{})){
+    if(fx.turns>0){ fx.turns-=1; continue; }
+    delete unit.resistanceFloor[type];
+    ended.add(fx.label);
+  }
+  for(const label of ended) missionLog(label+" : l’effet prend fin pour "+name+".","magic");
   if(unit.venom){
     if(unit.venom.turns>0) unit.venom.turns-=1;
     else{ unit.venom=null; missionLog(name+" ne peut plus cracher de venin.","magic"); }
@@ -4379,7 +4434,8 @@ function tickMissionBuffs(unit){
     if(unit.withered.turns>0) unit.withered.turns-=1;
     else{ unit.withered=null; missionLog(name+" n’est plus flétri"+(missionFeminine(unit)?"e":"")+" : les soins agissent de nouveau.","magic"); }
   }
-  // Fiole de poison : l'arme reste enduite le tour où on l'applique et les deux suivants.
+  // Fiole de poison (paralysante, démanaïsante, affaiblissante) : l'arme reste enduite le tour où on l'applique et les
+  // deux suivants.
   if(unit.weaponPoison){
     if(unit.weaponPoison.turns>0) unit.weaponPoison.turns-=1;
     else{ unit.weaponPoison=null; missionLog("Le poison a séché sur l’arme de "+name+".","magic"); }
@@ -4411,24 +4467,18 @@ function frenzyMissionActivation(unit){
   target=nearestMissionTarget(unit);
   if(target) strike();
 }
-// Poison (doc 12 ; Idan, 2026-10-27) : au début de chacune de ses activations, l'empoisonné tente un jet de résistance
-// qui annule l'effet ; raté, il subit les dégâts légers du poison. Il dure combat.poison.turns tours ; Purge le retire.
+// Poisons (doc 12 ; Idan, 2027-01-01) : au début de chacune de ses activations, les couleurs finies quittent
+// l'empoisonné, puis le venin de la plus forte des autres lui retire ses PV max × venin × (1 − protection). Chaque
+// couleur agit pendant combat.poison.turns activations ; Purge les retire toutes.
 function tickMissionPoison(unit){
-  const fx=unit.poisoned;
-  if(!fx||typeof fx!=="object"||unit.alive===false) return;
-  const m=game.mission,r=m.engine.resolvePoison(unit),name=unit.character.name;
-  const detail=" (résistance "+missionPercent(r.p)+", jet "+r.roll+")";
-  if(r.resisted){ unit.poisoned=false; missionLog(name+" résiste au poison"+detail+" : l’effet est annulé.","magic"); return; }
-  if(r.heal){
-    // Absorption (Idan, 2026-11-21) : au-delà de 100 % de protection, le poison le soigne.
-    r.healed=healMissionUnit(unit,r.heal);
-    missionLog(name+" absorbe le poison"+detail+" : "+missionHitDelta(r)+" PV"+missionProtectionNote(r)+".","magic");
-  }else{
-    missionLog(name+" souffre du poison"+detail+" : −"+r.damage+" PV"+missionProtectionNote(r)+".","damage");
-    damageMissionUnitBySpell(unit,r.damage,missionUnits().find(u=>u.id===fx.sourceId)||null,"poison","poison");
+  if(!unit.poisoned||typeof unit.poisoned!=="object"||unit.alive===false) return;
+  const m=game.mission,name=unit.character.name,r=m.engine.resolvePoison(unit);
+  if(!r) return;
+  for(const code of r.expired) missionLog("Le "+m.engine.poisonRules.row(code).nom.toLowerCase()+" quitte "+name+".","magic");
+  if(r.damage>0){
+    missionLog(name+" souffre du venin : −"+r.damage+" PV (protection "+missionPercent(r.protection)+").","damage");
+    damageMissionUnitBySpell(unit,r.damage,missionUnits().find(u=>u.id===r.source)||null,"poison","poison");
   }
-  fx.turns-=1;
-  if(unit.alive&&fx.turns<=0){ unit.poisoned=false; missionLog("Le poison quitte "+name+".","magic"); }
   checkMissionEnd();
 }
 function missionFeminine(unit){ return MercenairesRecruitDialogue.isFemale(unit?.character); }
@@ -4528,10 +4578,8 @@ function spitMissionVenom(unit,target){
   if(!out.hit){ missionLog(name+" crache du venin sur "+foe+" : raté"+aim+".","miss"); return out; }
   const hit=missionElementalHit(target,"poison",out.amount,unit);
   missionLog(name+" crache du venin sur "+foe+" : touché"+aim+", "+(hit.heal?"0 PV de poison, absorbés : +"+(hit.healed||0)+" PV":hit.damage+" PV de poison")+missionProtectionNote(hit)+".","damage");
-  if(hit.damage>0&&target.alive){
-    target.poisoned={code:out.code,turns:out.poison.turns,amount:out.poison.amount,sourceId:unit.id};
-    missionLog(foe+" est empoisonné"+(missionFeminine(target)?"e":"")+" pour "+out.poison.turns+" tours.","bad");
-  }
+  if(hit.damage>0&&target.alive&&out.poison&&game.mission.engine.applyPoison(target,out.poison,unit.id))
+    missionLog(missionPoisonText(target,out.poison.code),"bad");
   checkMissionEnd();
   return out;
 }
@@ -4727,11 +4775,17 @@ function missionAiSpell(unit){
   return false;
 }
 
-// Potions et fioles (Idan, 2026-10-29) : les fioles des 4 poches de ceinture, bues ou appliquées sur soi seulement par une
-// action rapide, puis consommées (elles quittent la ceinture du mercenaire). Effets : data/reference/potions.json.
+// Potions et fioles (Idan, 2026-10-29 ; tiers, 2027-01-01) : les fioles des 4 poches de ceinture, bues ou appliquées sur
+// soi par une action rapide, puis consommées (elles quittent la ceinture du mercenaire). Effets à leur tier :
+// game-core/potions.js (données : data/reference/potions.json).
 const MISSION_POCKETS=["belt_item_1","belt_item_2","belt_item_3","belt_item_4"];
+function missionPotionRules(){
+  const ref=game.referenceData;
+  if(game.potionRules?.reference!==ref) game.potionRules={reference:ref,rules:MercenairesPotions.createPotionRules({reference:ref})};
+  return game.potionRules.rules;
+}
 function missionPotionRow(item){
-  return item?.itemType==="potion"?(game.referenceData?.potions?.rows||[]).find(p=>p.nom===item.name)||null:null;
+  return item?.itemType==="potion"?missionPotionRules().effect(item):null;
 }
 function missionBeltPotions(unit){
   const c=unit?.character,slots=c?.equipment?.slots||{};
@@ -4740,9 +4794,21 @@ function missionBeltPotions(unit){
     return {slot,item,potion:missionPotionRow(item)};
   }).filter(p=>p.potion);
 }
-function missionPotionEffect(potion){
-  return potion.effet==="soin"?"+"+potion.pourcentage+" % des PV max":potion.effet==="mana"?"+"+potion.pourcentage+" % du mana max"
-    :"arme empoisonnée "+potion.tours+" tours";
+function missionPotionEffect(potion){ return missionPotionRules().text(potion); }
+// Téléportation (Idan, 2027-01-01 : « sans ldv. Libre. Pas de restriction et pas d'attaque d'opportunités ») : toute case
+// libre à portée, où tient toute son empreinte (grande créature, cavalier et monture).
+function missionTeleportCells(unit,range){
+  const e=game.mission?.engine;
+  if(!e||!unit) return [];
+  const others=new Set(missionUnitsWithMounts().filter(x=>x.alive&&!x.offMap&&x!==unit&&x!==unit.mount&&x!==unit.rider)
+    .flatMap(missionFootprint).map(c=>missionKey(c.q,c.r)));
+  const fits=c=>(e.footprintAt?e.footprintAt(c.q,c.r,e.sizeOf(unit),unit.facing):[c])
+    .every(x=>validMissionHex(x.q,x.r)&&!others.has(missionKey(x.q,x.r))&&!missionTerrainAt(x.q,x.r)&&!missionDecorBlocksMove(x.q,x.r,unit));
+  return missionCells().filter(c=>{ const d=e.axialDistance(unit,c); return d>0&&d<=range&&fits(c); });
+}
+function missionTeleportMode(){
+  const mode=String(game.mission?.mode||"");
+  return mode.startsWith("teleport:")?mode.slice(9):null;
 }
 // Pourquoi la fiole ne servirait à rien maintenant (bouton grisé, l'IA s'abstient), ou "". drinker : celui qui la boit
 // (le cheval avec « Viser le cheval ») ; l'action rapide reste celle du cavalier.
@@ -4755,6 +4821,7 @@ function missionPotionBlock(unit,potion,drinker=unit){
   if(potion.effet==="soin"&&drinker.hp>=drinker.pvMax) return "PV au maximum.";
   const magic=missionMagic();
   if(potion.effet==="mana"&&(!magic||magic.currentMana(drinker)>=magic.manaMax(drinker))) return "Mana au maximum.";
+  if(potion.effet==="teleportation"&&!missionTeleportCells(unit,potion.value).length) return "Aucune case libre à portée.";
   if(potion.effet==="poison_arme"&&!game.mission.engine.canPoisonWeapon(unit)) return "Il ne sait pas empoisonner une arme.";
   if(potion.effet==="poison_arme"&&!game.mission.engine.activeWeaponItem(unit)) return "Aucune arme à enduire.";
   // Ni arme contondante ni arme à feu (Idan, 2026-11-12) : combat-engine.js, poisonableWeapon.
@@ -4762,45 +4829,86 @@ function missionPotionBlock(unit,potion,drinker=unit){
     return "Cette arme ne peut pas être empoisonnée.";
   return "";
 }
-function useMissionPotion(unit,slot){
+// Combien de temps dure l'effet, dit comme pour un sort qu'on se lance soi-même (l'activation en cours compte).
+function missionSelfDuration(turns){
+  return turns>1?"pour cette activation et la suivante":"jusqu’à sa prochaine activation";
+}
+// cell : la case d'arrivée d'une potion de téléportation.
+function useMissionPotion(unit,slot,cell=null){
   const m=game.mission,entry=missionBeltPotions(unit).find(p=>p.slot===slot);
   if(!m||!entry||missionPotionBlock(unit,entry.potion,missionPotionDrinker(unit,entry.potion))) return false;
-  const {item,potion}=entry,name=unit.character.name,percent=Number(potion.pourcentage)||0;
+  const {item,potion}=entry,name=unit.character.name,value=Number(potion.value)||0,lower=potion.name.toLowerCase();
+  if(potion.effet==="teleportation"&&!(cell&&missionTeleportCells(unit,value).some(c=>c.q===cell.q&&c.r===cell.r))) return false;
   unit.quickAvailable=false;
   // Avec « Viser le cheval », le cavalier fait boire sa monture (Idan, 2026-11-07), une potion de soin ou de mana.
   const drinker=missionPotionDrinker(unit,potion),horse=drinker!==unit?drinker:null;
   const who=horse?name+" fait boire à "+horse.character.name:name+" boit";
   if(potion.effet==="soin"){
-    const healed=healMissionUnit(drinker,Math.ceil(drinker.pvMax*percent/100-1e-9));
-    missionLog(who+" une "+potion.nom.toLowerCase()+" : +"+healed+" PV ("+Math.max(0,drinker.hp)+" / "+drinker.pvMax+").","magic");
+    const healed=healMissionUnit(drinker,Math.ceil(drinker.pvMax*value/100-1e-9));
+    missionLog(who+" une "+lower+" : +"+healed+" PV ("+Math.max(0,drinker.hp)+" / "+drinker.pvMax+").","magic");
   }else if(potion.effet==="mana"){
     const magic=missionMagic(),max=magic.manaMax(drinker),before=magic.currentMana(drinker);
-    drinker.character.mana=Math.round(Math.min(max,before+Math.ceil(max*percent/100-1e-9))*100)/100;
+    drinker.character.mana=Math.round(Math.min(max,before+Math.ceil(max*value/100-1e-9))*100)/100;
     const gained=Math.round(drinker.character.mana-before);
-    missionLog(who+" une "+potion.nom.toLowerCase()+" : +"+gained+" mana ("+Math.floor(drinker.character.mana)+" / "+Math.round(max)+").","magic");
+    missionLog(who+" une "+lower+" : +"+gained+" mana ("+Math.floor(drinker.character.mana)+" / "+Math.round(max)+").","magic");
     missionFx(drinker,"+"+gained+" mana","heal");
+  }else if(potion.effet==="caracteristique"){
+    // Une potion s'ajoute au sort du même effet (Idan, 2027-01-01 : « potions+ sort ok ») : sa propre entrée ; la même
+    // potion bue à nouveau remplace la première.
+    unit.statBuffs={...(unit.statBuffs||{}),["potion:"+potion.code]:{stats:[potion.stat],value,unit:"points",turns:potion.turns-1,label:potion.name}};
+    if(potion.stat==="Constitution") missionRefreshMaxHp(unit);
+    missionLog(who+" une "+lower+" : "+missionPotionRules().statText(potion)+", "+missionSelfDuration(potion.turns)+".","magic");
+    missionFx(unit,"+"+value+" "+potion.stat,"heal");
+  }else if(potion.effet==="resistance"){
+    const floor={...(unit.resistanceFloor||{})};
+    for(const type of potion.types) floor[type]={value,turns:potion.turns-1,code:potion.code,label:potion.name};
+    unit.resistanceFloor=floor;
+    const rules=missionPotionRules();
+    missionLog(who+" une "+lower+" : "+rules.resistanceLabel(potion.types).toLowerCase()+" à "+value+(value>=100?" (immunité)":"")
+      +", "+missionSelfDuration(potion.turns)+".","magic");
+    missionFx(unit,value>=100?"Immunisé":"Résistance "+value,"heal");
+  }else if(potion.effet==="teleportation"){
+    // Ni ligne de vue, ni attaque d'opportunité, ni sentinelle : il disparaît et réapparaît (son cheval avec lui).
+    const from={q:unit.q,r:unit.r},distance=m.engine.axialDistance(from,cell);
+    unit.q=cell.q;unit.r=cell.r;
+    missionLog(who+" une "+lower+" et réapparaît "+missionCases(distance)+" plus loin.","move");
+    missionFx(unit,"Téléporté","magic");
   }else if(potion.effet==="poison_arme"){
-    const weapon=m.engine.activeWeaponItem(unit),turns=Number(potion.tours)||3;
-    unit.weaponPoison={turns:Math.max(0,turns-1),amount:Number(potion.degats_poison)||0,itemId:weapon.id,weapon:weapon.name};
-    missionLog(name+" enduit son arme ("+weapon.name+") de poison : "+turns+" tours, chaque coup qui blesse empoisonne.","magic");
+    const weapon=m.engine.activeWeaponItem(unit),turns=Number(potion.turns)||3;
+    unit.weaponPoison={turns:Math.max(0,turns-1),code:potion.poison,tier:potion.tier,itemId:weapon.id,weapon:weapon.name};
+    missionLog(name+" enduit son arme ("+weapon.name+") d’une "+lower+" : "+missionTurns(turns)
+      +", chaque coup qui blesse empoisonne.","magic");
     missionFx(unit,"Arme empoisonnée","poison");
   }
   // La fiole est consommée : elle quitte la ceinture du mercenaire.
   unit.character.items=(unit.character.items||[]).filter(x=>x!==item);
   unit.character.equipment.slots[slot]=null;
+  if(missionTeleportMode()===slot) m.mode=null;
   return true;
 }
+// Une ligne par potion et par tier, avec leur nombre. La téléportation demande une case : le bouton choisit le mode.
 function renderMissionPotionButtons(u){
-  const groups=new Map();
+  const groups=new Map(),m=game.mission;
   for(const p of missionBeltPotions(u)){
-    const group=groups.get(p.potion.code);
-    if(group) group.count+=1; else groups.set(p.potion.code,{...p,count:1});
+    const key=p.potion.code+"-"+p.potion.tier,group=groups.get(key);
+    if(group) group.count+=1; else groups.set(key,{...p,count:1});
   }
   return [...groups.values()].map(({slot,potion,count})=>{
     const effect=missionPotionEffect(potion),reason=missionPotionBlock(u,potion,missionPotionDrinker(u,potion));
-    return `<button class="secondary mission-spell mission-potion" data-potion="${esc(slot)}" data-bulle-titre="${esc(potion.nom)}" data-bulle="${esc("Action rapide, sur soi · "+effect+(reason?"\n"+reason:""))}"${reason?" disabled":""}>`
-      +`<span class="mission-spell-text">${esc(potion.nom)}${count>1?" ×"+count:""}<small>rapide · ${effect}</small></span></button>`;
+    const selected=potion.effet==="teleportation"&&missionTeleportMode()===slot;
+    return `<button class="secondary mission-spell mission-potion${selected?" selected":""}" data-potion="${esc(slot)}" data-bulle-titre="${esc(potion.name)}" data-bulle="${esc("Action rapide, sur soi · "+effect+(reason?"\n"+reason:""))}"${reason?" disabled":""}>`
+      +`<span class="mission-spell-text">${esc(potion.name)}${count>1?" ×"+count:""}<small>rapide · ${esc(effect)}</small></span></button>`;
   }).join("");
+}
+// Le bouton d'une potion : la boire, ou, pour la téléportation, choisir la case (re-cliquer annule).
+function clickMissionPotion(slot){
+  const u=missionActiveUnit(),entry=missionBeltPotions(u).find(p=>p.slot===slot);
+  if(!entry) return false;
+  if(entry.potion.effet==="teleportation"){
+    toggleMissionMode("teleport:"+slot);
+    return false;
+  }
+  return useMissionPotion(u,slot);
 }
 // IA et combat automatique : une potion de soins sous 30 % des PV ; sinon une potion de mana quand le mana ne suffit plus
 // pour aucun sort connu.
@@ -5510,6 +5618,12 @@ function missionRangeCells(){
   const set=new Set(),m=game.mission,u=missionSpellUnit();
   if(!m||!u||m.phase!=="player"||!m.mode||m.mode==="move") return set;
   const e=m.engine,add=within=>{ for(const c of missionCells()){ const d=e.axialDistance(u,c); if(d>0&&within(d)) set.add(missionKey(c.q,c.r)); } };
+  const teleport=missionTeleportMode(),drink=teleport?missionBeltPotions(u).find(p=>p.slot===teleport):null;
+  if(drink){
+    const reach=Number(drink.potion.value)||0;
+    add(d=>d<=reach);
+    return set;
+  }
   const spellCode=missionSpellMode(),magic=missionMagic();
   if(spellCode){
     const s=magic?.spell(spellCode);
@@ -5562,6 +5676,11 @@ function targetableMissionCells(){
   const spellCode=missionSpellMode(),magic=missionMagic();
   if(m.mode==="dismount"){
     for(const c of missionDismountCells(u)) set.add(missionKey(c.q,c.r));
+    return set;
+  }
+  const teleport=missionTeleportMode(),drink=teleport?missionBeltPotions(u).find(p=>p.slot===teleport):null;
+  if(drink){
+    for(const c of missionTeleportCells(u,Number(drink.potion.value)||0)) set.add(missionKey(c.q,c.r));
     return set;
   }
   if(m.mode==="venom"){
@@ -6821,7 +6940,7 @@ function initializeMissionUi(){
   $("mission-spells").addEventListener("click",event=>{
     const potion=event.target.closest("[data-potion]");
     if(potion){
-      if(!potion.disabled&&useMissionPotion(missionActiveUnit(),potion.dataset.potion)) renderMission();
+      if(!potion.disabled&&clickMissionPotion(potion.dataset.potion)) renderMission();
       return;
     }
     const venom=event.target.closest("[data-venom]");

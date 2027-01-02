@@ -6,10 +6,10 @@
 //   lieutenant garde son grade, mais on ne peut pas en nommer d'autre.
 // - Qui : un mercenaire de la compagnie, au camp ; jamais le capitaine ni l'intendant ; jamais celui qui a refusé.
 // - Promotion : il accepte forcément le poste, mais renégocie son salaire selon son Intelligence : il demande
-//   salaire × (1 + Intelligence / 100) ; la prime de mission ne bouge pas. On négocie comme avec une recrue
+//   salaire × (1 + Intelligence / 100) ; sa part du butin ne bouge pas. On négocie comme avec une recrue
 //   (doc 14 §9 : Résistance, chance d'accepter, chance de partir, contre-proposition), sur le salaire seul, sans pouvoir
 //   offrir moins que son salaire actuel. Là où une recrue partirait, il refuse définitivement de devenir lieutenant.
-//   Affinité : +10 s'il est promu, −10 s'il refuse.
+//   Affinité : +10 s'il est promu, −10 s'il refuse. La même règle vaut pour tous les officiers (officer-pay.js).
 // - Son aura au combat est dans combat-engine.js (lieutenant.aura.share).
 // - Demandes (étape 3) : au camp, une par jour et par lieutenant : « rendre tel mercenaire un peu plus courageux »
 //   (courage) ou « un peu plus respectueux » (respect). Chance = 10 + 80 / (1 + e^(−Δ/20)), Δ = moyenne (Charisme,
@@ -25,10 +25,12 @@
   const odds=typeof module!=="undefined"&&module.exports?require("./odds.js"):root.MercenairesOdds;
   // Le tour de négociation (tavern.js, negotiationRound).
   const tavern=typeof module!=="undefined"&&module.exports?require("./tavern.js"):root.MercenairesTavern;
-  const api=factory(history,posts,words,odds,tavern);
+  // La renégociation du salaire d'un officier (officer-pay.js).
+  const pay=typeof module!=="undefined"&&module.exports?require("./officer-pay.js"):root.MercenairesOfficerPay;
+  const api=factory(history,posts,words,odds,tavern,pay);
   if(typeof module!=="undefined"&&module.exports) module.exports=api;
   root.MercenairesLieutenants=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words,Odds,Tavern){
+})(typeof globalThis!=="undefined"?globalThis:this,function(History,Posts,Words,Odds,Tavern,OfficerPay){
   // Les constantes de formula-constants.json (reference-tables.js).
   const Tables=globalThis.MercenairesTables||require("./reference-tables.js");
   // Les tirages au hasard (random.js).
@@ -56,7 +58,6 @@
     const rosterOf=state=>state?.company?.roster||[];
     const stat=(m,name)=>Number(m?.stats?.[name])||0;
     const salaryOf=m=>Math.round(Tavern.dailySalaryOf(m));
-    const bonusOf=m=>Math.round(Number(m?.contract?.missionBonus)||0);
     function no(reason){ return {ok:false,reason}; }
 
     function lieutenantIds(state){ return state?.company?.lieutenantIds||[]; }
@@ -95,20 +96,19 @@
       const post=Posts.blocker(state,m,{as:"être "+Posts.postName("lieutenant",m,"ligne"),except:"lieutenant"});
       if(post) return no(post.reason);
       if(isLieutenant(state,m)) return no("Il est déjà lieutenant.");
-      if(m.lieutenantRefused) return no("Il a refusé de devenir lieutenant, pour de bon.");
       const block=blocker(state);
       return block?no(block.reason):{ok:true};
     }
     // Ceux à qui l'on peut proposer le poste.
     function candidates(state){ return rosterOf(state).filter(m=>canPromote(state,m).ok); }
 
-    // Ce qu'il demande pour être lieutenant : le salaire × (1 + Intelligence / 100) ; la prime ne bouge pas.
-    function demand(m){
-      return {salary:Math.round(salaryOf(m)*(1+C.salaryIntelligence*stat(m,"Intelligence")/100)),bonus:bonusOf(m),current:salaryOf(m)};
-    }
+    // La renégociation de son salaire : la règle commune des officiers (officer-pay.js).
+    const pay=OfficerPay.createOfficerPayRules({reference,tavern,affinityOf,random});
+    // Ce qu'il demande pour être lieutenant : le salaire × (1 + Intelligence / 100) ; la part ne bouge pas.
+    const demand=m=>pay.demand(m);
     // La négociation en cours (gardée sur le mercenaire : on peut partir et revenir).
     function talkOf(m){
-      if(!m.lieutenantTalk){ const d=demand(m); m.lieutenantTalk={salary:d.salary,current:d.current,bonus:d.bonus,refused:null,rounds:0}; }
+      if(!m.lieutenantTalk) m.lieutenantTalk=pay.newTalk(m);
       return m.lieutenantTalk;
     }
     function startPromotion(state,mercenaryId){
@@ -123,7 +123,7 @@
       // Un seul rôle (roles.js) : il quitte l'autre.
       (globalThis.MercenairesRoles||require("./roles.js")).vacate(state,m,{keep:"officer:lieutenant"});
       company.lieutenantIds=[...lieutenantIds(state).filter(id=>rosterOf(state).some(x=>x.id===id)),m.id];
-      m.contract={...(m.contract||{}),dailySalary:salary};
+      pay.setSalary(m,salary);
       m.affinityAcquired=(Number(m.affinityAcquired)||0)+C.promoted;
       delete m.lieutenantTalk;
       History.record(m,state.day,"lieutenant",{accepted:true,salary});
@@ -134,34 +134,19 @@
       const m=rosterOf(state).find(x=>x.id===mercenaryId);
       const allowed=canPromote(state,m);
       if(!allowed.ok) return {outcome:"invalid",...allowed};
-      const n=talkOf(m),salary=Math.max(0,Math.round(Number(salaryOffer)||0));
-      if(salary<n.current) return {outcome:"invalid",reason:"below",floor:n.current};
-      if(n.refused!=null&&salary<n.refused) return {outcome:"invalid",reason:"refused",floor:n.refused};
-      n.rounds+=1;
-      if(salary>=n.salary){
-        promote(state,m,salary);
-        return {outcome:"accepted",salary,automatic:true,affinityDelta:C.promoted,mercenary:m};
+      // Le tour de la Taverne (tavern.js, negotiationRound), par la règle commune des officiers (officer-pay.js).
+      const result=pay.negotiate(state,m,talkOf(m),salaryOffer);
+      if(result.outcome==="accepted"){
+        promote(state,m,result.salary);
+        return {...result,affinityDelta:C.promoted,mercenary:m};
       }
-      const concession=100*(1-salary/n.salary);
-      const affinity=Number(affinityOf(state,m))||0;
-      const resistance=tavern?.negotiationResistance?tavern.negotiationResistance(m,affinity):50;
-      // Le tour de la Taverne (tavern.js, negotiationRound), avec le tirage des lieutenants.
-      const {accepted,quit,...rolls}=Tavern.negotiationRound(m,concession,resistance,{reference,random});
-      if(accepted){
-        promote(state,m,salary);
-        return {outcome:"accepted",salary,...rolls,concession,affinityDelta:C.promoted,mercenary:m};
-      }
-      n.refused=salary;
-      if(quit){
+      if(result.outcome==="quit"){
         m.lieutenantRefused=true;
-        m.affinityAcquired=(Number(m.affinityAcquired)||0)+C.refused;
         delete m.lieutenantTalk;
-        History.record(m,state.day,"lieutenant",{accepted:false});
-        return {outcome:"refused",...rolls,concession,affinityDelta:C.refused,mercenary:m};
+        const affinityDelta=pay.refusePost(state,m,"lieutenant");
+        return {...result,outcome:"refused",affinityDelta,mercenary:m};
       }
-      // Contre-proposition, comme à la Taverne : jamais sous l'offre du joueur.
-      n.salary=Math.max(salary,Math.ceil(salary+rolls.factor*(n.salary-salary)));
-      return {outcome:"counter",counter:n.salary,...rolls,concession,mercenary:m};
+      return result.outcome==="invalid"?result:{...result,mercenary:m};
     }
 
     // ---- Demandes au lieutenant (étape 3) ----

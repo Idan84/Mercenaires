@@ -197,7 +197,7 @@ for (const code of ["hunt_wolves", "hunt_wolves", "hunt_unicorn", "hunt_unicorn"
 }
 assert.equal(over, 4, "chaque chasse se termine");
 assert.ok(captured >= 0);
-const lines = api.contractResultLines({victory: true, reward: 3000, chestGold: 0, chestItems: [], loot: [], hunt: true}, {days: 2, bonuses: 0});
+const lines = api.contractResultLines({victory: true, reward: 3000, chestGold: 0, chestItems: [], loot: [], hunt: true}, {days: 2, share: 0});
 assert.deepEqual(lines.map(l => l.text), ["Contrat rempli : 3000 PO de récompense.", "Retour au camp dans 2 jours."], "ni coffre ni butin au bilan");
 
 console.log(JSON.stringify({ok: true, seen, board: [hunts, total], fights: {over, wins, captured}}, null, 2));

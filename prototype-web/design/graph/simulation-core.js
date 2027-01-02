@@ -68,13 +68,14 @@
         salaryPretension:atLeast(v.pretensions),
         stats:{Courage:atLeast(v.courage),Intelligence:atLeast(v.intelligence),"Volonté":atLeast(v.will)}
       };
-      const bonus = hiring.missionBonusDemand(mercenary);
+      // Sa part du butin demandée, en % (Idan, 2027-01-01 : elle remplace la prime de mission).
+      const bonus = hiring.missionShareDemand(mercenary);
       const resistance = hiring.negotiationResistance(mercenary);
       const departure = hiring.engagedElsewhereChance(mercenary);
       const fraction = atLeast(v.offerPercent) / 100;
       const offer = {
         salary:Math.round(mercenary.salary*fraction),
-        bonus:Math.round(bonus*fraction)
+        share:tavern.roundShare(bonus*fraction)
       };
       const outcome = hiring.makeOffer({mercenary,negotiation:null},offer);
       return {
@@ -92,7 +93,7 @@
           pAccept:outcome.automatic?100:(outcome.pAccept ?? null),
           pQuit:outcome.automatic?0:(outcome.pQuit ?? 0),
           offerSalary:offer.salary,
-          offerBonus:offer.bonus
+          offerBonus:offer.share
         },
         notes:[
           "Salaire demandé saisi : il n'est pas recalculé automatiquement quand la réputation change.",

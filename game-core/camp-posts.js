@@ -3,10 +3,10 @@
 // Postes du camp tenus par un mercenaire (il part en mission et dort au dortoir, Idan, 2026-12-01 ; ni entraînement ni corvée) :
 // le directeur de l'École de magie (Idan, 2026-11-01) et les maîtres des bâtiments d'entraînement (Idan, 2026-11-03 :
 // « Oui pour les maîtres ») : le Doctore au Ludus, le Vétéran à l'Académie de la survie, le Maître des lames au Cercle
-// des Fines Lames ; l'Alchimiste au Labo d'alchimie (Idan, 2026-11-03 : « on va nommer un alchimiste comme chef de salle »).
-// Le titulaire d'un poste : state.company[key + "Id"] (directorId, doctoreId, veteranId, bladeMasterId, alchemistId,
-// pleasureMasterId, trainerId). Le Maître des plaisirs au Palais des plaisirs (Idan, 2026-11-04) ; le Dresseur à la Grange
-// du dresseur (Idan, 2026-11-07).
+// des Fines Lames. Plus d'Alchimiste au Labo d'alchimie (Idan, 2027-01-01 : « Le poste n'est plus un poste de maître, mais
+// juste un travail comme bûcherons ou mineurs » ; lumber.js). Le titulaire d'un poste : state.company[key + "Id"]
+// (directorId, doctoreId, veteranId, bladeMasterId, pleasureMasterId, trainerId). Le Maître des plaisirs au Palais des
+// plaisirs (Idan, 2026-11-04) ; le Dresseur à la Grange du dresseur (Idan, 2026-11-07).
 // Nomination et retrait du poste : school-director.js ; aide à l'entraînement : school-training.js.
 (function(root,factory){
   const node=typeof module!=="undefined"&&module.exports;
@@ -18,7 +18,7 @@
   // pour le même poste) : nom (les listes, le titre de sa carte, la fiche), court (le cartel sous son portrait), titre
   // (avec l'article, dans une phrase), ligne (dans une phrase, sans article), seul (le nom nu : « l’École a déjà un
   // directeur »). Accordés au féminin pour les postes (Idan, 2026-12-27 : « on garde l'accord pour les postes ») ; le
-  // Vétéran, le Maître des lames, l'Alchimiste, le Maître des plaisirs et le Dresseur restent au masculin (Idan,
+  // Vétéran, le Maître des lames, le Maître des plaisirs et le Dresseur restent au masculin (Idan,
   // 2026-12-27 : « Garder le masculin »). Le lieutenant est un grade : invariable (Idan, 2026-11-29 : « Une femme est
   // lieutenant ou capitaine »).
   const NAMES={
@@ -30,7 +30,6 @@
     doctore:{nom:"Doctore",titre:"{Le|La} Doctore",ligne:"Doctore"},
     veteran:{nom:"Vétéran",titre:"Le Vétéran",ligne:"Vétéran"},
     bladeMaster:{nom:"Maître des lames",titre:"Le Maître des lames",ligne:"Maître des lames"},
-    alchemist:{nom:"Alchimiste",titre:"L’Alchimiste",ligne:"Alchimiste"},
     pleasureMaster:{nom:"Maître des plaisirs",titre:"Le Maître des plaisirs",ligne:"Maître des plaisirs"},
     trainer:{nom:"Dresseur",titre:"Le Dresseur",ligne:"Dresseur"}
   };
@@ -48,7 +47,6 @@
     {key:"doctore",building:"ludus",place:"le Ludus",short:"le Ludus"},
     {key:"veteran",building:"survival_academy",place:"l’Académie de la survie",short:"l’Académie"},
     {key:"bladeMaster",building:"blade_circle",place:"le Cercle des Fines Lames",short:"le Cercle"},
-    {key:"alchemist",building:"alchemy_lab",place:"le Labo d’alchimie",short:"le Labo"},
     // Le Maître des plaisirs (Idan, 2026-11-04 : « Le bâtiment a un chef, le maître des plaisirs » ; « Le maître augmente les
     // gains ») : skill, ce qu'on regarde pour le choisir (la salle principale du Palais n'entraîne rien).
     {key:"pleasureMaster",building:"pleasure_palace",place:"le Palais des plaisirs",short:"le Palais",skill:"Charisme"},
@@ -87,6 +85,10 @@
     if(m.id===company.captainId) return {reason:`Le capitaine ne peut pas ${as}.`};
     if(m.dungeon) return {reason:say("{Il|Elle} est au cachot.")};
     if(Number(m.contract?.joinDay)>state.day) return {reason:say("{Il|Elle} rejoint la compagnie demain matin."),arrival:true};
+    // Il a refusé ce poste pour de bon, la négociation de son salaire rompue (officer-pay.js).
+    // La phrase du lieutenant (lieutenants.js), pour tous : « Il a refusé de devenir intendant, pour de bon. »
+    if(except&&(m.postRefused?.[except]||(except==="lieutenant"&&m.lieutenantRefused)))
+      return {reason:say(`{Il|Elle} a refusé de devenir ${postName(except,m,"ligne")}, pour de bon.`)};
     // Un autre rôle, poste d'officier compris, ne l'en empêche plus : la nomination le remplace (Idan, 2026-12-30 :
     // « Les autres ont un poste. On peut leur retirer ce poste en les affectant » ; roles.js, vacate).
     return null;

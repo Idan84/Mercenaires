@@ -26,18 +26,20 @@ const random=()=>((seed=(seed*16807)%2147483647)/2147483647);
 const generator=createGenerator(reference,{random,nameGenerator:(people,id)=>people+" "+id});
 const rules=createCampaignRules({generator,tavern:createTavernRules({random:()=>0.999,reference}),reference,random});
 const captain=generator.createCaptain({id:1});
-const state=rules.createCampaign({captain,squad:[2,3,4].map(id=>generator.createMercenary({id,captain}))});
+// Sans Cruxor, mercenaire et intendant dès le jour 1 (Idan, 2027-01-01) : ce test compte la compagnie de départ.
+const withoutCruxor=s=>{ s.company.roster=s.company.roster.filter(m=>m.unique!=="cruxor"); s.company.intendantId=null; delete s.company.intendantSince; return s; };
+const state=withoutCruxor(rules.createCampaign({captain,squad:[2,3,4].map(id=>generator.createMercenary({id,captain}))}));
 state.company.camp.buildings={magic_school:{level:1,construction:null}};
 state.company.camp.dormitoryCapacity=40;
 
 // Signature au jour J : il est dans la compagnie, rien n'est encore payé.
 const candidate=state.tavern.candidates[0];
-candidate.negotiation={...(candidate.negotiation||{}),agreed:{salary:30,bonus:90}};
+candidate.negotiation={...(candidate.negotiation||{}),agreed:{salary:30,share:1.5}};
 const gold=state.company.gold,signDay=state.day;
 const signed=rules.signCandidate(state,candidate.mercenary.id);
 const recruit=signed.mercenary;
 assert.equal(signed.ok,true);
-assert.deepEqual(recruit.contract,{dailySalary:30,missionBonus:90,signedDay:signDay,joinDay:signDay+1});
+assert.deepEqual(recruit.contract,{dailySalary:30,missionShare:1.5,signedDay:signDay,joinDay:signDay+1});
 assert.ok(state.company.roster.includes(recruit),"recruté immédiatement");
 assert.equal(state.company.gold,gold,"le salaire est payé à J+1, pas à la signature");
 
@@ -58,7 +60,7 @@ assert.equal(recruit.stewardOfferDay,undefined,"le refus ne compte pas comme une
 // Mais on peut l'inscrire pour une mission qui part demain matin.
 state.missionBoard={offer:{id:"contrat",code:"cleanup",distance:1}};
 const other=state.company.roster.find(m=>m!==recruit&&m.id!==captain.id);
-const departed=rules.departExpedition(state,[recruit.id,other.id]);
+const departed=rules.departExpedition(state,[recruit.id,other.id,captain.id]);
 assert.equal(departed.ok,true,departed.reason);
 assert.equal(departed.expedition.departDay,signDay+1);
 state.expeditions=[];

@@ -5,11 +5,12 @@ const CampJournal=(()=>{
   const model=CompanyChronicle,{title,faces,member,candidate,fallen,agreed,status,required}=model;
   const dialog=()=>$("company-journal");
   const pictures={gold:"hud/picto-or",heal:"fiche/emblemes/regeneration",merchant:"hud/pictos-bas/marchand",
-    march:"hud/pictos-bas/combat",swords:"hud/pictos-bas/combat",build:null,
+    march:"hud/pictos-bas/combat",swords:"hud/pictos-bas/combat",build:"hud/pictos-bas/construction",
     alert:"hud/pictos-bas/discussions",back:"hud/pictos-bas/chateau",up:"fiche/emblemes/vol",
     book:"hud/pictos-bas/journal",tavern:"journal/chope",guest:"journal/usurier",purse:"journal/bourse",
     bird:"journal/pigeon",pigeon:"hud/pictos-bas/nouvelles",left:"kit/fleches/gauche",right:"kit/fleches/droite"};
-  // Une image attendue (null : l'icône de Construction, Idan, 2026-12-30) : la case d'attente à sa place.
+  // Une image attendue (null) : la case d'attente à sa place. La Construction a le casque de chantier de Chatty,
+  // celui de la barre du bas (Idan, 2027-01-01 : « Picto de Chatty »).
   const icon=(key,size,cl="art")=>pictures[key]===null?`<span class="${cl} image-attente" style="width:${size}px;height:${size}px" aria-hidden="true"></span>`
     :`<img class="${cl}" src="assets/${pictures[key]||pictures.book}.webp" width="${size}" height="${size}" alt="">`;
   const button=(act,html,cl="btn",attrs="")=>`<button type="button" class="${cl}" data-log-act="${act}" ${attrs}>${html}</button>`;
@@ -32,6 +33,10 @@ const CampJournal=(()=>{
     if(e.debt) return icon("purse",size);
     if(faces(e).length===1&&!e.go) return portrait(e.faces[0],Math.round(size*.86));
     return icon(e.icon,size);
+  }
+  function buildArt(e){
+    const list=e.building&&typeof campBuildArt==="function"?campBuildArt(e.building,e.level):[];
+    return list.length?'<div class="chantier">'+list.map(src=>'<img src="'+esc(src)+'" alt="">').join("")+'</div>':"";
   }
   function pager(key,page,total){
     if(total<=1) return "";
@@ -175,7 +180,8 @@ const CampJournal=(()=>{
       body='<div class="terms"><b>'+esc(status(row,state.ctx))+'</b>'+esc(calendar(day).date)+'</div>';
       if(faces(e).length) body+=peoplePage(e);
     }else if(faces(e).length) body=peoplePage(e);
-    else if(e.icon==="build") body=action("company","Voir les constructions");
+    // Un chantier terminé : le lieu à son dernier niveau puis sa version actuelle (Idan, 2027-01-01, la blague « Big Mac »).
+    else if(e.icon==="build") body=buildArt(e)+action("company","Voir les constructions");
     else if(e.paid) body=action("debts","Voir les comptes");
     return bar+'<div class="detail-body"><div class="hero">'+(solo?portrait(solo,132):art(e,135))+'</div>'+
       '<div class="small title">'+esc(label(e)+" · "+calendar(day).short)+'</div><h2>'+esc(heading)+'</h2>'+

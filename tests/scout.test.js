@@ -191,7 +191,7 @@ game.campaign={company:{captainId:1}};
 Object.assign(m,{expeditionId:"exp-1",contract:{distance:3}});
 api.retreatMissionExpedition();
 assert.equal(calls.length,1);
-assert.deepEqual([calls[0].id,calls[0].result.victory,calls[0].result.renown,calls[0].result.retreat,calls[0].bonuses],["exp-1",false,-30,true,[]]);
+assert.deepEqual([calls[0].id,calls[0].result.victory,calls[0].result.renown,calls[0].result.retreat,calls[0].shares],["exp-1",false,-30,true,[]]);
 assert.equal(game.mission,null,"retour au camp");
 game.campaign=null;
 const retreatLine=m.log.map(x=>x.message).find(t=>/rebrousse chemin/.test(t));

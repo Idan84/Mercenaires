@@ -47,7 +47,8 @@ state.company.intendantId=null;
 assert.equal(state.company.pleasureMasterId,null);
 // Le contrat de garde du corps (Idan, 2026-12-30), juste après le Cachot.
 assert.deepEqual(rules.agenda.keys(),["dungeon","guard","spell","armor","poison","taming","lumber","mine","palace",
-  "blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker"],"puis les six ateliers (Idan, 2026-12-30)");
+  "alchemy","blacksmith","tanner","jeweler","tailor","pyrotechnist","cabinetmaker","enchanter"],
+  "puis les sept ateliers (Idan, 2026-12-30 ; l'Enchanteur, 2027-01-01)");
 
 // Il faut le Palais ; 1 + 2 + … + niveau places (Idan, 2026-12-30) ; l'Arrière-salle est la seule salle d'entraînement.
 assert.equal(work.canSend(state,first).reason,"Il faut d’abord construire le Palais des plaisirs.");

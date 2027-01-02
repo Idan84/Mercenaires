@@ -72,7 +72,6 @@
 .qm-actions{display:flex;justify-content:center;gap:18px;align-items:end}
 .qm-actions button{width:46%;white-space:nowrap}
 #qm-pager,#steward-pages{text-align:center}
-#steward-pages .camp-pages{--bordeaux:#f3d9a2}
 
 /* Registre relié, les pages et anneaux restent fixes quand on change de rubrique. */
 #qm-window[data-view="pay"] .qm-box{width:1510px;height:752px;padding:20px}

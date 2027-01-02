@@ -116,7 +116,8 @@ function ficheFaits(c){
     capitaine:captain,
     affinite:ap?{coeurs:ap.filled,vides:10-ap.filled,phrase:ap.phrase}:apMoyen?{coeurs:apMoyen.filled,vides:10-apMoyen.filled,phrase:""}:null,
     salaire:captain&&game.campaign?campaignRules().averageSalary(game.campaign)??0:Math.round(MercenairesTavern.dailySalaryOf(c)),
-    prime:Math.round(c.contract?.missionBonus??(typeof tavernRules==="function"?tavernRules().missionBonusDemand(c):0)),
+    // Sa part du butin (Idan, 2027-01-01 : elle remplace la prime de mission), déjà écrite : « 1,5 % ».
+    prime:MercenairesRecruitDialogue.shareText(c.contract?.missionShare??(typeof tavernRules==="function"?tavernRules().missionShareDemand(c):0)),
     etat:ficheEtat(c),role:ficheRole(c),tags,enbref:ficheEnBref(c),
     ...ficheBio(c),
     magie:ficheMagie(c),
@@ -392,7 +393,7 @@ function ficheEvolution(c){
 }
 
 // L'onglet Contrat, sa partie du haut (Idan, 2026-12-10 : « une partie salaire et analytique de son coût » ; « Je ferais
-// 3 colonnes : Dépenses | Recette | Rentabilité ») : ses dépenses (son salaire, sa prime de mission, l'entretien de sa
+// 3 colonnes : Dépenses | Recette | Rentabilité ») : ses dépenses (son salaire, sa part du butin, l'entretien de sa
 // monture ; son « Rapport qualité-prix », salaire ÷ étoiles ; son rang parmi les salaires de la compagnie ; sa dernière
 // augmentation, « il y a X jours » ; ce qui lui a été versé depuis son arrivée et ce que la caisse lui doit encore, « oui,
 // important ») ; ses recettes (le camembert : missions, garde du corps, Maison des plaisirs, bois et pierre à leur prix du
@@ -408,7 +409,7 @@ function ficheContrat(c){
   const signe=x=>(x>0?"+":x<0?"−":"")+Math.abs(Math.round(x)).toLocaleString("fr-FR");
   const captain=c.id===co.captainId;
   const salaire=captain?0:Math.round(MercenairesTavern.dailySalaryOf(c));
-  const prime=captain?0:Math.round(Number(c.contract?.missionBonus)||0);
+  const part=captain?0:Number(c.contract?.missionShare)||0;
   const etoiles=starRules().personal(c.reputation).stars;
   const salaries=co.roster.filter(m=>m.id!==co.captainId).map(m=>MercenairesTavern.dailySalaryOf(m)).filter(v=>v>0);
   const rang=salaire>0?salaries.filter(v=>v>salaire).length+1:null;
@@ -423,7 +424,7 @@ function ficheContrat(c){
   const recettes=L?.earned||0,depenses=L?.cost||0,haut=Math.max(recettes,depenses)||1;
   const pct=x=>Math.round(x/haut*1000)/10;
   return {
-    capitaine:captain,salaire:n(salaire),prime:n(prime),entretien:entretien>0?n(entretien):null,
+    capitaine:captain,salaire:n(salaire),prime:MercenairesRecruitDialogue.shareText(part),entretien:entretien>0?n(entretien):null,
     qualite_prix:salaire>0&&etoiles>0?(Math.round(salaire/etoiles*10)/10).toLocaleString("fr-FR"):null,etoiles,
     rang:rang?{rang,premier:rang===1,sur:salaries.length}:null,
     verse:L?n(L.paid):"0",dette:dette>0?n(dette):null,
@@ -850,7 +851,7 @@ function ficheConseilCamp(c){
     if(course==="palace"){ const r=campWorkRules("palace");
       ajoute(x.cle,m=>[v("Charisme")(m),100*(Number(r?.reputationLevel?.(m))||1)/max],copy.palace); }
     // Un atelier (Idan, 2026-12-30) : les deux valeurs de son métier, le métier et Artisanat (lumber.js, craftSkill ;
-    // Idan, 2026-12-31 : « On fait comme pour les armes »).
+    // Idan, 2026-12-31 : « On fait comme pour les armes ») ; le Labo (Idan, 2027-01-01) : Alchimie et Artisanat.
     else if(course&&campWorkRules(course)?.metier) ajoute(x.cle,m=>[v(campWorkRules(course).metier.competence)(m),v("Artisanat")(m)],copy[course]);
     else if(course) ajoute(x.cle,m=>[v("Force")(m)],copy[course]);
   }
@@ -865,8 +866,9 @@ function ficheConseilCamp(c){
     }
     else if(x.cle==="aptitude:armor"){ const type=rules?.armorStudy?.nextClass?.(c);
       ajoute(x.cle,m=>[v("Force")(m),v("Endurance")(m)],copy.aptitude,{apprendre:APTITUDE_STUDIES.armor.learn(type)}); }
+    // L'empoisonnement (Idan, 2027-01-01) : l'Intelligence et l'Alchimie montrée (Alchimie + Artisanat).
     else if(x.cle==="aptitude:poison")
-      ajoute(x.cle,m=>[v("Intelligence")(m),v("Dextérité")(m),v("Résistance au poison")(m)],copy.aptitude,{apprendre:APTITUDE_STUDIES.poison.learn()});
+      ajoute(x.cle,m=>[v("Intelligence")(m),shownSkillValue(m,"craft","Alchimie")||0],copy.aptitude,{apprendre:APTITUDE_STUDIES.poison.learn()});
     else if(x.cle.startsWith("apprivoiser:")){
       const taming=rules?.tamingRules,item=taming?.untamed(c).find(i=>String(i.id)===x.cle.slice(12));
       if(item) ajoute(x.cle,m=>[Number(taming.oddsFor(state,m,item)?.own)||0],copy.monture,{monture:typeof mountName==="function"?mountName(item):item.name});
@@ -1608,6 +1610,7 @@ function fichePeindreBloc(host,b,vue){
   try{ html=ficheNettoie(Mustache.render(String(r.html),v)); }catch(error){ console.warn("Fiche complète, bloc "+b.id+" :",error); return; }
   const css=s=>String(s||"").replace(/<\/style/gi,"<\\/style");
   const root=host.attachShadow({mode:"open"});
+  if(typeof listenTips==="function") listenTips(root);
   root.innerHTML=`<style>${ficheBaseCss()}\n${css(data.css_commun)}\n${css(r.css)}\n${FICHE_TIP_CSS}</style><div class="carte" data-zone="${esc(b.zone)}"${vue.cuir_clair?' data-cuir="clair"':""} style="width:${b.w}px;height:${b.h}px;--culture:${vue.couleur_culture||"#2c1b10"};${esc(ficheCuirVars(vue))}">${html}</div>`;
   return root;
 }
@@ -2544,8 +2547,8 @@ function fichePosteTenu(c){
   const state=game.campaign;
   return state?fichePostes().find(p=>!p.lieutenant&&p.titulaire(state)?.id===c.id)||null:null;
 }
-// Il accepte toujours (Idan, 2026-12-01) : notre proposition, sa réponse, l'issue ; l'ancien intendant fait ses adieux.
-// Le lieutenant : la scène de la promotion, avec la négociation du salaire (FICHE_SCENES.lieutenant).
+// Il accepte toujours (Idan, 2026-12-01), mais renégocie son salaire (Idan, 2027-01-01) : la scène de la promotion, pour
+// tous les postes (FICHE_SCENES.lieutenant) ; un salaire fixe : notre proposition, sa réponse, l'issue.
 function ficheProposerPoste(c,cle){
   const state=game.campaign,p=fichePostesLibres(c).find(x=>x.cle===cle);
   if(!p) return ficheDiscuter(c);
@@ -2555,7 +2558,13 @@ function ficheProposerPoste(c,cle){
     FICHE_BULLE.depuisMenu=false;
     return;
   }
-  const result=p.regles().offer(state,c.id);
+  // Tous les officiers renégocient leur salaire (lieutenant-ui.js, openPostTalk : la scène de la promotion) ; un salaire
+  // fixe (Cruxor) : nommé tout de suite, sa réponse ci-dessous.
+  FICHE_BULLE.depuisMenu=true;
+  const talk=openPostTalk(c.id,cle);
+  FICHE_BULLE.depuisMenu=false;
+  if(!talk.fixed) return talk.ok?undefined:ficheDiscuter(c);
+  const result=talk.result||{};
   if(!result.ok){ if(typeof tavernLog==="function") tavernLog(result.reason,"warn"); return ficheDiscuter(c); }
   const copy=p.copie().offer||{},day=state.day;
   const lignes=[{who:"you",text:copy.proposal||""},

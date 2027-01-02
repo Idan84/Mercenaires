@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "potions",
-  "description": "Potions et fioles (Idan, 2026-10-29) : objets de ceinture (4 emplacements) à usage unique, utilisés en combat par une action rapide, sur soi seulement. Pas de tier pour l'instant. pourcentage : part des PV max (soin) ou du mana max (mana) rendue ; tours : durée de l'arme enduite (poison_arme) ; degats_poison : PV par tour du poison posé par l'arme enduite (poison du doc 12, combat.poison.turns tours, jet de résistance) ; prix_base : valeur cachée en pièces d'or (JC3, à la demande d'Idan).",
+  "description": "Potions et fioles (Idan, 2026-10-29 ; tiers du 2027-01-01, tableau « Gemmes magiques », onglet Potions) : objets de ceinture (4 emplacements) à usage unique, utilisés en combat par une action rapide, sur soi. Chaque potion existe en 4 tiers, un nom par tier (nom_t1 à nom_t4 : Petite, normale, Grande, Énorme ; nom : celui du tier 2, qui sert de clé aux marchands et aux butins). effet : soin (valeur : % des PV max), mana (% du mana max), caracteristique (+ valeur points de la caractéristique cible, pendant tours tours), resistance (les résistances de cible, séparées par des virgules, montent à la valeur pendant tours tours, quelle que soit l'armure ; 100 : immunité), teleportation (vers une case libre à valeur cases au plus, sans ligne de vue ni attaque d'opportunité), poison_arme (l'arme active, tranchante ou perforante, est enduite tours tours ; cible : le poison, poisons.json, au tier de la fiole ; doc 12). Durées comptées comme un sort qu'on se lance soi-même. prix_base : valeur cachée en pièces d'or, multipliée par celle du tier (economy.item_value.tier_<n>_multiplier). Les trois fioles de poison (Idan, 2027-01-01, onglet Poisons : « Fioles : mêmes valeurs sur une arme tranchante ou perforante, pendant 3 tours ») : paralysante (jaune), démanaïsante (bleue), affaiblissante (verte).",
   "columns": [
     {
       "source": "Nom",
@@ -16,20 +16,48 @@
       "key": "effet"
     },
     {
-      "source": "Pourcentage",
-      "key": "pourcentage"
+      "source": "Cible",
+      "key": "cible"
+    },
+    {
+      "source": "Valeur T1",
+      "key": "valeur_t1"
+    },
+    {
+      "source": "Valeur T2",
+      "key": "valeur_t2"
+    },
+    {
+      "source": "Valeur T3",
+      "key": "valeur_t3"
+    },
+    {
+      "source": "Valeur T4",
+      "key": "valeur_t4"
     },
     {
       "source": "Tours",
       "key": "tours"
     },
     {
-      "source": "Dégâts du poison",
-      "key": "degats_poison"
-    },
-    {
       "source": "Prix de base",
       "key": "prix_base"
+    },
+    {
+      "source": "Nom T1",
+      "key": "nom_t1"
+    },
+    {
+      "source": "Nom T2",
+      "key": "nom_t2"
+    },
+    {
+      "source": "Nom T3",
+      "key": "nom_t3"
+    },
+    {
+      "source": "Nom T4",
+      "key": "nom_t4"
     },
     {
       "source": "Description",
@@ -41,32 +69,257 @@
       "nom": "Potion de soins",
       "code": "healing_potion",
       "effet": "soin",
-      "pourcentage": 20,
+      "cible": null,
+      "valeur_t1": 5,
+      "valeur_t2": 10,
+      "valeur_t3": 15,
+      "valeur_t4": 20,
       "tours": null,
-      "degats_poison": null,
-      "prix_base": 25,
-      "description": "Une gorgée amère qui referme les plaies : rend 20 % des PV max."
+      "prix_base": 50,
+      "nom_t1": "Petite potion de soins",
+      "nom_t2": "Potion de soins",
+      "nom_t3": "Grande potion de soins",
+      "nom_t4": "Énorme potion de soins",
+      "description": "Une gorgée amère qui referme les plaies."
     },
     {
       "nom": "Potion de mana",
       "code": "mana_potion",
       "effet": "mana",
-      "pourcentage": 20,
+      "cible": null,
+      "valeur_t1": 5,
+      "valeur_t2": 10,
+      "valeur_t3": 15,
+      "valeur_t4": 20,
       "tours": null,
-      "degats_poison": null,
-      "prix_base": 25,
-      "description": "Un liquide bleuté qui pétille sur la langue : rend 20 % du mana max."
+      "prix_base": 50,
+      "nom_t1": "Petite potion de mana",
+      "nom_t2": "Potion de mana",
+      "nom_t3": "Grande potion de mana",
+      "nom_t4": "Énorme potion de mana",
+      "description": "Un liquide bleuté qui pétille sur la langue."
     },
     {
-      "nom": "Fiole de poison",
-      "code": "poison_vial",
+      "nom": "Potion de force",
+      "code": "strength_potion",
+      "effet": "caracteristique",
+      "cible": "Force",
+      "valeur_t1": 30,
+      "valeur_t2": 60,
+      "valeur_t3": 120,
+      "valeur_t4": 250,
+      "tours": 2,
+      "prix_base": 100,
+      "nom_t1": "Petite potion de force",
+      "nom_t2": "Potion de force",
+      "nom_t3": "Grande potion de force",
+      "nom_t4": "Énorme potion de force",
+      "description": null
+    },
+    {
+      "nom": "Potion de dextérité",
+      "code": "dexterity_potion",
+      "effet": "caracteristique",
+      "cible": "Dextérité",
+      "valeur_t1": 30,
+      "valeur_t2": 60,
+      "valeur_t3": 120,
+      "valeur_t4": 250,
+      "tours": 2,
+      "prix_base": 100,
+      "nom_t1": "Petite potion de dextérité",
+      "nom_t2": "Potion de dextérité",
+      "nom_t3": "Grande potion de dextérité",
+      "nom_t4": "Énorme potion de dextérité",
+      "description": null
+    },
+    {
+      "nom": "Potion de perception",
+      "code": "perception_potion",
+      "effet": "caracteristique",
+      "cible": "Perception",
+      "valeur_t1": 30,
+      "valeur_t2": 60,
+      "valeur_t3": 120,
+      "valeur_t4": 250,
+      "tours": 2,
+      "prix_base": 100,
+      "nom_t1": "Petite potion de perception",
+      "nom_t2": "Potion de perception",
+      "nom_t3": "Grande potion de perception",
+      "nom_t4": "Énorme potion de perception",
+      "description": null
+    },
+    {
+      "nom": "Potion de puissance magique",
+      "code": "magic_power_potion",
+      "effet": "caracteristique",
+      "cible": "Puissance magique",
+      "valeur_t1": 30,
+      "valeur_t2": 60,
+      "valeur_t3": 120,
+      "valeur_t4": 250,
+      "tours": 2,
+      "prix_base": 100,
+      "nom_t1": "Petite potion de puissance magique",
+      "nom_t2": "Potion de puissance magique",
+      "nom_t3": "Grande potion de puissance magique",
+      "nom_t4": "Énorme potion de puissance magique",
+      "description": null
+    },
+    {
+      "nom": "Potion de vitesse",
+      "code": "speed_potion",
+      "effet": "caracteristique",
+      "cible": "Vitesse",
+      "valeur_t1": 15,
+      "valeur_t2": 30,
+      "valeur_t3": 60,
+      "valeur_t4": 125,
+      "tours": 2,
+      "prix_base": 100,
+      "nom_t1": "Petite potion de vitesse",
+      "nom_t2": "Potion de vitesse",
+      "nom_t3": "Grande potion de vitesse",
+      "nom_t4": "Énorme potion de vitesse",
+      "description": null
+    },
+    {
+      "nom": "Potion de résistance au feu",
+      "code": "fire_resistance_potion",
+      "effet": "resistance",
+      "cible": "feu",
+      "valeur_t1": 25,
+      "valeur_t2": 50,
+      "valeur_t3": 75,
+      "valeur_t4": 100,
+      "tours": 1,
+      "prix_base": 60,
+      "nom_t1": "Petite potion de résistance au feu",
+      "nom_t2": "Potion de résistance au feu",
+      "nom_t3": "Grande potion de résistance au feu",
+      "nom_t4": "Énorme potion de résistance au feu",
+      "description": null
+    },
+    {
+      "nom": "Potion de résistance au froid",
+      "code": "cold_resistance_potion",
+      "effet": "resistance",
+      "cible": "froid",
+      "valeur_t1": 25,
+      "valeur_t2": 50,
+      "valeur_t3": 75,
+      "valeur_t4": 100,
+      "tours": 1,
+      "prix_base": 60,
+      "nom_t1": "Petite potion de résistance au froid",
+      "nom_t2": "Potion de résistance au froid",
+      "nom_t3": "Grande potion de résistance au froid",
+      "nom_t4": "Énorme potion de résistance au froid",
+      "description": null
+    },
+    {
+      "nom": "Potion de résistance à la foudre",
+      "code": "lightning_resistance_potion",
+      "effet": "resistance",
+      "cible": "foudre",
+      "valeur_t1": 25,
+      "valeur_t2": 50,
+      "valeur_t3": 75,
+      "valeur_t4": 100,
+      "tours": 1,
+      "prix_base": 60,
+      "nom_t1": "Petite potion de résistance à la foudre",
+      "nom_t2": "Potion de résistance à la foudre",
+      "nom_t3": "Grande potion de résistance à la foudre",
+      "nom_t4": "Énorme potion de résistance à la foudre",
+      "description": null
+    },
+    {
+      "nom": "Potion de peau de pierre",
+      "code": "stone_skin_potion",
+      "effet": "resistance",
+      "cible": "tranchant, perforant, contondant",
+      "valeur_t1": 25,
+      "valeur_t2": 50,
+      "valeur_t3": 75,
+      "valeur_t4": 100,
+      "tours": 1,
+      "prix_base": 100,
+      "nom_t1": "Petite potion de peau de pierre",
+      "nom_t2": "Potion de peau de pierre",
+      "nom_t3": "Grande potion de peau de pierre",
+      "nom_t4": "Énorme potion de peau de pierre",
+      "description": null
+    },
+    {
+      "nom": "Potion de téléportation",
+      "code": "teleport_potion",
+      "effet": "teleportation",
+      "cible": null,
+      "valeur_t1": 3,
+      "valeur_t2": 5,
+      "valeur_t3": 8,
+      "valeur_t4": 12,
+      "tours": null,
+      "prix_base": 80,
+      "nom_t1": "Petite potion de téléportation",
+      "nom_t2": "Potion de téléportation",
+      "nom_t3": "Grande potion de téléportation",
+      "nom_t4": "Énorme potion de téléportation",
+      "description": null
+    },
+    {
+      "nom": "Fiole paralysante",
+      "code": "paralysing_vial",
       "effet": "poison_arme",
-      "pourcentage": null,
+      "cible": "paralysing",
+      "valeur_t1": null,
+      "valeur_t2": null,
+      "valeur_t3": null,
+      "valeur_t4": null,
       "tours": 3,
-      "degats_poison": 15,
-      "prix_base": 20,
-      "description": "De quoi enduire une lame ou des pointes de flèche : pendant 3 tours, l'arme empoisonne ceux qu'elle blesse."
+      "prix_base": 100,
+      "nom_t1": "Petite fiole paralysante",
+      "nom_t2": "Fiole paralysante",
+      "nom_t3": "Grande fiole paralysante",
+      "nom_t4": "Énorme fiole paralysante",
+      "description": "De quoi enduire une lame ou des pointes de flèche d'un poison jaune : pendant 3 tours, l'arme paralyse à moitié ceux qu'elle blesse."
+    },
+    {
+      "nom": "Fiole démanaïsante",
+      "code": "mana_drain_vial",
+      "effet": "poison_arme",
+      "cible": "mana_drain",
+      "valeur_t1": null,
+      "valeur_t2": null,
+      "valeur_t3": null,
+      "valeur_t4": null,
+      "tours": 3,
+      "prix_base": 100,
+      "nom_t1": "Petite fiole démanaïsante",
+      "nom_t2": "Fiole démanaïsante",
+      "nom_t3": "Grande fiole démanaïsante",
+      "nom_t4": "Énorme fiole démanaïsante",
+      "description": "De quoi enduire une lame ou des pointes de flèche d'un poison bleu : pendant 3 tours, l'arme vide de leur magie ceux qu'elle blesse."
+    },
+    {
+      "nom": "Fiole affaiblissante",
+      "code": "weakening_vial",
+      "effet": "poison_arme",
+      "cible": "weakening",
+      "valeur_t1": null,
+      "valeur_t2": null,
+      "valeur_t3": null,
+      "valeur_t4": null,
+      "tours": 3,
+      "prix_base": 100,
+      "nom_t1": "Petite fiole affaiblissante",
+      "nom_t2": "Fiole affaiblissante",
+      "nom_t3": "Grande fiole affaiblissante",
+      "nom_t4": "Énorme fiole affaiblissante",
+      "description": "De quoi enduire une lame ou des pointes de flèche d'un poison vert : pendant 3 tours, l'arme affaiblit ceux qu'elle blesse."
     }
   ],
-  "row_count": 3
+  "row_count": 15
 }

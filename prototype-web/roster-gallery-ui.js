@@ -22,8 +22,9 @@ function rosterPage(list,index,size=ROSTER_PAGE){
 function rosterButton(action,label,cls="",value="",disabled=false,tip=""){
   return `<button type="button" class="${cls}" data-rg="${action}" data-rg-value="${esc(String(value))}"${disabled?" disabled":""}${tip?` data-bulle="${esc(tip)}" aria-label="${esc(tip)}"`:""}>${label}</button>`;
 }
+// Les flèches dorées du kit : celles de tous les parchemins (camp-buildings-ui.js, kitArrow).
 function rosterArrow(right){
-  return `<img src="assets/kit/fleches/${right?"droite":"gauche"}.webp" alt="">`;
+  return kitArrow(right);
 }
 function rosterSchoolIcon(name){
   return `<img src="assets/pictos/ecole-${pictoSlug(name)}.webp" alt="">`;

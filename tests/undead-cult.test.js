@@ -146,8 +146,9 @@ const sk = unit(skeleton), ac = unit(acolyte);
 assert.equal(engine.poisonImmune(sk), true);
 assert.equal(engine.elementalDamage(sk, "poison", 30).damage, 0);
 assert.ok(engine.elementalDamage(ac, "poison", 30).damage > 0);
-sk.poisoned = {turns: 3, amount: 20};
-assert.equal(engine.resolvePoison(sk).resisted, true);
+assert.equal(engine.applyPoison(sk, engine.poisonRules.ofTier("weakening", 4)), null, "rien ne se pose");
+sk.poisoned = {weakening: {tier: 4, loss: 100, venom: 15, turns: 3}};
+assert.deepEqual([engine.resolvePoison(sk).immune, engine.resolvePoison(sk), sk.poisoned], [true, null, null], "ni venin ni malus");
 {
   const r = type => engine.typeResistance(sk, type).applied;
   assert.ok(r("tranchant") > r("perforant") + 40 && r("contondant") < r("perforant") - 40, "tranchant +50, contondant −50");

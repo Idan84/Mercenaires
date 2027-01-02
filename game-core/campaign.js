@@ -1349,7 +1349,7 @@
       inMutiny:(state,m)=>Boolean(mutinyRules?.inMutiny(state,m)),
       remove:leaveCompany}}):null;
     // Renégociation salariale (Idan, 2026-11-04 ; règles : salary-review.js) : son salaire théorique (la formule du
-    // recrutement, generator.salaryDemand), sa résistance à la négociation (tavern.js).
+    // recrutement, generator.salaryDemand), sa part théorique et sa résistance à la négociation (tavern.js).
     const salaryReviewRules=SalaryReview&&affinity&&generator?.salaryDemand?SalaryReview.createSalaryReviewRules({reference,random,camp:{awayOf,
       affinityOf:(state,m)=>{
         const captain=captainOf(state);
@@ -1357,6 +1357,7 @@
         return bond?.ok?bond.total:0;
       },
       salaryDemand:(m,affinityTotal)=>generator.salaryDemand(m,affinityTotal),
+      shareDemand:m=>tavern?.missionShareDemand?tavern.missionShareDemand(m):0,
       resistance:(m,affinityTotal)=>tavern?.negotiationResistance?tavern.negotiationResistance(m,affinityTotal):50}}):null;
     // Contrats de garde du corps (Idan, 2026-12-30 ; règles : guard-contracts.js) : le client du matin, au Cercle des Fines
     // Lames ; l'offre ne vaut que ce jour-là. Le mercenaire affecté reste au camp (« c'est juste un boulot dans le

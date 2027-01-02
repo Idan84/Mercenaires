@@ -1070,12 +1070,14 @@ assert.match(ui,/c\.talkLog=FICHE_VIEW\.ficheDiscussionAjoute\(c\.talkLog,\[\{wh
 assert.match(ui,/pendingTalks\(\):\[\]\)\.filter\(t=>t\.key\.endsWith\(":"\+c\.id\)\)/,"ses discussions en attente");
 assert.match(ui,/const attente=!choix&&ficheAttentes\(c\)\[0\];\n  if\(attente&&typeof openTalk==="function"\)\{\n    FICHE_BULLE\.depuisMenu=true;\n    const ouverte=openTalk\(attente\.key\);/);
 // Les scènes qui l'attendent se jouent dans la bulle, sur sa fiche (Idan, 2026-12-06 : « ça permet au joueur de voir qui est
-// qui ») : l'augmentation, la désertion ; une seule à la fois (talkOpen) ; l'offre d'un montant comme à la Taverne.
+// qui ») : l'augmentation, la désertion ; une seule à la fois (talkOpen) ; l'offre du contrat, la même qu'à la Taverne
+// (contract-offer-ui.js : le salaire et la part du butin, Idan, 2027-01-02).
 assert.deepEqual([...ui.matchAll(/^  (\w+):\{vue:\(\)=>typeof (\w+)==="function"/gm)].map(m=>[m[1],m[2]]),[["salary","salaryBubble"],["desertion","desertionBubble"],["lieutenant","lieutenantBubble"]]);
 assert.match(ui,/if\(!dialog\.open\|\|game\.sheetCharacter!==m\) showCharacter\(m\);/);
 assert.match(read("prototype-web/discussions-ui.js"),/function talkOpen\(\)\{ return TALK_DIALOGS\.some\(id=>\$\(id\)\?\.open\)\|\|\(typeof ficheSceneActive==="function"&&ficheSceneActive\(\)\); \}/);
-assert.match(ui,/<form id="sheet-offer" class="offer-contract offer-contract--une">/);
-assert.match(styles,/\.conv \.offer-contract--une\{grid-template-columns:/);
+assert.match(ui,/return contractOfferHtml\(\{id:"sheet-offer",terms:o\.contrat,floor:o\.plancher,/);
+assert.match(ui,/FICHE_BULLE\.choisir\?\.\(FICHE_BULLE\.offre\?\.cle\|\|"offer",contractOfferValue\(event\.target\)\);/);
+assert.doesNotMatch(styles,/offer-contract--une/,"plus d'offre d'un seul montant");
 assert.match(ui,/const check=rules\.canChallenge\(state,c\.id\);/);
 assert.match(ui,/if\(startCaptainDuel\(c\.id\)\) \$\("character-dialog"\)\?\.close\?\.\(\);/);
 assert.match(read("docs/design/93-pending-and-parked.md"),/## 2 bis — Optimisation V2 : la qualité des textes[\s\S]*Whaaa/);

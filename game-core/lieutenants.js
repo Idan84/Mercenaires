@@ -102,9 +102,9 @@
     // Ceux à qui l'on peut proposer le poste.
     function candidates(state){ return rosterOf(state).filter(m=>canPromote(state,m).ok); }
 
-    // La renégociation de son salaire : la règle commune des officiers (officer-pay.js).
+    // La renégociation de son contrat : la règle commune des officiers (officer-pay.js).
     const pay=OfficerPay.createOfficerPayRules({reference,tavern,affinityOf,random});
-    // Ce qu'il demande pour être lieutenant : le salaire × (1 + Intelligence / 100) ; la part ne bouge pas.
+    // Ce qu'il demande pour être lieutenant : son salaire et sa part × (1 + Intelligence / 100).
     const demand=m=>pay.demand(m);
     // La négociation en cours (gardée sur le mercenaire : on peut partir et revenir).
     function talkOf(m){
@@ -118,26 +118,27 @@
       return {ok:true,mercenary:m,talk:talkOf(m)};
     }
 
-    function promote(state,m,salary){
+    // terms : son nouveau contrat ({salary, share}).
+    function promote(state,m,terms){
       const company=state.company;
       // Un seul rôle (roles.js) : il quitte l'autre.
       (globalThis.MercenairesRoles||require("./roles.js")).vacate(state,m,{keep:"officer:lieutenant"});
       company.lieutenantIds=[...lieutenantIds(state).filter(id=>rosterOf(state).some(x=>x.id===id)),m.id];
-      pay.setSalary(m,salary);
+      pay.setContract(m,terms);
       m.affinityAcquired=(Number(m.affinityAcquired)||0)+C.promoted;
       delete m.lieutenantTalk;
-      History.record(m,state.day,"lieutenant",{accepted:true,salary});
+      History.record(m,state.day,"lieutenant",{accepted:true,salary:terms.salary,share:terms.share});
     }
 
-    // Une offre de salaire. Résultat : accepted | invalid | refused (pour de bon) | counter.
-    function offer(state,mercenaryId,salaryOffer){
+    // Une offre ({salary, share}). Résultat : accepted | invalid | refused (pour de bon) | counter.
+    function offer(state,mercenaryId,terms){
       const m=rosterOf(state).find(x=>x.id===mercenaryId);
       const allowed=canPromote(state,m);
       if(!allowed.ok) return {outcome:"invalid",...allowed};
       // Le tour de la Taverne (tavern.js, negotiationRound), par la règle commune des officiers (officer-pay.js).
-      const result=pay.negotiate(state,m,talkOf(m),salaryOffer);
+      const result=pay.negotiate(state,m,talkOf(m),terms);
       if(result.outcome==="accepted"){
-        promote(state,m,result.salary);
+        promote(state,m,result);
         return {...result,affinityDelta:C.promoted,mercenary:m};
       }
       if(result.outcome==="quit"){

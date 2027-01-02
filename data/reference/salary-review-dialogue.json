@@ -1,28 +1,28 @@
 {
   "schema_version": 1,
   "name": "salary-review-dialogue",
-  "description": "Renégociation salariale (Idan, 2026-11-04) : la scène du matin quand un mercenaire qui a gagné une étoile vient réclamer une augmentation ; la notification du jour ; le journal. {salaire} : le montant en jeu ; {actuel} : son salaire actuel ; {prenom}, {nom} ; {masculin|féminin} selon le mercenaire. Le capitaine vouvoie. Textes de JC, à retoucher librement.",
+  "description": "Renégociation salariale (Idan, 2026-11-04) : la scène du matin quand un mercenaire qui a gagné une étoile vient réclamer une augmentation ; la notification du jour ; le journal. {salaire} et {part} : le salaire et la part du butin en jeu (Idan, 2027-01-02 : « La renégociation doit aussi concerné la part en mission ») ; {actuel} : son salaire actuel ; {prenom}, {nom} ; {masculin|féminin} selon le mercenaire. Le capitaine vouvoie. Textes de JC, à retoucher librement.",
   "scene": {
     "origin": "Salaire",
     "demand": [
-      "Capitaine, on parle de moi dans les tavernes, maintenant. Je touche {actuel} PO par jour ; j’en vaux {salaire}.",
-      "J’ai fait mes preuves. {actuel} PO, ce n’est plus assez : je veux {salaire} PO par jour.",
-      "Mon nom circule, capitaine. Il est temps que ma paie suive : {salaire} PO par jour.",
-      "Vous savez ce que je vaux. Les autres compagnies aussi. {salaire} PO par jour, et on n’en parle plus."
+      "Capitaine, on parle de moi dans les tavernes, maintenant. Je touche {actuel} PO par jour ; j’en vaux {salaire}, avec {part} du butin.",
+      "J’ai fait mes preuves. {actuel} PO, ce n’est plus assez : je veux {salaire} PO par jour et {part} du butin.",
+      "Mon nom circule, capitaine. Il est temps que ma paie suive : {salaire} PO par jour et {part} du butin.",
+      "Vous savez ce que je vaux. Les autres compagnies aussi. {salaire} PO par jour, {part} du butin, et on n’en parle plus."
     ],
     "resume": [
-      "On en était à {salaire} PO par jour, capitaine.",
-      "Toujours {salaire} PO par jour. Alors ?"
+      "On en était à {salaire} PO par jour et {part} du butin, capitaine.",
+      "Toujours {salaire} PO par jour et {part} du butin. Alors ?"
     ],
-    "accept_terms": "Accepter : {salaire} PO par jour",
+    "accept_terms": "Accepter : {salaire} PO par jour et {part} du butin",
     "negotiate": "Négocier",
     "refuse": "Refuser",
     "submit": "Proposer",
     "back": "Retour",
     "continue": "Continuer",
     "you": {
-      "accept": "Marché conclu : {salaire} PO par jour.",
-      "offer": "Je vous propose {salaire} PO par jour.",
+      "accept": "Marché conclu : {salaire} PO par jour et {part} du butin.",
+      "offer": "Je vous propose {salaire} PO par jour et {part} du butin.",
       "refuse": [
         "Non. Vous êtes payé ce qu’on a convenu.",
         "Pas d’augmentation. Les temps sont durs pour tout le monde.",
@@ -51,12 +51,12 @@
         "D’accord, capitaine. Marché conclu."
       ],
       "counter": [
-        "Pas en dessous de {salaire} PO.",
-        "Faites un effort : {salaire} PO par jour.",
-        "Je descends à {salaire} PO. Pas plus bas."
+        "Pas en dessous de {salaire} PO et {part}.",
+        "Faites un effort : {salaire} PO par jour et {part} du butin.",
+        "Je descends à {salaire} PO et {part}. Pas plus bas."
       ],
-      "floor_below": "Moins que maintenant ? Vous plaisantez : au moins {salaire} PO.",
-      "floor_refused": "Vous m’avez déjà proposé {salaire} PO. Pas moins.",
+      "floor_below": "Moins que maintenant ? Vous plaisantez : au moins {salaire} PO et {part} du butin.",
+      "floor_refused": "Vous m’avez déjà proposé {salaire} PO et {part}. Pas moins.",
       "broken": [
         "Laissez tomber. On voit bien ce que je vaux pour vous.",
         "Je n’ai plus envie d’en parler.",
@@ -73,17 +73,17 @@
       }
     },
     "outcome": {
-      "raise": "{prenom} touche désormais {salaire} PO par jour.",
-      "kept": "{prenom} garde son salaire : {salaire} PO par jour.",
+      "raise": "{prenom} touche désormais {salaire} PO par jour et {part} du butin.",
+      "kept": "{prenom} garde son contrat : {salaire} PO par jour et {part} du butin.",
       "broken": "{prenom} rompt la négociation."
     }
   },
   "day_news": {
     "request": "{nom} veut vous parler de son salaire",
-    "detail": "{Il|Elle} demande {salaire} PO par jour"
+    "detail": "{Il|Elle} demande {salaire} PO par jour et {part} du butin"
   },
   "log": {
-    "raise": "{nom} : augmentation, {salaire} PO par jour.",
+    "raise": "{nom} : augmentation, {salaire} PO par jour et {part} du butin.",
     "kept": "{nom} garde son salaire."
   }
 }

@@ -359,16 +359,18 @@ Le dortoir fixe la **capacité maximale de mercenaires**. Données : `data/refer
   l'intendant ne comptent pas dans les 10, ni les prisonniers du Cachot (Idan, 2026-12-27) ; les lieutenants, oui. Si
   l'effectif baisse, il garde son grade, mais on n'en nomme pas d'autre. Ni le capitaine ni l'intendant ne peuvent être lieutenant ; un lieutenant ne peut pas devenir
   intendant (à confirmer).
-- **Promotion** : il accepte forcément, mais demande **son salaire actuel × (1 + Intelligence / 100)** ; **sa part du
-  butin ne bouge pas**. On négocie comme avec une recrue (doc 14 §9, salaire seul), sans offrir moins que son salaire
-  actuel ; là où une recrue partirait, il reste mais **refuse définitivement** le poste. Affinité : **+10** promu,
-  **−10** s'il refuse.
+- **Promotion** : il accepte forcément, mais demande **son contrat actuel × (1 + Intelligence / 100)** : le salaire et
+  la part du butin (Idan, 2027-01-02 : « La renégociation doit aussi concerné la part en mission, aussi bien les
+  mercenaires que les officiers. Dans les deux cas, on garde ce qu'on a réussi à négocier avant » ; la part au 0,1 %
+  près, choix de JC). On négocie comme avec une recrue (doc 14 §9 : le salaire et la part), sans offrir moins que son
+  salaire ni que sa part d'aujourd'hui ; là où une recrue partirait, il reste mais **refuse définitivement** le poste.
+  Affinité : **+10** promu, **−10** s'il refuse.
 - **Tous les officiers** (Idan, 2027-01-01 : « Tous les officiers, quand ils sont nommés renegocient leur salaires ») :
   l'intendant, le médecin, le directeur de l'École et les maîtres suivent la même règle à leur nomination (choix de JC :
-  celle du lieutenant) : demande **salaire actuel × (1 + Intelligence / 100)** (pas ce qu'il vaudrait dans l'absolu :
-  « sinon, le ga in sur la nego ne dure pas... »), négociation sur le salaire seul, plancher au salaire actuel, rupture
-  = **refus définitif de ce poste** et **−10** d'affinité (une ligne dans son Historique) ; la part du butin ne bouge
-  pas. Nommé, son salaire est le point de départ de ses prochaines augmentations (doc 09 §6). Un salaire fixe
+  celle du lieutenant) : demande **contrat actuel × (1 + Intelligence / 100)**, salaire et part (pas ce qu'il vaudrait
+  dans l'absolu : « sinon, le ga in sur la nego ne dure pas... »), négociation sur les deux, plancher au contrat
+  actuel, rupture = **refus définitif de ce poste** et **−10** d'affinité (une ligne dans son Historique). Nommé, son
+  contrat est le point de départ de ses prochaines augmentations (doc 09 §6). Un salaire fixe
   (Cruxor) ne se renégocie pas : nommé tout de suite. Code : `game-core/officer-pay.js` ; textes :
   `lieutenant-dialogue.json` (`post_pay`).
 - **Aura** : la moitié de celle du capitaine, sur ses propres valeurs : **17,5 % de son Courage + 12,5 % de son

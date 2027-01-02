@@ -1,22 +1,25 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
 const read=file=>fs.readFileSync(path.join(__dirname,"../prototype-web",file),"utf8");
-const ctx=vm.createContext({Event,MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),esc:String,fmt:String,game:{campaign:{day:3,company:{gold:50000}},referenceData:{}}});
-for(const file of ["quantity-ui","merchant-ui","usurer-ui","salary-review-ui","full-sheet-ui"]){
+const ctx=vm.createContext({Event,MercenairesRecruitDialogue:require("../game-core/recruit-dialogue.js"),
+  MercenairesTavern:require("../game-core/tavern.js"),esc:String,fmt:String,game:{campaign:{day:3,company:{gold:50000}},referenceData:{}}});
+for(const file of ["quantity-ui","contract-offer-ui","merchant-ui","usurer-ui","salary-review-ui","full-sheet-ui"]){
   if(file==="full-sheet-ui")ctx.document={addEventListener(){},getElementById(){return null;}};
   vm.runInContext(read(file+".js"),ctx,{filename:file+".js"});
 }
 const html=read("index.html");
 assert.ok(html.includes('src="quantity-ui.js"'));
 assert.ok(html.indexOf("quantity-ui.js")<html.indexOf("merchant-ui.js"));
+// L'offre du contrat (contract-offer-ui.js), avant tous les écrans qui négocient.
+assert.ok(html.indexOf('src="contract-offer-ui.js"')>0&&html.indexOf('src="contract-offer-ui.js"')<html.indexOf('src="tavern-ui.js"'));
 const q={change:0,price:1,lot:10,buy:12,sell:8,opinion:{text:""}};
 const lots=ctx.renderVillageGoods({resources:{wood:q,stone:q}});
 for(const key of ["stone","wood"]) assert.ok(lots.includes('data-village-lots="'+key+'"'));
 assert.doesNotMatch(lots,/picto-or.webp/);
-const salary=ctx.salaryChoicesHtml({}, {current:10000,salary:50000},"negotiate");
+const salary=ctx.salaryChoicesHtml({}, {current:{salary:10000,share:1},salary:50000,share:1.5},"negotiate");
 assert.match(salary,/class="offer-stepper"/);
 assert.match(salary,/min="10000" step="1" value="50000"/);
-assert.equal((salary.match(/data-quantity-step=/g)||[]).length,2);
+assert.equal((salary.match(/data-offer-step=/g)||[]).length,4,"le salaire et la part, chacun entre ses flèches");
 assert.match(ctx.campQuantity("Mise",{id:"cellar-stake",max:0,value:0}),/max="0".*data-cellar-stake/);
 const fields={},rules={limits:()=>({maxAmount:50000,maxDays:10}),owedOn:({amount},day)=>amount+day};
 ctx.campaignRules=()=>({usurerRules:rules});

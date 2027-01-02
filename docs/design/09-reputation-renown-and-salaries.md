@@ -253,15 +253,21 @@ fonction de son intelligence, il vient demander un meilleur salaire au capitaine
   ne dure pas... ») : **son salaire actuel × (son salaire théorique du jour où il vient ÷ ce qu'il valait quand son
   salaire a été fixé)**. Ce qu'il valait (`m.salaryWorth`) : son salaire théorique le premier matin après l'embauche ou
   une nomination (doc 11 §4), puis à chaque augmentation ; un refus le garde. Un bon marché obtenu à la Taverne ou à une
-  nomination dure donc. La part du butin ne bouge pas.
+  nomination dure donc.
+- **Sa part du butin aussi** (Idan, 2027-01-02 : « La renégociation doit aussi concerné la part en mission, aussi bien
+  les mercenaires que les officiers. Dans les deux cas, on garde ce qu'on a réussi à négocier avant ») : **sa part
+  actuelle × (sa part théorique du jour ÷ celle quand elle a été fixée)** (`m.shareWorth` ; part théorique : doc 14 §8),
+  au 0,1 % près, jamais moins que sa part actuelle (choix de JC). Le test reste celui du salaire (choix de JC).
 - **Scène**, en début de journée (après celle d’un déserteur) : une Discussion (doc 16), que le jour suivant attend ; une
   ligne dans la notification du jour. **Accepter**, **Négocier** ou **Refuser**. On négocie comme à la Taverne (doc 14
-  §9, salaire seul), jamais sous son salaire actuel ni sous l’offre refusée ; il accepte, contre-propose ou **rompt** (il
-  garde son salaire). **Concession = 50 × (1 − augmentation offerte ÷ augmentation demandée)**. Il demande 55, touche 47
-  (résistance 40) : 47, 5 % qu’il accepte ; 51, 49 % ; 53, 74 %.
-- **Affinité** : **+5** s’il obtient tout ; **0** pour un accord plus bas ; **−10** si on refuse ou s’il rompt. Après
-  une rupture, la relance (doc 11 §7) : **Intimider** ou **Convaincre** pour la dernière offre (chance de l’accepter +
-  Intimidation ou Charisme ÷ 2, au plus 95 % ; ratée : −20 (intimidé) ou −5 (convaincu)), ou **Laisser tomber** (−10).
+  §9 : le salaire et la part, l'un compense l'autre), jamais sous son salaire ni sous sa part d'aujourd'hui, ni sous
+  l’offre refusée ; il accepte, contre-propose ou **rompt** (il garde son contrat). **Concession = 50 × (1 −
+  augmentation offerte ÷ augmentation demandée)**, comptées en valeur de l'offre (doc 14 §9, choix de JC). Il demande
+  55, touche 47, même part (résistance 40) : 47, 5 % qu’il accepte ; 51, 49 % ; 53, 74 %.
+- **Affinité** : **+5** si l'offre vaut toute sa demande (doc 14 §9) ; **0** pour un accord plus bas ; **−10** si on
+  refuse ou s’il rompt. Après une rupture, la relance (doc 11 §7) : **Intimider** ou **Convaincre** pour la dernière
+  offre (chance de l’accepter + Intimidation ou Charisme ÷ 2, au plus 95 % ; ratée : −20 (intimidé) ou −5
+  (convaincu)), ou **Laisser tomber** (−10).
   Une baisse d’affinité déclenche le test de désertion du lendemain (doc 11 §11).
 
 ### Le livre de comptes (Idan, 2026-12-10)

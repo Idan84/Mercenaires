@@ -15,19 +15,22 @@
 // - il ne réclame pas ce qu'il vaudrait dans l'absolu (Idan, 2027-01-01 : « le mercenaire ne doit pas se baser sur ce qu'il
 //   devrait avoir dans l'absolu... sinon, le gain sur la nego ne dure pas ») : son salaire actuel × (son salaire théorique
 //   du jour où il vient ÷ ce qu'il valait quand son salaire a été fixé, m.salaryWorth) ; écart = ce rapport − 1 ; un bon
-//   marché obtenu à l'embauche ou à la nomination dure ; déjà payé autant que son salaire théorique : assez payé ; la part
-//   du butin ne bouge pas ;
+//   marché obtenu à l'embauche ou à la nomination dure ; déjà payé autant que son salaire théorique : assez payé ;
+// - sa part du butin aussi (Idan, 2027-01-02 : « La renégociation doit aussi concerné la part en mission, aussi bien les
+//   mercenaires que les officiers. Dans les deux cas, on garde ce qu'on a réussi à négocier avant ») : sa part actuelle ×
+//   (sa part théorique du jour ÷ celle quand sa part a été fixée, m.shareWorth), jamais moins que sa part actuelle ;
 // - la négociation (une scène au début de la journée, qui bloque le jeu) : Accepter, Proposer, Refuser ; jamais moins que son
-//   salaire actuel ; comme à la Taverne (14 §9, salaire seul) : il accepte, fait une contre-proposition ou rompt (il garde
-//   son salaire) ; mais la concession se compte sur l'augmentation qu'on lui refuse (Idan, 2026-11-04 : « Oui ») :
-//   concession = 50 × (1 − augmentation offerte ÷ augmentation demandée) ; sans augmentation : 5 % qu'il accepte ;
+//   contrat ; comme le contrat de la Taverne (14 §9, tavern.js renegotiate : le salaire et la part ensemble) : il accepte,
+//   fait une contre-proposition ou rompt (il garde son contrat) ; mais la concession se compte sur l'augmentation qu'on lui
+//   refuse (Idan, 2026-11-04 : « Oui ») : concession = 50 × (1 − augmentation offerte ÷ augmentation demandée), en valeur
+//   d'offre ; sans augmentation : 5 % qu'il accepte ;
 // - affinité : +5 s'il obtient tout ce qu'il demande ; 0 si on tombe d'accord plus bas ; −10 si on refuse ou s'il rompt ;
 //   après une rupture, la relance (persuasion.js) : Intimider ou Convaincre pour qu'il accepte la dernière offre (chance
 //   d'accepter cette offre + Intimidation ou Charisme ÷ 2, au plus 95 %) ; ratée : −10 × 2 (intimidé) ou × 0,5 (convaincu).
 //
 // Constantes : salary_review.* (formula-constants.json). État : m.salaryStars (le niveau d'étoiles déjà vu) ; m.salaryWorth
-// (son salaire théorique quand son salaire a été fixé : le premier matin, puis à chaque augmentation ; officer-pay.js
-// l'efface à une nomination, il est remis le matin suivant) ;
+// et m.shareWorth (son salaire et sa part théoriques quand son contrat a été fixé : le premier matin, puis à chaque
+// augmentation ; officer-pay.js les efface à une nomination, ils sont remis le matin suivant) ;
 // state.company.salaryReviews (les demandes : asked false tant qu'il n'est pas venu, dueDay le jour de sa venue ; puis
 // en attente de la scène). Module pur.
 (function(root,factory){
@@ -51,6 +54,7 @@
   // camp : {
   //   awayOf(state, id) → en mission, affinityOf(state, m) → son affinité avec le capitaine (total),
   //   salaryDemand(m, affinité) → son salaire théorique (mercenary-generator.js),
+  //   shareDemand(m) → sa part théorique (tavern.js, missionShareDemand),
   //   resistance(m, affinité) → sa résistance à la négociation (tavern.js) }.
   function createSalaryReviewRules({reference,random=Math.random,camp}={}){
     const k=(code,fallback)=>Tables.constant(reference,code,fallback);
@@ -63,6 +67,8 @@
       delayDice:k("salary_review.delay_dice",20)
     };
     const persuasion=Persuasion?Persuasion.createPersuasionRules({reference}):null;
+    // Le contrat de la Taverne (tavern.js, renegotiate, offerValue).
+    const contract=Tavern.createTavernRules({reference,random});
     const starRules=Stars?Stars.createStarRules({reference}):null;
     const rosterOf=state=>state?.company?.roster||[];
     const memberOf=(state,id)=>rosterOf(state).find(m=>m.id===id)||null;
@@ -70,6 +76,8 @@
     const roll=()=>Random.d100(random);
     const shift=(m,delta)=>{ if(delta) m.affinityAcquired=(Number(m.affinityAcquired)||0)+delta; return delta; };
     const salaryOf=m=>Tavern.contractSalary(m);
+    const shareOf=m=>Tavern.contractShare(m);
+    const termsOf=m=>({salary:salaryOf(m),share:shareOf(m)});
     const affinityOf=(state,m)=>Number(camp.affinityOf?.(state,m))||0;
 
     // Le niveau d'étoiles (1 à 15) d'une réputation. Le niveau d'étoiles : stars.js, la règle de la fiche (audit, Idan, 2026-12-27 : il était recopié dans 7 modules).
@@ -78,9 +86,19 @@
     // valeur a pris depuis) ; l'écart ; sa chance de venir réclamer.
     const theoretical=(state,m)=>camp.salaryDemand(m,affinityOf(state,m));
     function worthOf(state,m){ const w=Number(m.salaryWorth); return w>0?w:theoretical(state,m); }
-    function ensureWorth(state,m){ if(!(Number(m.salaryWorth)>0)) m.salaryWorth=theoretical(state,m); }
+    function ensureWorth(state,m){
+      if(!(Number(m.salaryWorth)>0)) m.salaryWorth=theoretical(state,m);
+      if(!(Number(m.shareWorth)>0)&&theoreticalShare(m)>0) m.shareWorth=theoreticalShare(m);
+    }
     function ratio(state,m){ const w=worthOf(state,m); return w>0?theoretical(state,m)/w:1; }
     const demandOf=(state,m)=>Math.round(salaryOf(m)*ratio(state,m));
+    // Sa part : même règle (sa part × ce que sa part théorique a pris depuis), jamais moins que la sienne.
+    const theoreticalShare=m=>Math.max(0,Number(camp.shareDemand?.(m))||0);
+    function shareDemandOf(m){
+      const current=shareOf(m),worth=Number(m.shareWorth)>0?Number(m.shareWorth):theoreticalShare(m);
+      if(!(current>0)||!(worth>0)) return current;
+      return Math.max(current,Tavern.roundShare(current*theoreticalShare(m)/worth));
+    }
     // Déjà payé autant que ce qu'il vaut aujourd'hui : assez payé, il ne demande rien (choix de JC).
     const underpaid=(state,m)=>salaryOf(m)>0&&salaryOf(m)<theoretical(state,m);
     function gap(state,m){ return underpaid(state,m)?ratio(state,m)-1:0; }
@@ -115,9 +133,9 @@
         const m=memberOf(state,entry.id);
         if(state.day<entry.dueDay||away(m)) continue;
         m.salaryStars=starLevel(m.reputation);
-        const demand=demandOf(state,m),current=salaryOf(m);
-        if(!(demand>current)||!underpaid(state,m)){ close(state,entry); report.dropped.push({id:m.id,demand,current}); continue; }
-        Object.assign(entry,{asked:true,day:state.day,demand,current,salary:demand});
+        const demand={salary:demandOf(state,m),share:shareDemandOf(m)},current=termsOf(m);
+        if(!(demand.salary>current.salary)||!underpaid(state,m)){ close(state,entry); report.dropped.push({id:m.id,demand,current}); continue; }
+        Object.assign(entry,{asked:true,day:state.day,demand,current,salary:demand.salary,share:demand.share});
         report.requests.push({id:m.id,mercenary:m,demand,current,chance:entry.chance,roll:entry.roll,delay:entry.delay});
       }
       for(const m of rosterOf(state)){
@@ -138,23 +156,31 @@
         report.tests.push({id:m.id,level,chance,roll:dice,asks,delay});
         if(!asks) continue;
         const entry={id:m.id,asked:false,noticed:state.day,dueDay:state.day+delay,delay,chance,roll:dice,day:null,demand:null,
-          current:null,salary:null,refused:null,rounds:0,broken:null};
+          current:null,salary:null,share:null,refused:null,rounds:0,broken:null};
         (state.company.salaryReviews||(state.company.salaryReviews=[])).push(entry);
       }
       return report;
     }
 
-    // L'issue : son nouveau salaire (ou le même), l'affinité, l'historique.
-    function settle(state,m,entry,salary,affinityDelta,extra={}){
+    // L'issue : son nouveau contrat (ou le même), l'affinité, l'historique. terms : {salary, share}.
+    function settle(state,m,entry,terms,affinityDelta,extra={}){
       close(state,entry);
-      const before=salaryOf(m);
+      const before=termsOf(m);
+      const raised=terms.salary>before.salary||terms.share>before.share+1e-9;
       // Augmenté : ses prochaines demandes partent de ce qu'il vaut aujourd'hui ; refusé, il garde l'ancien point de départ.
-      if(salary>before){ m.contract={...(m.contract||{}),dailySalary:salary}; m.salaryWorth=theoretical(state,m); }
+      if(raised){
+        m.contract={...(m.contract||{}),dailySalary:terms.salary,missionShare:terms.share};
+        m.salaryWorth=theoretical(state,m);
+        if(theoreticalShare(m)>0) m.shareWorth=theoreticalShare(m);
+      }
       shift(m,affinityDelta);
-      if(salary>before) History?.record(m,state.day,"salary_raise",{from:before,to:salary});
+      if(raised) History?.record(m,state.day,"salary_raise",{from:before.salary,to:terms.salary,shareFrom:before.share,shareTo:terms.share});
       else History?.record(m,state.day,"salary_refused",{});
-      return {ok:true,mercenary:m,salary:salaryOf(m),from:before,affinityDelta,...extra};
+      return {ok:true,mercenary:m,salary:salaryOf(m),share:shareOf(m),from:before,affinityDelta,...extra};
     }
+    const askOf=entry=>({salary:entry.salary,share:entry.share});
+    // Il obtient tout ce qu'il demandait : l'offre vaut sa première demande.
+    const grantedAll=(terms,entry)=>contract.offerValue(terms.salary,terms.share,entry.demand)>=1-1e-9;
     const open=(state,id)=>{
       const entry=pendingOf(state,id),m=memberOf(state,id);
       if(!entry) return {error:no("Il ne demande rien.")};
@@ -165,35 +191,34 @@
     function accept(state,id){
       const {entry,m,error}=open(state,id);
       if(error) return error;
-      return settle(state,m,entry,entry.salary,entry.salary>=entry.demand?C.granted:0,{outcome:"accepted"});
+      return settle(state,m,entry,askOf(entry),grantedAll(askOf(entry),entry)?C.granted:0,{outcome:"accepted"});
     }
-    // Refuser : il garde son salaire ; −10.
+    // Refuser : il garde son contrat ; −10.
     function refuse(state,id){
       const {entry,m,error}=open(state,id);
       if(error) return error;
       return settle(state,m,entry,entry.current,C.refused,{outcome:"refused"});
     }
-    // Une offre : accepted | invalid | counter | broken (il rompt ; la relance reste possible).
-    function offer(state,id,amount){
+    // Une offre ({salary, share}) : accepted | invalid | counter | broken (il rompt ; la relance reste possible).
+    function offer(state,id,terms){
       const {entry,m,error}=open(state,id);
       if(error) return {outcome:"invalid",...error};
-      const salary=Math.max(0,Math.round(Number(amount)||0));
-      if(salary<entry.current) return {outcome:"invalid",reason:"below",floor:entry.current};
-      if(entry.refused!=null&&salary<entry.refused) return {outcome:"invalid",reason:"refused",floor:entry.refused};
-      entry.rounds+=1;
-      if(salary>=entry.salary) return settle(state,m,entry,salary,salary>=entry.demand?C.granted:0,{outcome:"accepted",automatic:true});
-      // Comme à la Taverne (14 §9), sur le salaire seul ; la concession, sur l'augmentation qu'on lui refuse.
-      const concession=C.concessionWeight*(1-(salary-entry.current)/(entry.salary-entry.current));
+      // Comme le contrat de la Taverne (14 §9, tavern.js renegotiate) ; la concession, sur l'augmentation qu'on lui
+      // refuse : ce que vaut l'offre au-dessus de son contrat, rapporté à ce que vaut sa demande au-dessus de son contrat.
+      const base=contract.offerValue(entry.current.salary,entry.current.share,askOf(entry));
+      const concession=value=>base>=1?0:C.concessionWeight*(1-(value-base)/(1-base));
       const resistance=camp.resistance?camp.resistance(m,affinityOf(state,m)):50;
-      const {accepted,quit,...rolls}=Tavern.negotiationRound(m,concession,resistance,{reference,random});
-      if(accepted) return settle(state,m,entry,salary,0,{outcome:"accepted",...rolls,concession});
-      entry.refused=salary;
-      if(quit){
-        entry.broken={offer:salary,pAccept:rolls.pAccept,retried:false};
-        return {outcome:"broken",offer:salary,...rolls,concession,mercenary:m};
+      const result=contract.renegotiate(m,entry,terms,{resistance,concession});
+      if(result.outcome==="invalid") return result;
+      if(result.outcome==="accepted"){
+        const agreed={salary:result.salary,share:result.share};
+        return settle(state,m,entry,agreed,result.automatic&&grantedAll(agreed,entry)?C.granted:0,{...result,outcome:"accepted"});
       }
-      entry.salary=Math.max(salary,Math.ceil(salary+rolls.factor*(entry.salary-salary)));
-      return {outcome:"counter",counter:entry.salary,...rolls,concession,mercenary:m};
+      if(result.outcome==="quit"){
+        entry.broken={offer:result.offer,pAccept:result.pAccept,retried:false};
+        return {...result,outcome:"broken",mercenary:m};
+      }
+      return {...result,mercenary:m};
     }
     // Après une rupture : la relance, pour qu'il accepte la dernière offre ; ratée : −10 × 2 ou × 0,5.
     function retryChance(state,id,key){
@@ -209,14 +234,14 @@
       if(accepted) return settle(state,m,entry,entry.broken.offer,0,{outcome:"accepted",approach:key,chance,roll:dice,accepted:true});
       return settle(state,m,entry,entry.current,Math.round(C.refused*persuasion.lossFactor(key)*100)/100,{outcome:"refused",approach:key,chance,roll:dice,accepted:false});
     }
-    // Après une rupture, laisser tomber : il garde son salaire ; −10.
+    // Après une rupture, laisser tomber : il garde son contrat ; −10.
     function giveUp(state,id){
       const entry=pendingOf(state,id),m=memberOf(state,id);
       if(!entry?.broken) return no("Il n’a pas rompu la négociation.");
       return settle(state,m,entry,entry.current,C.refused,{outcome:"refused"});
     }
 
-    return {constants:C,starLevel,theoretical,worthOf,demandOf,gap,requestChance,pending,pendingOf,waiting,waitingOf,canAdvance,morning,accept,refuse,offer,retryChance,retry,giveUp};
+    return {constants:C,starLevel,theoretical,worthOf,demandOf,shareDemandOf,gap,requestChance,pending,pendingOf,waiting,waitingOf,canAdvance,morning,accept,refuse,offer,retryChance,retry,giveUp};
   }
 
   return {createSalaryReviewRules};

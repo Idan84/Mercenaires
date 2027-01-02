@@ -653,7 +653,7 @@
     {
       "nom": "Lieutenant — salaire demandé selon l’Intelligence",
       "code": "lieutenant.salary.intelligence_ratio",
-      "description": "Nommé officier (lieutenant, intendant, médecin, directeur, maître : Idan, 2027-01-01), il demande son salaire actuel × (1 + ratio × Intelligence / 100) : à 100 d’Intelligence, le double. Sa part du butin ne bouge pas (Idan, 2026-10-25).",
+      "description": "Nommé officier (lieutenant, intendant, médecin, directeur, maître : Idan, 2027-01-01), il demande son contrat actuel × (1 + ratio × Intelligence / 100) : le salaire et la part du butin (Idan, 2027-01-02), au double à 100 d’Intelligence.",
       "formule": "Lieutenant",
       "valeur": 1,
       "version": "V1"
